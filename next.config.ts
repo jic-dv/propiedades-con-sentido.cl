@@ -61,7 +61,12 @@ const nextConfig: NextConfig = {
   },
   // El listado de propiedades vive en la portada; la ruta antigua redirige a esa seccion.
   async redirects() {
-    return [{ source: "/propiedades", destination: "/#propiedades", permanent: true }];
+    // Landing de una sola pagina: las antiguas paginas de seccion llevan a su ancla en el home.
+    return [
+      { source: "/propiedades", destination: "/#propiedades", permanent: true },
+      { source: "/administracion", destination: "/#administracion", permanent: true },
+      { source: "/inversiones", destination: "/#inversiones", permanent: true },
+    ];
   },
   partialPrefetching: true,
   turbopack: {

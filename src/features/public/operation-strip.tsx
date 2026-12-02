@@ -33,12 +33,12 @@ export default function OperationStrip() {
           </button>
         </li>
         <li className="flex-1 text-center">
-          <Link href="/administracion" className={itemClass}>
+          <Link href="/#administracion" className={itemClass}>
             Administración
           </Link>
         </li>
         <li className="flex-1 text-center">
-          <Link href="/inversiones" className={itemClass}>
+          <Link href="/#inversiones" className={itemClass}>
             Inversión
           </Link>
         </li>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { deletePropertyAction, updatePropertyAction } from "@/features/properties/actions";
+import { formatAttributes, readAttributes, readFeatures } from "@/features/properties/features";
 import ImageManager from "@/features/properties/image-manager";
 import PropertyForm from "@/features/properties/property-form";
 import { loadCommunes } from "@/features/properties/queries";
@@ -47,6 +48,8 @@ async function Content({ params }: { params: PageProps<"/panel/propiedades/[id]"
     land_area_m2: s(p.land_area_m2),
     commune_id: s(p.commune_id),
     address: s(p.address),
+    features: readFeatures(p.features).join(","),
+    attributes: formatAttributes(readAttributes(p.attributes)),
   };
 
   return (

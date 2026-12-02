@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuArrowLeft } from "react-icons/lu";
+import type { IconType } from "react-icons";
+import {
+  LuArrowLeft,
+  LuBath,
+  LuBedDouble,
+  LuCar,
+  LuHouse,
+  LuMaximize,
+  LuReceipt,
+} from "react-icons/lu";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ContactForm from "@/features/contact/contact-form";
 import { OPERATION_LABEL, TYPE_LABEL, formatPrice } from "@/features/properties/constants";
+import { FEATURE_GROUPS, formatArea } from "@/features/properties/features";
 import PropertyImage from "@/features/properties/property-image";
+import { FEATURE_ICON } from "@/features/public/explorer/icons";
 import JsonLd from "@/features/public/json-ld";
 import { getProperty } from "@/features/public/queries";
 import { clientEnv } from "@/lib/env/client";
@@ -46,12 +57,25 @@ export async function generateMetadata({
   };
 }
 
-function Fact({ label, value }: { label: string; value: string | number | null }) {
+function Fact({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string | number | null;
+  icon: IconType;
+}) {
   if (value === null) return null;
   return (
-    <div className="border-line shadow-card rounded-2xl border bg-white p-4">
-      <dt className="text-muted text-xs">{label}</dt>
-      <dd className="font-medium">{value}</dd>
+    <div className="border-line shadow-card relative rounded-2xl border bg-white py-4 pr-4 pl-[4.25rem]">
+      <dt className="text-muted text-xs">
+        <span className="bg-accent-soft text-accent absolute top-1/2 left-4 flex size-10 -translate-y-1/2 items-center justify-center rounded-xl">
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+        {label}
+      </dt>
+      <dd className="text-ink font-semibold">{value}</dd>
     </div>
   );
 }
@@ -61,6 +85,10 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
   if (!p) notFound();
   const base = clientEnv.NEXT_PUBLIC_IMAGES_BASE_URL;
   const [main, ...rest] = p.images;
+  const features = FEATURE_GROUPS.map((g) => ({
+    label: g.label,
+    items: g.items.filter(([k]) => p.features.includes(k)),
+  })).filter((g) => g.items.length > 0);
 
   return (
     <>
@@ -139,19 +167,22 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Fact label="Dormitorios" value={p.bedrooms} />
-            <Fact label="Baños" value={p.bathrooms} />
-            <Fact label="Estacionamientos" value={p.parking_spots} />
+            <Fact label="Dormitorios" value={p.bedrooms} icon={LuBedDouble} />
+            <Fact label="Baños" value={p.bathrooms} icon={LuBath} />
+            <Fact label="Estacionamientos" value={p.parking_spots} icon={LuCar} />
             <Fact
               label="Superficie construida"
-              value={p.built_area_m2 !== null ? `${p.built_area_m2} m²` : null}
+              value={p.built_area_m2 !== null ? formatArea(p.built_area_m2) : null}
+              icon={LuHouse}
             />
             <Fact
               label="Superficie de terreno"
-              value={p.land_area_m2 !== null ? `${p.land_area_m2} m²` : null}
+              value={p.land_area_m2 !== null ? formatArea(p.land_area_m2) : null}
+              icon={LuMaximize}
             />
             <Fact
               label="Gastos comunes"
+              icon={LuReceipt}
               value={
                 p.common_expenses_clp !== null ? formatPrice(p.common_expenses_clp, "CLP") : null
               }
@@ -163,6 +194,49 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                 Descripción
               </h2>
               <p className="max-w-prose whitespace-pre-line">{p.description}</p>
+            </section>
+          ) : null}
+          {features.length ? (
+            <section aria-labelledby="caracteristicas" className="flex flex-col gap-4">
+              <h2 id="caracteristicas" className="font-display text-ink text-2xl font-medium">
+                Características
+              </h2>
+              {features.map((g) => (
+                <div key={g.label} className="flex flex-col gap-2">
+                  <h3 className="text-muted text-xs font-semibold tracking-[0.2em] uppercase">
+                    {g.label}
+                  </h3>
+                  <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {g.items.map(([k, label]) => {
+                      const Icon = FEATURE_ICON[k];
+                      return (
+                        <li
+                          key={k}
+                          className="text-ink border-line flex items-center gap-2.5 rounded-xl border bg-white px-3 py-2.5 text-sm"
+                        >
+                          <Icon aria-hidden="true" className="text-brand-blue-text size-4" />
+                          {label}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          ) : null}
+          {p.attributes.length ? (
+            <section aria-labelledby="datos" className="flex flex-col gap-3">
+              <h2 id="datos" className="font-display text-ink text-2xl font-medium">
+                Datos de la propiedad
+              </h2>
+              <dl className="border-line divide-line divide-y rounded-2xl border bg-white">
+                {p.attributes.map((a, i) => (
+                  <div key={i} className="grid gap-1 px-4 py-3 sm:grid-cols-[14rem_1fr]">
+                    <dt className="text-muted text-sm">{a.label}</dt>
+                    <dd className="text-ink text-sm font-medium">{a.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           ) : null}
           {p.broker ? <p className="text-muted text-sm">Corredor a cargo: {p.broker}</p> : null}

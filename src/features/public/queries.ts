@@ -6,11 +6,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/types/database";
 import { DEFAULT_LOCALE, findSection } from "@/features/cms/registry";
 import { mergeContent } from "@/features/cms/schema";
+import {
+  readAttributes,
+  readFeatures,
+  type Attribute,
+  type FeatureKey,
+} from "@/features/properties/features";
 
 // Lecturas de la web publica. Usan un cliente anonimo sin cookies (la RLS decide que es publico) y se
 // guardan en cache; las acciones del panel invalidan las etiquetas "cms" y "properties" con updateTag.
-
-export const PUBLIC_PAGE_SIZE = 12;
 
 function anon() {
   return createClient<Database>(
@@ -46,95 +50,76 @@ export type PublicProperty = {
   id: string;
   slug: string;
   title: string;
-  description: string;
   operation: Database["public"]["Enums"]["property_operation"];
   type: Database["public"]["Enums"]["property_type"];
   price: number;
   currency: Database["public"]["Enums"]["price_currency"];
   bedrooms: number | null;
   bathrooms: number | null;
+  parking_spots: number | null;
   built_area_m2: number | null;
+  land_area_m2: number | null;
   commune: string | null;
+  region: string | null;
+  published_at: string | null;
+  features: FeatureKey[];
   cover: { prefix: string; width: number | null; height: number | null } | null;
+  photos: number;
 };
 
-export type PropertyFilters = {
-  operation?: Database["public"]["Enums"]["property_operation"];
-  type?: Database["public"]["Enums"]["property_type"];
-  communeId?: number;
-  currency?: Database["public"]["Enums"]["price_currency"];
-  minPrice?: number;
-  maxPrice?: number;
-  minBedrooms?: number;
-  sort?: PropertySort;
-  page: number;
-};
+/** Tope de propiedades que se envian al explorador del home, que filtra en el navegador. */
+export const PUBLIC_LISTING_LIMIT = 500;
 
-export const PROPERTY_SORTS = ["recientes", "antiguas", "precio_asc", "precio_desc"] as const;
-export type PropertySort = (typeof PROPERTY_SORTS)[number];
-
-export async function listProperties(
-  filters: PropertyFilters,
-): Promise<{ rows: PublicProperty[]; total: number }> {
+/**
+ * Todas las propiedades publicadas en formato liviano (sin descripcion). Una corredora boutique tiene
+ * decenas o cientos: filtrar en el navegador da filtros instantaneos y conteos por opcion sin una
+ * consulta por cambio. Si se acercara al tope, conviene volver a filtrar en el servidor.
+ */
+export async function listPublishedProperties(): Promise<PublicProperty[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("properties");
-  let query = anon()
+  const { data } = await anon()
     .from("properties")
     .select(
-      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, built_area_m2, commune:communes(name), cover:property_images(storage_key, width, height)",
-      { count: "exact" },
+      "id, slug, title, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, published_at, features, commune:communes(name, region:regions(name)), cover:property_images(storage_key, width, height), photos:property_images(count)",
     )
     .eq("status", "publicada")
     .is("deleted_at", null)
-    .eq("cover.position", 0);
-  const sort = filters.sort ?? "recientes";
-  query =
-    sort === "precio_asc" || sort === "precio_desc"
-      ? query.order("price", { ascending: sort === "precio_asc" })
-      : query.order("published_at", { ascending: sort === "antiguas" });
-  query = query
+    .eq("cover.position", 0)
+    .order("published_at", { ascending: false })
     .order("id", { ascending: false })
-    .range((filters.page - 1) * PUBLIC_PAGE_SIZE, filters.page * PUBLIC_PAGE_SIZE - 1);
-  if (filters.operation) query = query.eq("operation", filters.operation);
-  if (filters.type) query = query.eq("type", filters.type);
-  if (filters.communeId) query = query.eq("commune_id", filters.communeId);
-  if (filters.minBedrooms) query = query.gte("bedrooms", filters.minBedrooms);
-  // El precio solo se compara dentro de una misma moneda.
-  if (filters.currency && (filters.minPrice !== undefined || filters.maxPrice !== undefined)) {
-    query = query.eq("currency", filters.currency);
-    if (filters.minPrice !== undefined) query = query.gte("price", filters.minPrice);
-    if (filters.maxPrice !== undefined) query = query.lte("price", filters.maxPrice);
-  }
-  const { data, count } = await query;
+    .limit(PUBLIC_LISTING_LIMIT);
 
-  const rows = (data ?? []).map((r) => {
+  return (data ?? []).map((r) => {
     const cover = r.cover[0];
     return {
       id: r.id,
       slug: r.slug,
       title: r.title,
-      description: r.description,
       operation: r.operation,
       type: r.type,
       price: r.price,
       currency: r.currency,
       bedrooms: r.bedrooms,
       bathrooms: r.bathrooms,
+      parking_spots: r.parking_spots,
       built_area_m2: r.built_area_m2,
+      land_area_m2: r.land_area_m2,
+      published_at: r.published_at,
+      features: readFeatures(r.features),
       commune: r.commune?.name ?? null,
+      region: r.commune?.region?.name ?? null,
       cover: cover ? { prefix: cover.storage_key, width: cover.width, height: cover.height } : null,
+      photos: (r.photos[0] as { count?: number } | undefined)?.count ?? 0,
     };
   });
-  return { rows, total: count ?? 0 };
 }
 
 export type PublicPropertyDetail = PublicProperty & {
-  parking_spots: number | null;
-  land_area_m2: number | null;
+  description: string;
   common_expenses_clp: number | null;
-  region: string | null;
-  published_at: string | null;
+  attributes: Attribute[];
   updated_at: string;
   images: { id: string; prefix: string; width: number | null; height: number | null }[];
   broker: string | null;
@@ -148,7 +133,7 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
   const { data: p } = await db
     .from("properties")
     .select(
-      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses_clp, owner_id, published_at, updated_at, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
+      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses_clp, owner_id, published_at, updated_at, features, attributes, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
     )
     .eq("slug", slug)
     .eq("status", "publicada")
@@ -188,6 +173,9 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     commune: p.commune?.name ?? null,
     region: p.commune?.region?.name ?? null,
     published_at: p.published_at,
+    features: readFeatures(p.features),
+    attributes: readAttributes(p.attributes),
+    photos: images.length,
     updated_at: p.updated_at,
     cover: first ? { prefix: first.prefix, width: first.width, height: first.height } : null,
     images,
@@ -207,12 +195,5 @@ export async function listSitemapEntries(): Promise<{ slug: string; updated_at: 
     .is("deleted_at", null)
     .order("updated_at", { ascending: false })
     .limit(1000);
-  return data ?? [];
-}
-
-export async function listCommunes(): Promise<{ id: number; name: string }[]> {
-  "use cache";
-  cacheLife("days");
-  const { data } = await anon().from("communes").select("id, name").order("name");
   return data ?? [];
 }

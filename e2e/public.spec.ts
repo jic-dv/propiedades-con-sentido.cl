@@ -13,19 +13,53 @@ test.describe("web publica", () => {
   test("la seccion de propiedades filtra sin recargar", async ({ page }) => {
     await page.goto("/#propiedades");
     const section = page.locator("#propiedades");
-    await expect(section.getByRole("link", { name: /Casa de demostración/ })).toBeVisible();
-    await section.getByRole("button", { name: "Mostrar filtros" }).click();
-    await section.getByLabel("Tipo").selectOption("terreno");
+    const casa = section.getByRole("link", { name: /Casa de demostración/ });
+    const campo = section.getByRole("link", { name: /Campo de demostración/ });
+    await expect(casa).toBeVisible();
+
+    // Texto libre: comuna con tilde escrita sin tilde.
+    await section.getByLabel("Buscar propiedades").fill("curaco de velez");
+    await expect(campo).toBeVisible();
+    await expect(casa).toHaveCount(0);
+    await section.getByLabel("Buscar propiedades").fill("castillo medieval");
     await expect(section.getByText("No encontramos propiedades con esos filtros.")).toBeVisible();
+    await section.getByRole("button", { name: "Ver todas las propiedades" }).click();
+    await expect(casa).toBeVisible();
+
+    // Operacion, caracteristica y superficie en hectareas.
+    await section.getByRole("button", { name: /^Arriendo/ }).click();
+    await expect(casa).toHaveCount(0);
+    await section.getByRole("button", { name: /^Todas/ }).click();
+    await section.getByRole("button", { name: /^Ver \d+ más$/ }).click();
+    await section.getByRole("checkbox", { name: /Quincho/ }).check();
+    await expect(casa).toBeVisible();
+    await expect(campo).toHaveCount(0);
     await section.getByRole("button", { name: "Limpiar todo" }).click();
-    await expect(section.getByRole("link", { name: /Casa de demostración/ })).toBeVisible();
-    await section.getByRole("button", { name: "Arriendo", exact: true }).click();
-    await expect(section.getByRole("link", { name: /Casa de demostración/ })).toHaveCount(0);
+    await section.getByText("Superficie de terreno").click();
+    await section.getByRole("button", { name: "Hectáreas" }).click();
+    await section.getByLabel("Desde (ha)").fill("10");
+    await expect(campo).toBeVisible();
+    await expect(casa).toHaveCount(0);
   });
 
-  test("la ruta antigua del listado redirige a la seccion", async ({ page }) => {
-    await page.goto("/propiedades");
-    await expect(page).toHaveURL(/\/#propiedades$/);
+  test("las rutas antiguas de seccion llevan a su ancla del home", async ({ page }) => {
+    for (const section of ["propiedades", "administracion", "inversiones"]) {
+      await page.goto(`/${section}`);
+      await expect(page).toHaveURL(new RegExp(`/#${section}$`));
+      await expect(page.locator(`#${section}`)).toBeVisible();
+    }
+  });
+
+  test("el menu lleva a cada seccion sin recargar", async ({ page }) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await nav.getByRole("link", { name: "Nosotros" }).click();
+    await expect(page).toHaveURL(/#nosotros$/);
+    await expect(page.locator("#nosotros")).toBeInViewport();
+    await expect(nav.getByRole("link", { name: "Nosotros" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
   });
 
   test("el asistente responde preguntas frecuentes", async ({ page }) => {

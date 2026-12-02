@@ -4,9 +4,8 @@ import { SEED_PROPERTY_SLUG } from "./users";
 
 const PAGES = [
   "/",
-  "/administracion",
-  "/inversiones",
   `/propiedades/${SEED_PROPERTY_SLUG}`,
+  "/propiedades/campo-demo-seed",
   "/terminos",
   "/privacidad",
   "/ingresar",

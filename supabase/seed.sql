@@ -5,6 +5,11 @@ on conflict do nothing;
 insert into public.communes (id, region_id, name) values
   (13101, 13, 'Santiago'), (13123, 13, 'Providencia'), (13114, 13, 'Las Condes')
 on conflict do nothing;
+insert into public.regions (id, name) values (10, 'Region de Los Lagos')
+on conflict do nothing;
+insert into public.communes (id, region_id, name) values
+  (10201, 10, 'Castro'), (10204, 10, 'Curaco de Vélez')
+on conflict do nothing;
 
 -- Superadministrador de DESARROLLO (solo local). En produccion se crea siguiendo
 -- docs/runbooks/crear-superadmin.md; esta credencial no existe ni debe usarse alli.
@@ -67,9 +72,33 @@ end $$;
 -- Propiedad publicada de DESARROLLO (sin imagenes) para probar la web publica y los E2E.
 insert into public.properties (
   owner_id, slug, title, description, operation, type, status, price, currency,
-  bedrooms, bathrooms, built_area_m2, commune_id
+  bedrooms, bathrooms, built_area_m2, commune_id, features
 ) values (
   '00000000-0000-4000-8000-00000000c001', 'casa-demo-seed', 'Casa de demostración en Providencia',
   'Propiedad de prueba para desarrollo. No es un aviso real.', 'venta', 'casa', 'publicada',
-  180000000, 'CLP', 3, 2, 120, 13123
+  180000000, 'CLP', 3, 2, 120, 13123,
+  '{"agua": true, "electricidad": true, "jardin": true, "quincho": true, "cocina_equipada": true}'
 ) on conflict (slug) do nothing;
+
+-- Mas propiedades sinteticas para que los filtros de la web tengan variedad en desarrollo.
+insert into public.properties (
+  owner_id, slug, title, description, operation, type, status, price, currency,
+  bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, commune_id, features, attributes
+) values
+(
+  '00000000-0000-4000-8000-00000000c001', 'campo-demo-seed',
+  'Campo de demostración con frente de playa en Chiloé',
+  'Propiedad de prueba para desarrollo. No es un aviso real.', 'venta', 'campo', 'publicada',
+  540000000, 'CLP', null, null, null, null, 127500, 10204,
+  '{"agua": true, "vista_al_mar": true, "frente_playa": true, "bosque_nativo": true}',
+  '[{"label": "Frente de playa", "value": "250 metros"}, {"label": "Castro", "value": "30 minutos"}]'
+),
+(
+  '00000000-0000-4000-8000-00000000c001', 'depto-demo-seed',
+  'Departamento de demostración en Las Condes',
+  'Propiedad de prueba para desarrollo. No es un aviso real.', 'arriendo', 'departamento', 'publicada',
+  25, 'UF', 2, 2, 1, 85, null, 13114,
+  '{"agua": true, "electricidad": true, "piscina": true, "ascensor": true, "conserjeria": true, "terraza": true}',
+  '[]'
+)
+on conflict (slug) do nothing;

@@ -17,36 +17,23 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "es";
 
 type ServicePageDefaults = {
-  seoTitle: string;
-  seoDescription: string;
   title: string;
   intro: string;
   includes: string[];
   steps: [string, string][];
-  ctaTitle: string;
-  ctaBody: string;
 };
 
-// Paginas de servicio (administracion, inversiones): misma estructura, contenido propio y editable.
+// Servicios destacados del home (administracion, inversiones): misma estructura, contenido propio.
+// Las claves de pagina se mantienen para conservar el contenido ya guardado.
 function servicePage(key: string, label: string, d: ServicePageDefaults): PageDef {
   return {
     key,
     label,
     sections: [
       {
-        key: "seo",
-        label: "Título y descripción (SEO)",
-        description: "Lo que aparece en Google y al compartir el enlace.",
-        fields: [
-          { key: "title", label: "Título", type: "text", max: 70, hint: "Hasta 70 caracteres." },
-          { key: "description", label: "Descripción", type: "textarea", max: 160 },
-        ],
-        defaults: { title: d.seoTitle, description: d.seoDescription },
-      },
-      {
         key: "hero",
-        label: "Portada de la página",
-        description: "Título y presentación del servicio.",
+        label: "Presentación",
+        description: "Título y presentación del servicio en el home.",
         fields: [
           { key: "title", label: "Título", type: "text", max: 120 },
           { key: "intro", label: "Introducción", type: "textarea", max: 400 },
@@ -83,16 +70,6 @@ function servicePage(key: string, label: string, d: ServicePageDefaults): PageDe
           s3_title: d.steps[2]![0],
           s3_text: d.steps[2]![1],
         },
-      },
-      {
-        key: "cta",
-        label: "Cierre y contacto",
-        description: "Texto sobre el formulario de contacto al final de la página.",
-        fields: [
-          { key: "title", label: "Título", type: "text", max: 120 },
-          { key: "body", label: "Texto", type: "textarea", max: 400 },
-        ],
-        defaults: { title: d.ctaTitle, body: d.ctaBody },
       },
     ],
   };
@@ -226,14 +203,28 @@ export const CMS_PAGES: PageDef[] = [
           { key: "title", label: "Título", type: "text", max: 120 },
           { key: "body", label: "Texto", type: "textarea", max: 1000 },
           { key: "email", label: "Correo", type: "text", max: 120 },
-          { key: "phone", label: "Teléfono", type: "text", max: 30 },
+          {
+            key: "email_cc",
+            label: "Correo en copia",
+            type: "text",
+            max: 120,
+            hint: "Se agrega en copia cuando alguien escribe desde el botón de correo.",
+          },
+          {
+            key: "phone",
+            label: "Teléfono y WhatsApp",
+            type: "text",
+            max: 30,
+            hint: "Con código de país, por ejemplo +56 9 1234 5678. Se usa también para WhatsApp.",
+          },
           { key: "address", label: "Dirección", type: "text", max: 200 },
         ],
         defaults: {
-          title: "Contáctanos",
-          body: "Cuéntanos qué buscas y te responderemos a la brevedad.",
-          email: "",
-          phone: "",
+          title: "Conversemos",
+          body: "Cuéntanos qué necesitas: vender, arrendar, encontrar tu próxima propiedad o invertir. Te responderemos a la brevedad.",
+          email: "marshpropiedades@gmail.com",
+          email_cc: "propiedadesconsentido@gmail.com",
+          phone: "+56 9 4227 6410",
           address: "",
         },
       },
@@ -277,17 +268,17 @@ export const CMS_PAGES: PageDef[] = [
           k2: "vender venta arrendar arriendo publicar tasar mi propiedad",
           l2: "/#contacto",
           q3: "Busco una propiedad",
-          a3: "En la sección de propiedades puedes filtrar por operación, tipo, comuna, precio y dormitorios. Si no encuentras lo que buscas, escríbenos.",
+          a3: "En la sección de propiedades puedes buscar por comuna o característica y filtrar por operación, tipo, precio, dormitorios y superficie. Si no encuentras lo que buscas, escríbenos.",
           k3: "busco buscar comprar arrendar departamento casa propiedades disponibles",
           l3: "/#propiedades",
           q4: "¿Administran arriendos?",
           a4: "Sí. Nos hacemos cargo de la gestión de tu arriendo con orden y comunicación clara, para que tú no te preocupes.",
           k4: "administracion administran administrar arriendo gestion",
-          l4: "/administracion",
+          l4: "/#administracion",
           q5: "¿Asesoran a inversionistas?",
           a5: "Sí. Te orientamos para evaluar oportunidades y tomar decisiones de inversión informadas.",
           k5: "inversion invertir inversionista rentabilidad",
-          l5: "/inversiones",
+          l5: "/#inversiones",
           q6: "¿Quiénes son?",
           a6: "Somos Propiedades con Sentido, una corredora boutique dirigida por Marcela Espinoza, con más de 13 años de experiencia en corretaje inmobiliario.",
           k6: "quienes son equipo marcela experiencia corredora",
@@ -296,10 +287,7 @@ export const CMS_PAGES: PageDef[] = [
       },
     ],
   },
-  servicePage("administracion", "Administración de arriendos", {
-    seoTitle: "Administración de arriendos",
-    seoDescription:
-      "Nos hacemos cargo de la gestión de tu arriendo con orden y comunicación clara, para que tú no te preocupes.",
+  servicePage("administracion", "Inicio: Administración de arriendos", {
     title: "Nos hacemos cargo de tu arriendo, para que tú no te preocupes.",
     intro:
       "Gestionamos tu propiedad con orden y comunicación clara, desde la búsqueda del arrendatario hasta el seguimiento del contrato.",
@@ -315,13 +303,8 @@ export const CMS_PAGES: PageDef[] = [
       ["Gestionamos", "Nos encargamos de cada paso con orden y transparencia."],
       ["Te acompañamos", "Seguimos disponibles durante todo el contrato."],
     ],
-    ctaTitle: "¿Quieres que administremos tu propiedad?",
-    ctaBody: "Cuéntanos sobre ella y te contactaremos a la brevedad.",
   }),
-  servicePage("inversiones", "Asesoría para inversionistas", {
-    seoTitle: "Asesoría para inversionistas",
-    seoDescription:
-      "Te orientamos para evaluar oportunidades inmobiliarias y tomar decisiones de inversión informadas.",
+  servicePage("inversiones", "Inicio: Asesoría para inversionistas", {
     title: "Decisiones de inversión inmobiliaria, con información clara.",
     intro:
       "Te orientamos para que evalúes oportunidades con criterio y tomes decisiones informadas, con acompañamiento en cada etapa.",
@@ -337,8 +320,6 @@ export const CMS_PAGES: PageDef[] = [
       ["Evaluamos opciones", "Te presentamos alternativas con información clara."],
       ["Te acompañamos", "Estamos contigo en la operación, de principio a fin."],
     ],
-    ctaTitle: "¿Estás pensando en invertir?",
-    ctaBody: "Cuéntanos tu objetivo y conversemos sobre las alternativas.",
   }),
 ];
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { currencies, operations, propertyStatuses, propertyTypes } from "./constants";
+import { isFeatureKey, parseAttributes } from "./features";
 
 // Un campo numerico opcional llega como "" desde el formulario.
 const optionalInt = (max: number) =>
@@ -49,6 +50,23 @@ export const propertySchema = z
       .transform((v) => (v === "" ? null : Number(v)))
       .pipe(z.number().int().positive().nullable()),
     address: optionalText(200),
+    // Llega como claves separadas por coma (ver readPropertyForm); lo desconocido se descarta.
+    features: z
+      .string()
+      .transform((v) =>
+        Object.fromEntries(
+          [...new Set(v.split(","))].filter(isFeatureKey).map((k) => [k, true] as const),
+        ),
+      ),
+    attributes: z
+      .string()
+      .max(10_000, "Texto demasiado largo")
+      .transform((v, ctx) => {
+        const parsed = parseAttributes(v);
+        if (parsed.ok) return parsed.value;
+        ctx.addIssue({ code: "custom", message: parsed.error });
+        return z.NEVER;
+      }),
   })
   .superRefine((value, ctx) => {
     if (value.currency === "CLP" && !Number.isInteger(value.price)) {
@@ -85,12 +103,22 @@ export const PROPERTY_FIELDS = [
   "land_area_m2",
   "commune_id",
   "address",
+  "features",
+  "attributes",
 ] as const;
 
-// Lee solo los campos esperados de un FormData; lo demas se ignora.
+// Lee solo los campos esperados de un FormData; lo demas se ignora. Las caracteristicas son casillas
+// con el mismo nombre y se juntan separadas por coma para que el formulario pueda reponerlas.
 export function readPropertyForm(formData: FormData): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of PROPERTY_FIELDS) {
+    if (key === "features") {
+      out[key] = formData
+        .getAll(key)
+        .filter((v): v is string => typeof v === "string")
+        .join(",");
+      continue;
+    }
     const v = formData.get(key);
     out[key] = typeof v === "string" ? v : "";
   }

@@ -1,23 +1,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LuArrowUpRight, LuMenu } from "react-icons/lu";
 import Assistant from "./assistant/assistant";
-import BrandLogo, { BrandMark } from "./brand-logo";
+import BrandLogo from "./brand-logo";
 import ScrollTop from "./scroll-top";
+import SiteHeader from "./site-header";
+import SmoothAnchors from "./smooth-anchors";
 
-const linkClass =
-  "text-ink hover:text-brand-blue-text relative inline-flex min-h-11 items-center px-3 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform hover:after:scale-x-100";
-
-const NAV = [
-  { href: "/#nosotros", label: "Nosotros" },
-  { href: "/#servicios", label: "Servicios" },
+const FOOTER_NAV = [
   { href: "/#propiedades", label: "Propiedades" },
-  { href: "/administracion", label: "Administración" },
-  { href: "/inversiones", label: "Inversiones" },
+  { href: "/#servicios", label: "Servicios" },
+  { href: "/#administracion", label: "Administración de arriendos" },
+  { href: "/#inversiones", label: "Inversiones" },
+  { href: "/#nosotros", label: "Nosotros" },
+  { href: "/#contacto", label: "Contacto" },
 ];
-
-const ctaClass =
-  "bg-accent inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-white shadow-sm transition-all hover:brightness-125";
 
 const footerLink =
   "text-ink/80 hover:text-ink inline-flex min-h-10 items-center text-sm transition-colors";
@@ -38,47 +34,7 @@ export default function PublicShell({
       >
         Saltar al contenido
       </a>
-      <header className="border-line/70 sticky top-0 z-30 border-b bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center"
-            aria-label={home ? "Propiedades con Sentido, inicio" : undefined}
-          >
-            {home ? <BrandMark className="size-10" /> : <BrandLogo />}
-          </Link>
-          <nav aria-label="Principal" className="hidden items-center gap-0.5 lg:flex">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className={linkClass}>
-                {n.label}
-              </Link>
-            ))}
-            <Link href="/#contacto" className={`${ctaClass} ml-3`}>
-              Contáctanos
-              <LuArrowUpRight aria-hidden="true" className="size-4" />
-            </Link>
-          </nav>
-          <details className="group relative lg:hidden">
-            <summary className="border-line text-ink flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border bg-white px-4 text-sm font-medium shadow-sm [&::-webkit-details-marker]:hidden">
-              <LuMenu aria-hidden="true" className="size-4" />
-              Menú
-            </summary>
-            <nav
-              aria-label="Principal"
-              className="shadow-soft border-line absolute right-0 mt-2 flex w-64 flex-col rounded-3xl border bg-white p-3"
-            >
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className={linkClass}>
-                  {n.label}
-                </Link>
-              ))}
-              <Link href="/#contacto" className={`${ctaClass} mt-2`}>
-                Contáctanos
-              </Link>
-            </nav>
-          </details>
-        </div>
-      </header>
+      <SiteHeader home={home} />
       <div id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {children}
       </div>
@@ -98,14 +54,11 @@ export default function PublicShell({
             <p className="text-muted mb-2 text-xs font-semibold tracking-[0.25em] uppercase">
               Explorar
             </p>
-            {NAV.map((n) => (
+            {FOOTER_NAV.map((n) => (
               <Link key={n.href} href={n.href} className={footerLink}>
                 {n.label}
               </Link>
             ))}
-            <Link href="/#contacto" className={footerLink}>
-              Contacto
-            </Link>
           </nav>
           <nav aria-label="Legal" className="flex flex-col">
             <p className="text-muted mb-2 text-xs font-semibold tracking-[0.25em] uppercase">
@@ -126,6 +79,7 @@ export default function PublicShell({
           © Propiedades con Sentido · Gestión inmobiliaria
         </p>
       </footer>
+      <SmoothAnchors />
       <ScrollTop />
       <Suspense fallback={null}>
         <Assistant />

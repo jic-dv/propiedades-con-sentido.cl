@@ -16,6 +16,8 @@ const base = {
   land_area_m2: "",
   commune_id: "",
   address: "",
+  features: "",
+  attributes: "",
 };
 
 describe("propertySchema", () => {
@@ -38,5 +40,20 @@ describe("propertySchema", () => {
     expect(propertySchema.safeParse({ ...base, price: "abc" }).success).toBe(false);
     expect(propertySchema.safeParse({ ...base, price: "" }).success).toBe(false);
     expect(propertySchema.safeParse({ ...base, type: "castillo" }).success).toBe(false);
+  });
+  it("guarda solo caracteristicas conocidas", () => {
+    const r = propertySchema.parse({ ...base, features: "piscina,inventada,piscina,agua" });
+    expect(r.features).toEqual({ piscina: true, agua: true });
+  });
+  it("lee datos adicionales y rechaza lineas sin formato", () => {
+    const r = propertySchema.parse({
+      ...base,
+      attributes: "Frente de playa: 250 metros\n\nCastro: 30 minutos",
+    });
+    expect(r.attributes).toEqual([
+      { label: "Frente de playa", value: "250 metros" },
+      { label: "Castro", value: "30 minutos" },
+    ]);
+    expect(propertySchema.safeParse({ ...base, attributes: "sin dos puntos" }).success).toBe(false);
   });
 });

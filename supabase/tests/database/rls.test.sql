@@ -45,6 +45,7 @@ select is((select count(*)::int from public.properties), 2 + (select props from 
 select throws_ok('select * from public.profiles', '42501', null, 'anon sin acceso a profiles');
 select throws_ok('select address from public.properties', '42501', null, 'anon no lee la direccion exacta');
 select throws_ok('select latitude, longitude from public.properties', '42501', null, 'anon no lee coordenadas');
+select lives_ok('select features, attributes from public.properties', 'anon lee caracteristicas y datos adicionales');
 select throws_ok('select * from public.clients', '42501', null, 'anon sin acceso a clients');
 select throws_ok('select * from public.activity_log', '42501', null, 'anon sin acceso a actividad');
 select is((select count(*)::int from public.public_brokers), 2 + (select brokers from _seed_pub), 'anon ve corredores con propiedades publicadas');

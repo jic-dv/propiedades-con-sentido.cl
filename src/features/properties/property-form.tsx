@@ -14,6 +14,7 @@ import {
   propertyStatuses,
   propertyTypes,
 } from "./constants";
+import { FEATURE_GROUPS } from "./features";
 
 export type CommuneOption = { id: number; name: string; region: string };
 
@@ -76,6 +77,7 @@ export default function PropertyForm({
   const v = (key: string) => state.values?.[key] ?? values[key] ?? "";
   const err = (key: string) => state.fieldErrors?.[key];
   const regions = [...new Set(communes.map((c) => c.region))];
+  const selectedFeatures = new Set(v("features").split(","));
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
@@ -246,6 +248,58 @@ export default function PropertyForm({
           defaultValue={v("address")}
           errors={err("address")}
         />
+      </div>
+
+      <fieldset className="border-line flex flex-col gap-4 rounded-xl border p-4">
+        <legend className="px-1 text-sm font-medium">Características</legend>
+        <p className="text-muted -mt-2 text-sm">
+          Se muestran en la ficha y sirven como filtros en la web.
+        </p>
+        {FEATURE_GROUPS.map((group) => (
+          <div key={group.label} className="flex flex-col gap-2">
+            <p className="text-sm font-medium">{group.label}</p>
+            <div className="grid gap-x-4 gap-y-1 sm:grid-cols-3">
+              {group.items.map(([key, label]) => (
+                <label key={key} className="flex min-h-9 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name="features"
+                    value={key}
+                    defaultChecked={selectedFeatures.has(key)}
+                    className="size-4"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </fieldset>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="attributes" className="text-sm font-medium">
+          Datos adicionales
+        </label>
+        <p id="attributes-hint" className="text-muted text-sm">
+          Uno por línea con el formato <span className="font-mono">Etiqueta: valor</span>. Por
+          ejemplo: <span className="font-mono">Frente de playa: 250 metros</span>.
+        </p>
+        <textarea
+          id="attributes"
+          name="attributes"
+          rows={5}
+          defaultValue={v("attributes")}
+          aria-invalid={err("attributes") ? true : undefined}
+          aria-describedby={
+            err("attributes") ? "attributes-hint attributes-error" : "attributes-hint"
+          }
+          className="border-muted rounded-lg border bg-white p-3 text-base"
+        />
+        {err("attributes") ? (
+          <p id="attributes-error" className="text-danger text-sm">
+            {err("attributes")?.[0]}
+          </p>
+        ) : null}
       </div>
 
       <div>

@@ -1,111 +1,283 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
+import type { IconType } from "react-icons";
 import {
+  LuBath,
+  LuBedDouble,
+  LuCar,
+  LuChevronDown,
+  LuCoins,
+  LuHouse,
   LuLayoutGrid,
   LuList,
-  LuLoader,
+  LuMapPin,
+  LuMaximize,
   LuRotateCcw,
+  LuSearch,
   LuSearchX,
   LuSlidersHorizontal,
+  LuSparkles,
+  LuTrees,
+  LuX,
 } from "react-icons/lu";
 import {
   OPERATION_LABEL,
   TYPE_LABEL,
   currencies,
+  formatPrice,
   operations,
   propertyTypes,
   type Currency,
   type Operation,
-  type PropertyType,
 } from "@/features/properties/constants";
+import { FEATURE_LABEL, formatArea, type FeatureKey } from "@/features/properties/features";
+import {
+  EMPTY_FILTERS,
+  SORTS,
+  activeCount,
+  applyFilters,
+  countBy,
+  countFeatures,
+  type Filters,
+  type Sort,
+} from "./explorer/filter";
+import { FEATURE_ICON, TYPE_ICON } from "./explorer/icons";
+import { inputClass } from "@/shared/components/ui/input-class";
 import PropertyCard from "./property-card";
-import type { PropertySort, PublicProperty } from "./queries";
-import { searchPropertiesAction } from "./search-action";
+import type { PublicProperty } from "./queries";
 
 /** Evento que otros componentes (franja del hero) disparan para filtrar por operacion. */
 export const OPERATION_EVENT = "pcs:operacion";
 
-type Filters = {
-  operation?: Operation;
-  type?: PropertyType;
-  communeId?: number;
-  currency: Currency;
-  minPrice?: number;
-  maxPrice?: number;
-  minBedrooms?: number;
-  sort: PropertySort;
-};
+const PAGE = 12;
+const FEATURES_PREVIEW = 6;
 
-const EMPTY: Filters = { currency: "CLP", sort: "recientes" };
-
-const SORT_LABEL: Record<PropertySort, string> = {
-  recientes: "Más recientes",
-  antiguas: "Más antiguas",
-  precio_asc: "Menor precio",
-  precio_desc: "Mayor precio",
-};
-
-const control =
-  "border-line focus:border-accent min-h-11 w-full rounded-xl border bg-white px-3 text-sm shadow-sm transition-colors outline-none";
-
-function activeCount(f: Filters) {
-  return [f.type, f.communeId, f.minBedrooms, f.minPrice, f.maxPrice].filter((v) => v !== undefined)
-    .length;
-}
+const field = `${inputClass} text-sm`;
 
 function toNumber(v: string): number | undefined {
   if (v.trim() === "") return undefined;
-  const n = Number(v);
+  const n = Number(v.replace(",", "."));
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 }
 
-export default function PropertyExplorer({
-  initialRows,
-  initialTotal,
-  communes,
+function Chip({
+  active,
+  onClick,
+  icon: Icon,
+  label,
+  count,
 }: {
-  initialRows: PublicProperty[];
-  initialTotal: number;
-  communes: { id: number; name: string }[];
+  active: boolean;
+  onClick: () => void;
+  icon?: IconType;
+  label: string;
+  count?: number;
 }) {
-  const [filters, setFilters] = useState<Filters>(EMPTY);
-  const [rows, setRows] = useState(initialRows);
-  const [total, setTotal] = useState(initialTotal);
-  const [page, setPage] = useState(1);
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all ${
+        active
+          ? "bg-accent border-accent text-white shadow-md"
+          : "border-line text-ink hover:border-brand-blue/40 bg-white"
+      } ${count === 0 && !active ? "opacity-55" : ""}`}
+    >
+      {Icon ? (
+        <Icon
+          aria-hidden="true"
+          className={`size-4 ${active ? "text-white" : "text-brand-blue-text"}`}
+        />
+      ) : null}
+      {label}
+      {count !== undefined ? (
+        <span
+          className={`rounded-full px-1.5 text-xs tabular-nums ${
+            active ? "bg-white/20" : "bg-surface-2 text-muted"
+          }`}
+        >
+          {count}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+function Pills({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value?: number;
+  onChange: (v?: number) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="grid grid-cols-5 gap-1.5">
+      {[undefined, 1, 2, 3, 4].map((n) => {
+        const active = value === n;
+        return (
+          <button
+            key={n ?? "todos"}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(n)}
+            className={`min-h-10 rounded-full border text-sm font-medium transition-colors ${
+              active
+                ? "bg-accent border-accent text-white"
+                : "border-line text-ink hover:border-brand-blue/40 bg-white"
+            }`}
+          >
+            {n === undefined ? "Todo" : `${n}+`}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Group({
+  icon: Icon,
+  title,
+  open = false,
+  children,
+}: {
+  icon: IconType;
+  title: string;
+  open?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details open={open} className="group/acc border-line border-b py-4 last:border-b-0">
+      <summary className="text-ink flex min-h-8 cursor-pointer list-none items-center gap-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <Icon aria-hidden="true" className="text-brand-blue-text size-4" />
+        <span className="flex-1">{title}</span>
+        <LuChevronDown
+          aria-hidden="true"
+          className="text-muted size-4 transition-transform group-open/acc:rotate-180"
+        />
+      </summary>
+      <div className="pt-3">{children}</div>
+    </details>
+  );
+}
+
+function Range({
+  idPrefix,
+  min,
+  max,
+  onChange,
+  suffix,
+}: {
+  idPrefix: string;
+  min?: number;
+  max?: number;
+  onChange: (min?: number, max?: number) => void;
+  suffix: string;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <div className="flex min-w-0 flex-col gap-1">
+        <label htmlFor={`${idPrefix}-min`} className="text-muted text-xs">
+          Desde ({suffix})
+        </label>
+        <input
+          id={`${idPrefix}-min`}
+          type="number"
+          min={0}
+          inputMode="decimal"
+          value={min ?? ""}
+          onChange={(e) => onChange(toNumber(e.target.value), max)}
+          className={field}
+        />
+      </div>
+      <div className="flex min-w-0 flex-col gap-1">
+        <label htmlFor={`${idPrefix}-max`} className="text-muted text-xs">
+          Hasta ({suffix})
+        </label>
+        <input
+          id={`${idPrefix}-max`}
+          type="number"
+          min={0}
+          inputMode="decimal"
+          value={max ?? ""}
+          onChange={(e) => onChange(min, toNumber(e.target.value))}
+          className={field}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function PropertyExplorer({ properties }: { properties: PublicProperty[] }) {
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [error, setError] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const requestId = useRef(0);
-  const panelId = useId();
-  const firstRender = useRef(true);
+  const [shown, setShown] = useState({ key: "", n: PAGE });
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [allFeatures, setAllFeatures] = useState(false);
+  const [landUnit, setLandUnit] = useState<"m2" | "ha">("m2");
+  const sidebarId = useId();
 
-  const run = useCallback((next: Filters, nextPage: number, append: boolean) => {
-    const id = ++requestId.current;
-    startTransition(async () => {
-      const res = await searchPropertiesAction({ ...next, page: nextPage });
-      if (id !== requestId.current) return; // llego una busqueda mas nueva
-      if (!res.ok) {
-        setError(true);
-        return;
-      }
-      setError(false);
-      setTotal(res.total);
-      setPage(nextPage);
-      setRows((prev) => (append ? [...prev, ...res.rows] : res.rows));
-    });
-  }, []);
+  // El texto libre se aplica con prioridad baja: escribir nunca se traba aunque haya muchas tarjetas.
+  const q = useDeferredValue(filters.q);
+  const effective = useMemo(() => ({ ...filters, q }), [filters, q]);
+  const results = useMemo(() => applyFilters(properties, effective), [properties, effective]);
 
-  // Cada cambio de filtros vuelve a la primera pagina. La primera vez se usan los datos del servidor.
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
+  const key = JSON.stringify(effective);
+  const visible = shown.key === key ? shown.n : PAGE;
+
+  const opCounts = useMemo(
+    () => countBy(properties, effective, "operation", (p) => p.operation),
+    [properties, effective],
+  );
+  const typeCounts = useMemo(
+    () => countBy(properties, effective, "type", (p) => p.type),
+    [properties, effective],
+  );
+  const communeCounts = useMemo(
+    () => countBy(properties, effective, "commune", (p) => p.commune),
+    [properties, effective],
+  );
+  const featureCounts = useMemo(
+    () => countFeatures(properties, effective),
+    [properties, effective],
+  );
+
+  // Opciones disponibles segun lo publicado (no se ofrece filtrar por algo que no existe).
+  const typesAvailable = propertyTypes.filter((t) => properties.some((p) => p.type === t));
+  const zones = useMemo(() => {
+    const byRegion = new Map<string, Set<string>>();
+    for (const p of properties) {
+      if (!p.commune) continue;
+      const region = p.region ?? "Otras";
+      byRegion.set(region, (byRegion.get(region) ?? new Set()).add(p.commune));
     }
-    const t = setTimeout(() => run(filters, 1, false), 350);
-    return () => clearTimeout(t);
-  }, [filters, run]);
+    return [...byRegion.entries()]
+      .sort(([a], [b]) => a.localeCompare(b, "es"))
+      .map(([region, set]) => [region, [...set].sort((a, b) => a.localeCompare(b, "es"))] as const);
+  }, [properties]);
+  const featuresAvailable = useMemo(() => {
+    const all = new Map<FeatureKey, number>();
+    for (const p of properties) for (const k of p.features) all.set(k, (all.get(k) ?? 0) + 1);
+    return [...all.keys()].sort(
+      (a, b) =>
+        (featureCounts.get(b) ?? 0) - (featureCounts.get(a) ?? 0) ||
+        FEATURE_LABEL[a].localeCompare(FEATURE_LABEL[b], "es"),
+    );
+  }, [properties, featureCounts]);
+  const featuresShown = allFeatures
+    ? featuresAvailable
+    : featuresAvailable.slice(0, FEATURES_PREVIEW);
+
+  const update = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
+  const reset = () => setFilters((f) => ({ ...EMPTY_FILTERS, sort: f.sort }));
+  const toggleFeature = (k: FeatureKey) =>
+    setFilters((f) => ({
+      ...f,
+      features: f.features.includes(k) ? f.features.filter((x) => x !== k) : [...f.features, k],
+    }));
 
   // La franja del hero (Venta / Arriendo) filtra esta seccion sin recargar.
   useEffect(() => {
@@ -117,260 +289,457 @@ export default function PropertyExplorer({
     return () => window.removeEventListener(OPERATION_EVENT, onEvent);
   }, []);
 
-  const update = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const count = activeCount(filters);
-  const hasMore = rows.length < total;
+  const ha = landUnit === "ha";
+  const toLandUi = (m2?: number) => (m2 === undefined ? undefined : ha ? m2 / 10_000 : m2);
+  const fromLandUi = (v?: number) => (v === undefined ? undefined : ha ? v * 10_000 : v);
+  const priceLabel = (v: number) => formatPrice(v, filters.currency);
+
+  // Filtros aplicados como fichas que se quitan de a una.
+  const applied: { label: string; clear: () => void }[] = [];
+  if (filters.q.trim())
+    applied.push({ label: `"${filters.q.trim()}"`, clear: () => update({ q: "" }) });
+  if (filters.operation)
+    applied.push({
+      label: OPERATION_LABEL[filters.operation],
+      clear: () => update({ operation: undefined }),
+    });
+  if (filters.type)
+    applied.push({ label: TYPE_LABEL[filters.type], clear: () => update({ type: undefined }) });
+  if (filters.commune)
+    applied.push({ label: filters.commune, clear: () => update({ commune: undefined }) });
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined)
+    applied.push({
+      label: [
+        filters.minPrice !== undefined ? `desde ${priceLabel(filters.minPrice)}` : "",
+        filters.maxPrice !== undefined ? `hasta ${priceLabel(filters.maxPrice)}` : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      clear: () => update({ minPrice: undefined, maxPrice: undefined }),
+    });
+  for (const [k, label] of [
+    ["bedrooms", "dorm."],
+    ["bathrooms", "baños"],
+    ["parking", "est."],
+  ] as const) {
+    const v = filters[k];
+    if (v !== undefined)
+      applied.push({ label: `${v}+ ${label}`, clear: () => update({ [k]: undefined }) });
+  }
+  if (filters.builtMin !== undefined || filters.builtMax !== undefined)
+    applied.push({
+      label: `Construida ${filters.builtMin ?? 0}-${filters.builtMax ?? "..."} m²`,
+      clear: () => update({ builtMin: undefined, builtMax: undefined }),
+    });
+  if (filters.landMin !== undefined || filters.landMax !== undefined)
+    applied.push({
+      label: `Terreno ${filters.landMin !== undefined ? formatArea(filters.landMin) : "0"} - ${
+        filters.landMax !== undefined ? formatArea(filters.landMax) : "..."
+      }`,
+      clear: () => update({ landMin: undefined, landMax: undefined }),
+    });
+  for (const k of filters.features)
+    applied.push({ label: FEATURE_LABEL[k], clear: () => toggleFeature(k) });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="group"
-          aria-label="Operación"
-          className="border-line shadow-card inline-flex w-fit rounded-full border bg-white p-1"
-        >
-          {([undefined, ...operations] as (Operation | undefined)[]).map((op) => {
-            const active = filters.operation === op;
-            return (
+    <div className="flex flex-col gap-8">
+      {/* Buscador principal */}
+      <div className="border-line shadow-card relative flex flex-col gap-5 rounded-[2rem] border bg-white p-5 sm:p-7">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+          <div className="lg:w-56 lg:shrink-0">
+            <p className="font-display text-ink text-2xl leading-tight">Busca tu propiedad</p>
+            <p className="text-muted text-sm" aria-live="polite">
+              <span className="text-ink font-semibold tabular-nums">{results.length}</span>{" "}
+              {results.length === 1 ? "propiedad encontrada" : "propiedades encontradas"}
+            </p>
+          </div>
+          <div className="relative flex-1">
+            <label htmlFor="buscar-propiedades" className="sr-only">
+              Buscar propiedades
+            </label>
+            <LuSearch
+              aria-hidden="true"
+              className="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+            />
+            <input
+              id="buscar-propiedades"
+              type="search"
+              value={filters.q}
+              onChange={(e) => update({ q: e.target.value.slice(0, 120) })}
+              placeholder="Comuna, piscina, 3 dormitorios..."
+              autoComplete="off"
+              className={`${inputClass} bg-surface/60 min-h-12 rounded-full pr-4 pl-12 text-sm focus:bg-white`}
+            />
+          </div>
+          <div
+            role="group"
+            aria-label="Vista"
+            className="border-line bg-surface flex w-fit rounded-full border p-1"
+          >
+            {(
+              [
+                ["grid", "Grilla", LuLayoutGrid],
+                ["list", "Lista", LuList],
+              ] as const
+            ).map(([v, label, Icon]) => (
               <button
-                key={op ?? "todas"}
+                key={v}
                 type="button"
-                aria-pressed={active}
-                onClick={() => update({ operation: op })}
-                className={`min-h-10 rounded-full px-5 text-sm font-medium transition-all ${
-                  active ? "bg-accent text-white shadow-sm" : "text-ink hover:bg-surface-2"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
+                  view === v ? "bg-accent text-white shadow-sm" : "text-ink hover:bg-white"
                 }`}
               >
-                {op ? OPERATION_LABEL[op] : "Todas"}
+                <Icon aria-hidden="true" className="size-4" />
+                {label}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="orden" className="sr-only">
-            Ordenar por
-          </label>
-          <select
-            id="orden"
-            value={filters.sort}
-            onChange={(e) => update({ sort: e.target.value as PropertySort })}
-            className={`${control} w-auto rounded-full pr-8`}
-          >
-            {(Object.keys(SORT_LABEL) as PropertySort[]).map((s) => (
-              <option key={s} value={s}>
-                {SORT_LABEL[s]}
-              </option>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div role="group" aria-label="Operación" className="flex flex-wrap gap-2">
+            <Chip
+              active={!filters.operation}
+              onClick={() => update({ operation: undefined })}
+              icon={LuSparkles}
+              label="Todas"
+              count={[...opCounts.values()].reduce((a, b) => a + b, 0)}
+            />
+            {operations.map((op) => (
+              <Chip
+                key={op}
+                active={filters.operation === op}
+                onClick={() => update({ operation: filters.operation === op ? undefined : op })}
+                label={OPERATION_LABEL[op]}
+                count={opCounts.get(op) ?? 0}
+              />
             ))}
-          </select>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="f-zona" className="text-muted flex items-center gap-1 text-xs">
+                <LuMapPin aria-hidden="true" className="size-3.5" /> Zona
+              </label>
+              <select
+                id="f-zona"
+                value={filters.commune ?? ""}
+                onChange={(e) => update({ commune: e.target.value || undefined })}
+                className={`${field} sm:w-52`}
+              >
+                <option value="">Todas las zonas</option>
+                {zones.map(([region, communes]) => (
+                  <optgroup key={region} label={region}>
+                    {communes.map((c) => (
+                      <option key={c} value={c}>
+                        {c} ({communeCounts.get(c) ?? 0})
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="orden" className="text-muted text-xs">
+                Ordenar por
+              </label>
+              <select
+                id="orden"
+                value={filters.sort}
+                onChange={(e) => update({ sort: e.target.value as Sort })}
+                className={`${field} sm:w-48`}
+              >
+                {(Object.keys(SORTS) as Sort[]).map((s) => (
+                  <option key={s} value={s}>
+                    {SORTS[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {typesAvailable.length > 1 ? (
+          <div
+            role="group"
+            aria-label="Tipo de propiedad"
+            className="border-line flex flex-wrap gap-2 border-t pt-5"
+          >
+            <Chip
+              active={!filters.type}
+              onClick={() => update({ type: undefined })}
+              icon={LuLayoutGrid}
+              label="Todos"
+            />
+            {typesAvailable.map((t) => (
+              <Chip
+                key={t}
+                active={filters.type === t}
+                onClick={() => update({ type: filters.type === t ? undefined : t })}
+                icon={TYPE_ICON[t]}
+                label={TYPE_LABEL[t]}
+                count={typeCounts.get(t) ?? 0}
+              />
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        {/* Filtros avanzados: ancho fijo, no cambia al elegir filtros */}
+        <div className="flex min-w-0 flex-col gap-3 lg:w-[18rem]">
           <button
             type="button"
-            aria-expanded={panelOpen}
-            aria-controls={panelId}
-            onClick={() => setPanelOpen((o) => !o)}
-            className="border-line text-ink hover:border-accent inline-flex min-h-11 items-center gap-2 rounded-full border bg-white px-5 text-sm font-medium shadow-sm transition-colors"
+            aria-expanded={mobileOpen}
+            aria-controls={sidebarId}
+            onClick={() => setMobileOpen((o) => !o)}
+            className="border-line text-ink shadow-card inline-flex min-h-12 items-center justify-center gap-2 rounded-full border bg-white px-5 text-sm font-medium lg:hidden"
           >
             <LuSlidersHorizontal aria-hidden="true" className="size-4" />
-            {panelOpen ? "Ocultar filtros" : "Mostrar filtros"}
+            {mobileOpen ? "Ocultar filtros avanzados" : "Filtros avanzados"}
             {count > 0 ? (
-              <span className="bg-brand-orange flex size-5 items-center justify-center rounded-full text-xs font-semibold text-white">
+              <span className="bg-accent flex size-5 items-center justify-center rounded-full text-xs font-semibold text-white">
                 {count}
               </span>
             ) : null}
           </button>
-          <button
-            type="button"
-            onClick={() => setFilters(EMPTY)}
-            className="text-ink hover:border-line inline-flex min-h-11 items-center gap-2 rounded-full border border-transparent px-4 text-sm font-medium transition-colors"
+          <aside
+            id={sidebarId}
+            aria-label="Filtros avanzados"
+            className={`border-line shadow-card w-full min-w-0 [scrollbar-width:thin] self-start rounded-[1.75rem] border bg-white px-5 py-2 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto ${
+              mobileOpen ? "block" : "hidden"
+            }`}
           >
-            <LuRotateCcw aria-hidden="true" className="size-4" />
-            Limpiar todo
-          </button>
+            <div className="border-line flex items-center justify-between gap-3 border-b py-4">
+              <p className="text-ink flex items-center gap-2 font-semibold">
+                <LuSlidersHorizontal aria-hidden="true" className="text-brand-blue-text size-4" />
+                Filtros avanzados
+              </p>
+              {count > 0 ? (
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="text-brand-blue-text min-h-8 text-xs font-medium underline-offset-4 hover:underline"
+                >
+                  Limpiar
+                </button>
+              ) : null}
+            </div>
+            <Group icon={LuBedDouble} title="Dormitorios" open>
+              <Pills
+                label="Dormitorios"
+                value={filters.bedrooms}
+                onChange={(v) => update({ bedrooms: v })}
+              />
+            </Group>
+            <Group icon={LuBath} title="Baños" open>
+              <Pills
+                label="Baños"
+                value={filters.bathrooms}
+                onChange={(v) => update({ bathrooms: v })}
+              />
+            </Group>
+            <Group icon={LuCar} title="Estacionamientos">
+              <Pills
+                label="Estacionamientos"
+                value={filters.parking}
+                onChange={(v) => update({ parking: v })}
+              />
+            </Group>
+            <Group icon={LuCoins} title="Precio">
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="f-moneda" className="text-muted text-xs">
+                    Moneda
+                  </label>
+                  <select
+                    id="f-moneda"
+                    value={filters.currency}
+                    onChange={(e) => update({ currency: e.target.value as Currency })}
+                    className={field}
+                  >
+                    {currencies.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <Range
+                  idPrefix="f-precio"
+                  min={filters.minPrice}
+                  max={filters.maxPrice}
+                  suffix={filters.currency}
+                  onChange={(minPrice, maxPrice) => update({ minPrice, maxPrice })}
+                />
+              </div>
+            </Group>
+            <Group icon={LuHouse} title="Superficie construida">
+              <Range
+                idPrefix="f-construida"
+                min={filters.builtMin}
+                max={filters.builtMax}
+                suffix="m²"
+                onChange={(builtMin, builtMax) => update({ builtMin, builtMax })}
+              />
+            </Group>
+            <Group icon={LuMaximize} title="Superficie de terreno">
+              <div className="flex flex-col gap-2">
+                <div role="group" aria-label="Unidad de superficie" className="flex gap-1.5">
+                  {(
+                    [
+                      ["m2", "m²"],
+                      ["ha", "Hectáreas"],
+                    ] as const
+                  ).map(([u, label]) => (
+                    <button
+                      key={u}
+                      type="button"
+                      aria-pressed={landUnit === u}
+                      onClick={() => setLandUnit(u)}
+                      className={`min-h-9 rounded-full border px-3 text-xs font-medium ${
+                        landUnit === u
+                          ? "bg-accent border-accent text-white"
+                          : "border-line text-ink bg-white"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <Range
+                  idPrefix="f-terreno"
+                  min={toLandUi(filters.landMin)}
+                  max={toLandUi(filters.landMax)}
+                  suffix={ha ? "ha" : "m²"}
+                  onChange={(a, b) => update({ landMin: fromLandUi(a), landMax: fromLandUi(b) })}
+                />
+              </div>
+            </Group>
+            {featuresAvailable.length ? (
+              <Group icon={LuTrees} title="Características" open>
+                <ul className="flex flex-col gap-0.5">
+                  {featuresShown.map((k) => {
+                    const Icon = FEATURE_ICON[k];
+                    const n = featureCounts.get(k) ?? 0;
+                    return (
+                      <li key={k}>
+                        <label className="hover:bg-surface flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-1.5 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={filters.features.includes(k)}
+                            onChange={() => toggleFeature(k)}
+                            className="size-4 accent-[var(--color-accent)]"
+                          />
+                          <Icon aria-hidden="true" className="text-brand-blue-text size-4" />
+                          <span className="text-ink flex-1">{FEATURE_LABEL[k]}</span>
+                          <span className="text-muted text-xs tabular-nums">{n}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {featuresAvailable.length > FEATURES_PREVIEW ? (
+                  <button
+                    type="button"
+                    onClick={() => setAllFeatures((v) => !v)}
+                    className="text-brand-blue-text mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-medium"
+                  >
+                    {allFeatures
+                      ? "Ver menos"
+                      : `Ver ${featuresAvailable.length - FEATURES_PREVIEW} más`}
+                    <LuChevronDown
+                      aria-hidden="true"
+                      className={`size-4 transition-transform ${allFeatures ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                ) : null}
+              </Group>
+            ) : null}
+          </aside>
         </div>
-      </div>
 
-      <div
-        id={panelId}
-        hidden={!panelOpen}
-        className="border-line shadow-card grid gap-4 rounded-[1.75rem] border bg-white p-5 sm:grid-cols-2 lg:grid-cols-6"
-      >
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="f-tipo" className="text-ink text-sm font-medium">
-            Tipo
-          </label>
-          <select
-            id="f-tipo"
-            value={filters.type ?? ""}
-            onChange={(e) => update({ type: (e.target.value || undefined) as PropertyType })}
-            className={control}
-          >
-            <option value="">Todos</option>
-            {propertyTypes.map((t) => (
-              <option key={t} value={t}>
-                {TYPE_LABEL[t]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="f-comuna" className="text-ink text-sm font-medium">
-            Comuna
-          </label>
-          <select
-            id="f-comuna"
-            value={filters.communeId ?? ""}
-            onChange={(e) => update({ communeId: toNumber(e.target.value) })}
-            className={control}
-          >
-            <option value="">Todas</option>
-            {communes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="f-dorm" className="text-ink text-sm font-medium">
-            Dormitorios
-          </label>
-          <select
-            id="f-dorm"
-            value={filters.minBedrooms ?? ""}
-            onChange={(e) => update({ minBedrooms: toNumber(e.target.value) })}
-            className={control}
-          >
-            <option value="">Cualquiera</option>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n} value={n}>
-                {n}+
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="f-moneda" className="text-ink text-sm font-medium">
-            Moneda
-          </label>
-          <select
-            id="f-moneda"
-            value={filters.currency}
-            onChange={(e) => update({ currency: e.target.value as Currency })}
-            className={control}
-          >
-            {currencies.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="f-desde" className="text-ink text-sm font-medium">
-            Precio desde
-          </label>
-          <input
-            id="f-desde"
-            type="number"
-            min={0}
-            inputMode="numeric"
-            value={filters.minPrice ?? ""}
-            onChange={(e) => update({ minPrice: toNumber(e.target.value) })}
-            className={control}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="f-hasta" className="text-ink text-sm font-medium">
-            Precio hasta
-          </label>
-          <input
-            id="f-hasta"
-            type="number"
-            min={0}
-            inputMode="numeric"
-            value={filters.maxPrice ?? ""}
-            onChange={(e) => update({ maxPrice: toNumber(e.target.value) })}
-            className={control}
-          />
-        </div>
-      </div>
+        {/* Resultados */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex min-h-10 flex-wrap items-center gap-2">
+            {applied.length ? (
+              <>
+                <ul className="flex flex-wrap gap-2" aria-label="Filtros aplicados">
+                  {applied.map((a) => (
+                    <li key={a.label}>
+                      <button
+                        type="button"
+                        onClick={a.clear}
+                        aria-label={`Quitar filtro ${a.label}`}
+                        className="bg-accent-soft text-ink hover:bg-accent inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors hover:text-white"
+                      >
+                        {a.label}
+                        <LuX aria-hidden="true" className="size-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="text-ink hover:text-brand-blue-text inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-medium"
+                >
+                  <LuRotateCcw aria-hidden="true" className="size-3.5" />
+                  Limpiar todo
+                </button>
+              </>
+            ) : (
+              <p className="text-muted text-sm">Sin filtros aplicados</p>
+            )}
+          </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted flex items-center gap-2 text-sm" aria-live="polite">
-          {pending ? <LuLoader aria-hidden="true" className="size-4 animate-spin" /> : null}
-          Mostrando {rows.length} de {total} {total === 1 ? "propiedad" : "propiedades"}
-        </p>
-        <div
-          role="group"
-          aria-label="Vista"
-          className="border-line flex rounded-full border bg-white p-1"
-        >
-          {(
-            [
-              ["grid", "Grilla", LuLayoutGrid],
-              ["list", "Lista", LuList],
-            ] as const
-          ).map(([v, label, Icon]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              aria-label={`Vista ${label.toLowerCase()}`}
-              onClick={() => setView(v)}
-              className={`flex size-9 items-center justify-center rounded-full transition-colors ${
-                view === v ? "bg-accent text-white" : "text-ink hover:bg-surface-2"
-              }`}
+          {results.length === 0 ? (
+            <div className="border-line flex flex-col items-center gap-3 rounded-[1.75rem] border border-dashed bg-white/60 p-12 text-center">
+              <LuSearchX aria-hidden="true" className="text-muted size-8" />
+              <p className="text-ink font-medium">No encontramos propiedades con esos filtros.</p>
+              <p className="text-muted max-w-sm text-sm">
+                Prueba quitando alguno o escríbenos: muchas propiedades llegan antes de publicarse.
+              </p>
+              <button
+                type="button"
+                onClick={reset}
+                className="text-brand-blue-text min-h-11 text-sm font-medium underline-offset-4 hover:underline"
+              >
+                Ver todas las propiedades
+              </button>
+            </div>
+          ) : (
+            <ul
+              className={
+                view === "list"
+                  ? "flex flex-col gap-6"
+                  : "grid gap-6 sm:grid-cols-2 2xl:grid-cols-3"
+              }
             >
-              <Icon aria-hidden="true" className="size-4" />
-            </button>
-          ))}
+              {results.slice(0, visible).map((p) => (
+                <PropertyCard key={p.id} property={p} layout={view} />
+              ))}
+            </ul>
+          )}
+
+          {results.length > visible ? (
+            <div className="flex flex-col items-center gap-2 pt-2">
+              <p className="text-muted text-xs">
+                Mostrando {visible} de {results.length}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShown({ key, n: visible + PAGE })}
+                className="border-brand-blue/25 text-accent shadow-card hover:bg-accent hover:border-accent inline-flex min-h-12 items-center gap-2 rounded-full border bg-white px-8 text-sm font-medium transition-colors hover:text-white"
+              >
+                Ver más propiedades
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
-
-      {error ? (
-        <p role="alert" className="bg-danger-soft text-danger rounded-2xl p-4 text-sm">
-          No pudimos cargar las propiedades. Inténtalo de nuevo en unos segundos.
-        </p>
-      ) : null}
-
-      {rows.length === 0 && !pending ? (
-        <div className="border-line flex flex-col items-center gap-3 rounded-[1.75rem] border border-dashed bg-white/60 p-12 text-center">
-          <LuSearchX aria-hidden="true" className="text-muted size-8" />
-          <p className="text-ink font-medium">No encontramos propiedades con esos filtros.</p>
-          <button
-            type="button"
-            onClick={() => setFilters(EMPTY)}
-            className="text-accent min-h-11 text-sm font-medium underline-offset-4 hover:underline"
-          >
-            Ver todas las propiedades
-          </button>
-        </div>
-      ) : (
-        <ul
-          aria-busy={pending}
-          className={`transition-opacity duration-300 ${pending ? "opacity-60" : ""} ${
-            view === "list" ? "flex flex-col gap-6" : "grid gap-7 sm:grid-cols-2 lg:grid-cols-3"
-          }`}
-        >
-          {rows.map((p) => (
-            <PropertyCard key={p.id} property={p} layout={view} />
-          ))}
-        </ul>
-      )}
-
-      {hasMore ? (
-        <div className="flex justify-center pt-2">
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => run(filters, page + 1, true)}
-            className="border-accent text-accent hover:bg-accent inline-flex min-h-12 items-center gap-2 rounded-full border bg-white px-8 text-sm font-medium transition-colors hover:text-white disabled:opacity-60"
-          >
-            {pending ? <LuLoader aria-hidden="true" className="size-4 animate-spin" /> : null}
-            Ver más propiedades
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 }

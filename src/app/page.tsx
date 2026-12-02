@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { IconType } from "react-icons";
+import { FaWhatsapp } from "react-icons/fa6";
 import {
   LuArrowRight,
   LuArrowUpRight,
@@ -9,18 +10,18 @@ import {
   LuKey,
   LuMail,
   LuMapPin,
-  LuPhone,
   LuQuote,
   LuTag,
   LuTrendingUp,
 } from "react-icons/lu";
 import ContactForm from "@/features/contact/contact-form";
-import BrandLogo from "@/features/public/brand-logo";
+import BrandLogo, { BrandMark } from "@/features/public/brand-logo";
 import JsonLd from "@/features/public/json-ld";
 import OperationStrip from "@/features/public/operation-strip";
 import PropertyExplorer from "@/features/public/property-explorer";
 import PublicShell from "@/features/public/public-shell";
-import { getSection, listCommunes, listProperties } from "@/features/public/queries";
+import { getSection, listPublishedProperties } from "@/features/public/queries";
+import Specialty from "@/features/public/specialty";
 import { clientEnv } from "@/lib/env/client";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,8 +47,8 @@ const DOTS = [
 const SERVICES: { icon: IconType; href?: string }[] = [
   { icon: LuTag },
   { icon: LuKey },
-  { icon: LuClipboardCheck, href: "/administracion" },
-  { icon: LuTrendingUp, href: "/inversiones" },
+  { icon: LuClipboardCheck, href: "/#administracion" },
+  { icon: LuTrendingUp, href: "/#inversiones" },
   { icon: LuHandshake },
 ];
 
@@ -70,33 +71,61 @@ function HeroTitle({ text }: { text: string }) {
       {text.slice(0, i + 1)}{" "}
       <em className="text-ink relative inline-block font-normal italic">
         {text.slice(i + 2)}
-        <span
+        {/* Trazo a mano alzada: fino en las puntas, mas grueso al centro, como en la pieza de marca. */}
+        <svg
           aria-hidden="true"
-          className="from-brand-orange absolute -bottom-1 left-0 h-[3px] w-3/4 rounded-full bg-gradient-to-r to-transparent"
-        />
+          viewBox="0 0 320 22"
+          preserveAspectRatio="none"
+          className="absolute -bottom-3 left-[8%] h-[0.32em] w-[96%] overflow-visible"
+        >
+          <defs>
+            <linearGradient id="hero-swoosh" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stopColor="var(--color-brand-orange)" stopOpacity="0.55" />
+              <stop offset="0.45" stopColor="var(--color-brand-orange)" />
+              <stop offset="1" stopColor="var(--color-brand-orange)" stopOpacity="0.7" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M2 19 C 70 9, 170 5, 318 3 C 175 9, 80 14, 2 19 Z"
+            fill="url(#hero-swoosh)"
+            stroke="url(#hero-swoosh)"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </svg>
       </em>
     </>
   );
 }
 
-const contactIcon =
-  "text-accent flex size-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm";
-
 export default async function Page() {
-  const [hero, services, about, values, contact, firstPage, communes] = await Promise.all([
+  const [hero, services, about, values, contact, properties] = await Promise.all([
     getSection("inicio", "hero"),
     getSection("inicio", "services"),
     getSection("inicio", "about"),
     getSection("inicio", "values"),
     getSection("inicio", "contact"),
-    listProperties({ page: 1 }),
-    listCommunes(),
+    listPublishedProperties(),
   ]);
   const valueItems = (values.content.items ?? "")
     .split("\n")
     .map((v) => v.trim())
     .filter(Boolean);
   const [bioLead, ...bioRest] = (about.content.body ?? "").split(/\n{2,}/).filter(Boolean);
+  // Canales directos: WhatsApp con el telefono del CMS y correo con copia.
+  const phoneDigits = (contact.content.phone ?? "").replace(/\D/g, "");
+  const whatsapp =
+    phoneDigits.length >= 8
+      ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent("Hola, les escribo desde la web de Propiedades con Sentido.")}`
+      : null;
+  const mailto = contact.content.email
+    ? `mailto:${contact.content.email}?${new URLSearchParams({
+        ...(contact.content.email_cc ? { cc: contact.content.email_cc } : {}),
+        subject: "Consulta desde la web",
+      })
+        .toString()
+        .replace(/\+/g, "%20")}`
+    : null;
 
   return (
     <PublicShell home>
@@ -164,25 +193,13 @@ export default async function Page() {
                     {hero.content.secondary_label && hero.content.secondary_href ? (
                       <Link
                         href={hero.content.secondary_href}
-                        className="border-accent/70 text-accent inline-flex min-h-13 items-center gap-2 rounded-full border bg-white/80 px-7 text-base font-medium backdrop-blur transition-colors hover:bg-white"
+                        className="border-brand-blue/25 text-accent hover:border-brand-blue/45 inline-flex min-h-13 items-center gap-2 rounded-full border bg-white/80 px-7 text-base font-medium shadow-[0_6px_20px_-12px_oklch(0.27_0.08_265/0.35)] backdrop-blur transition-all hover:bg-white"
                       >
                         {hero.content.secondary_label}
                         <LuArrowRight aria-hidden="true" className="size-4" />
                       </Link>
                     ) : null}
                   </div>
-                </div>
-              </div>
-              <div className="relative hidden h-full lg:block">
-                <div className="border-line/60 shadow-soft absolute bottom-10 left-6 flex items-center gap-4 rounded-3xl border bg-white/85 px-5 py-4 backdrop-blur-md">
-                  <span className="font-display text-brand-blue-text text-5xl leading-none">
-                    13+
-                  </span>
-                  <span className="text-ink text-sm leading-tight font-medium">
-                    años de experiencia
-                    <br />
-                    en corretaje inmobiliario
-                  </span>
                 </div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -233,12 +250,40 @@ export default async function Page() {
           </section>
         ) : null}
 
+        {/* PROPIEDADES */}
+        <section
+          id="propiedades"
+          aria-labelledby="propiedades-titulo"
+          className="relative overflow-hidden bg-white"
+        >
+          <span
+            aria-hidden="true"
+            className="bg-brand-green/10 absolute top-20 -right-40 size-96 rounded-full blur-3xl"
+          />
+          <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-20">
+            <div className="flex flex-col gap-4">
+              <Eyebrow>Propiedades</Eyebrow>
+              <h2
+                id="propiedades-titulo"
+                className="font-display text-ink text-4xl leading-tight font-medium text-balance sm:text-5xl"
+              >
+                Encuentra tu <em className="italic">próxima propiedad</em>
+              </h2>
+              <p className="text-ink/75 max-w-2xl text-lg">
+                Propiedades en venta y arriendo seleccionadas por nuestro equipo. Busca por comuna o
+                característica y afina por superficie, dormitorios, precio y más.
+              </p>
+            </div>
+            <PropertyExplorer properties={properties} />
+          </div>
+        </section>
+
         {/* SERVICIOS */}
         {services.visible ? (
           <section
             id="servicios"
             aria-labelledby="servicios-titulo"
-            className="bg-surface border-line scroll-mt-20 border-y"
+            className="bg-surface border-line border-t"
           >
             <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr]">
               <div className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
@@ -293,7 +338,7 @@ export default async function Page() {
                             href={href}
                             className="text-accent inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
                           >
-                            Conocer más
+                            Ver en detalle
                             <LuArrowUpRight aria-hidden="true" className="size-4" />
                           </Link>
                         ) : null}
@@ -310,44 +355,32 @@ export default async function Page() {
           </section>
         ) : null}
 
-        {/* PROPIEDADES */}
-        <section
-          id="propiedades"
-          aria-labelledby="propiedades-titulo"
-          className="relative scroll-mt-20 overflow-hidden bg-white"
-        >
-          <span
-            aria-hidden="true"
-            className="bg-brand-green/10 absolute top-20 -right-40 size-96 rounded-full blur-3xl"
-          />
-          <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-20">
-            <div className="flex flex-col gap-4">
-              <Eyebrow>Propiedades</Eyebrow>
-              <h2
-                id="propiedades-titulo"
-                className="font-display text-ink text-4xl leading-tight font-medium text-balance sm:text-5xl"
-              >
-                Encuentra tu <em className="italic">próxima propiedad</em>
-              </h2>
-              <p className="text-ink/75 max-w-2xl text-lg">
-                Propiedades en venta y arriendo seleccionadas por nuestro equipo. Filtra por
-                operación, tipo, comuna, precio y dormitorios.
-              </p>
-            </div>
-            <PropertyExplorer
-              initialRows={firstPage.rows}
-              initialTotal={firstPage.total}
-              communes={communes}
+        {/* SERVICIOS DESTACADOS */}
+        <div className="bg-surface border-line border-b">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-20">
+            <Specialty
+              id="administracion"
+              pageKey="administracion"
+              label="Administración de arriendos"
+              icon={LuClipboardCheck}
+              tone="light"
+            />
+            <Specialty
+              id="inversiones"
+              pageKey="inversiones"
+              label="Asesoría para inversionistas"
+              icon={LuTrendingUp}
+              tone="dark"
             />
           </div>
-        </section>
+        </div>
 
         {/* NOSOTROS */}
         {about.visible ? (
           <section
             id="nosotros"
             aria-labelledby="nosotros-titulo"
-            className="bg-surface-2 border-line scroll-mt-20 border-y"
+            className="bg-surface-2 border-line border-y"
           >
             <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-20 md:grid-cols-[0.95fr_1.05fr]">
               <div className="relative mx-auto w-full max-w-sm">
@@ -410,14 +443,18 @@ export default async function Page() {
           <section
             id="contacto"
             aria-labelledby="contacto-titulo"
-            className="to-accent-soft/70 relative scroll-mt-20 overflow-hidden bg-gradient-to-b from-white"
+            className="to-accent-soft/70 relative overflow-hidden bg-gradient-to-b from-white"
           >
             <span
               aria-hidden="true"
               className="bg-brand-pink/10 absolute -bottom-40 -left-40 size-96 rounded-full blur-3xl"
             />
-            <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 md:grid-cols-[0.9fr_1.1fr]">
-              <div className="flex flex-col gap-5">
+            <span
+              aria-hidden="true"
+              className="bg-brand-blue/10 absolute -top-32 right-0 size-96 rounded-full blur-3xl"
+            />
+            <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr]">
+              <div className="flex flex-col gap-6">
                 <Eyebrow>Contacto</Eyebrow>
                 <h2
                   id="contacto-titulo"
@@ -428,35 +465,95 @@ export default async function Page() {
                 {contact.content.body ? (
                   <p className="text-ink/80 text-lg leading-relaxed">{contact.content.body}</p>
                 ) : null}
-                <ul className="flex flex-col gap-3">
-                  {contact.content.email ? (
-                    <li className="text-ink flex items-center gap-3">
-                      <span className={contactIcon}>
-                        <LuMail aria-hidden="true" className="size-4" />
-                      </span>
-                      {contact.content.email}
+
+                <ul className="flex flex-col gap-3" aria-label="Canales directos">
+                  {whatsapp ? (
+                    <li>
+                      <a
+                        href={whatsapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group border-line shadow-card hover:shadow-soft flex items-center gap-4 rounded-[1.5rem] border bg-white p-4 transition-all hover:-translate-y-0.5"
+                      >
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[oklch(0.95_0.05_150)] text-[oklch(0.45_0.13_150)]">
+                          <FaWhatsapp aria-hidden="true" className="size-6" />
+                        </span>
+                        <span className="flex flex-1 flex-col">
+                          <span className="text-ink font-semibold">Escríbenos por WhatsApp</span>
+                          <span className="text-muted text-sm">{contact.content.phone}</span>
+                        </span>
+                        <LuArrowUpRight
+                          aria-hidden="true"
+                          className="text-muted group-hover:text-ink size-5 transition-transform group-hover:rotate-45"
+                        />
+                        <span className="sr-only">(se abre en una pestaña nueva)</span>
+                      </a>
                     </li>
                   ) : null}
-                  {contact.content.phone ? (
-                    <li className="text-ink flex items-center gap-3">
-                      <span className={contactIcon}>
-                        <LuPhone aria-hidden="true" className="size-4" />
-                      </span>
-                      {contact.content.phone}
+                  {mailto ? (
+                    <li>
+                      <a
+                        href={mailto}
+                        className="group border-line shadow-card hover:shadow-soft flex items-center gap-4 rounded-[1.5rem] border bg-white p-4 transition-all hover:-translate-y-0.5"
+                      >
+                        <span className="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-2xl">
+                          <LuMail aria-hidden="true" className="size-6" />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="text-ink font-semibold">Envíanos un correo</span>
+                          <span className="text-muted truncate text-sm">
+                            {contact.content.email}
+                          </span>
+                        </span>
+                        <LuArrowUpRight
+                          aria-hidden="true"
+                          className="text-muted group-hover:text-ink size-5 transition-transform group-hover:rotate-45"
+                        />
+                      </a>
                     </li>
                   ) : null}
                   {contact.content.address ? (
-                    <li className="text-ink flex items-center gap-3">
-                      <span className={contactIcon}>
-                        <LuMapPin aria-hidden="true" className="size-4" />
-                      </span>
+                    <li className="text-ink flex items-center gap-3 px-2">
+                      <LuMapPin aria-hidden="true" className="text-brand-blue-text size-4" />
                       {contact.content.address}
                     </li>
                   ) : null}
                 </ul>
+
+                {about.visible && about.content.name ? (
+                  <div className="flex items-center gap-4 pt-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/corredora/marcela-espinoza.webp"
+                      alt=""
+                      width={56}
+                      height={56}
+                      loading="lazy"
+                      className="ring-brand-orange/40 size-14 rounded-full object-cover object-top ring-2 ring-offset-2"
+                    />
+                    <div>
+                      <p className="font-display text-ink text-lg italic">{about.content.name}</p>
+                      <p className="text-muted text-sm">Te responde personalmente</p>
+                    </div>
+                  </div>
+                ) : null}
               </div>
-              <div className="border-line shadow-soft rounded-[2rem] border bg-white p-6 sm:p-9">
-                <ContactForm />
+
+              <div className="border-line shadow-soft relative overflow-hidden rounded-[2rem] border bg-white">
+                <div
+                  aria-hidden="true"
+                  className="from-brand-blue via-brand-orange via-brand-green to-brand-pink h-1.5 bg-gradient-to-r"
+                />
+                <BrandMark className="pointer-events-none absolute -right-10 -bottom-10 size-48 opacity-[0.06]" />
+                <div className="relative flex flex-col gap-6 p-6 sm:p-9">
+                  <div className="flex flex-col gap-1">
+                    <p className="font-display text-ink text-3xl">Escríbenos</p>
+                    <p className="text-muted">
+                      Completa el formulario y te contactamos a la brevedad.
+                    </p>
+                  </div>
+                  <ContactForm />
+                </div>
               </div>
             </div>
           </section>

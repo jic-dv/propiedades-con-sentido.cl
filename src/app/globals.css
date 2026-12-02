@@ -35,6 +35,35 @@
   color-scheme: light;
 }
 
+/* Landing de una sola pagina: los enlaces a secciones se desplazan suave y quedan bajo la cabecera fija. */
+html {
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Todo lo que se puede accionar muestra la mano al pasar el puntero. */
+a[href],
+button:not(:disabled),
+[role="button"],
+summary,
+select:not(:disabled),
+label:has(input[type="checkbox"]),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-accent);
+}
+
 body {
   background: var(--color-surface);
   color: var(--color-ink);

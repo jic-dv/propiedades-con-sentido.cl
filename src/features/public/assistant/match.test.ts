@@ -5,13 +5,13 @@ const faqs: Faq[] = [
     question: "¿Administran arriendos?",
     answer: "A",
     keywords: "administracion gestion",
-    href: "/administracion",
+    href: "/#administracion",
   },
   {
     question: "¿Asesoran a inversionistas?",
     answer: "B",
     keywords: "inversion invertir",
-    href: "/inversiones",
+    href: "/#inversiones",
   },
   {
     question: "Quiero vender mi propiedad",
