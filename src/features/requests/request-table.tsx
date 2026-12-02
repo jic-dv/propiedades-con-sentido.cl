@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { CLIENT_STATUS_LABEL, CLIENT_STATUS_TONE } from "@/features/clients/constants";
+import { LuBuilding2 } from "react-icons/lu";
+import { OPERATION_LABEL, TYPE_LABEL, formatPrice } from "@/features/properties/constants";
+import PropertyImage from "@/features/properties/property-image";
 import Badge from "@/shared/components/ui/badge";
+import CopyButton from "@/shared/components/ui/copy-button";
 import { formatPhoneDisplay, phoneDigits } from "@/shared/lib/phone";
 import RequestDetail from "./request-detail";
 import type { RequestRow } from "./queries";
@@ -25,6 +29,44 @@ const whenLong = (iso: string) =>
     timeZone: "America/Santiago",
   });
 
+type PropertyInfo = NonNullable<RequestRow["property"]>;
+
+/** Propiedad consultada: foto, titulo, tipo y operacion, comuna y precio, con enlace a su ficha en el CRM. */
+function PropertyCell({ p }: { p: PropertyInfo }) {
+  const cover = [...p.cover].sort((a, b) => a.position - b.position)[0];
+  return (
+    <Link
+      href={`/panel/propiedades/${p.id}`}
+      className="border-line hover:border-accent/40 hover:bg-accent-soft/50 flex min-w-60 items-center gap-3 rounded-xl border p-2 transition-colors"
+    >
+      {cover ? (
+        <PropertyImage
+          prefix={cover.storage_key}
+          variant="thumb"
+          alt=""
+          width={112}
+          height={84}
+          className="h-14 w-[4.5rem] shrink-0 rounded-lg object-cover"
+        />
+      ) : (
+        <span className="bg-surface-2 text-muted grid h-14 w-[4.5rem] shrink-0 place-items-center rounded-lg">
+          <LuBuilding2 aria-hidden="true" className="size-5" />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-col">
+        <span className="line-clamp-1 font-medium">{p.title}</span>
+        <span className="text-muted text-xs">
+          {TYPE_LABEL[p.type]} en {OPERATION_LABEL[p.operation].toLowerCase()}
+          {p.commune?.name ? ` · ${p.commune.name}` : ""}
+        </span>
+        <span className="text-accent text-xs font-semibold">
+          {formatPrice(p.price, p.currency)}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 /** Tabla de solicitudes. `showBroker` agrega la columna del corredor (solo para quien ve todas). */
 export default function RequestTable({
   rows,
@@ -46,7 +88,10 @@ export default function RequestTable({
               Solicitante
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Contacto
+              Correo
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium">
+              Teléfono
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
               Propiedad
@@ -77,26 +122,34 @@ export default function RequestTable({
                 </Link>
               </td>
               <td className="px-4 py-3">
-                <div className="flex flex-col gap-0.5">
-                  {r.email ? (
-                    <a href={`mailto:${r.email}`} className="underline">
+                {r.email ? (
+                  <div className="flex items-center gap-1">
+                    <a href={`mailto:${r.email}`} className="break-all underline">
                       {r.email}
                     </a>
-                  ) : null}
-                  {r.phone ? (
+                    <CopyButton value={r.email} label="Correo" />
+                  </div>
+                ) : (
+                  <span className="text-muted">-</span>
+                )}
+              </td>
+              <td className="px-4 py-3 whitespace-nowrap">
+                {r.phone ? (
+                  <div className="flex items-center gap-1">
                     <a href={`tel:+${phoneDigits(r.phone)}`} className="underline">
                       {formatPhoneDisplay(r.phone)}
                     </a>
-                  ) : null}
-                </div>
+                    <CopyButton value={formatPhoneDisplay(r.phone)} label="Teléfono" />
+                  </div>
+                ) : (
+                  <span className="text-muted">-</span>
+                )}
               </td>
               <td className="px-4 py-3">
                 {r.property ? (
-                  <Link href={`/panel/propiedades/${r.property.id}`} className="underline">
-                    {r.property.title}
-                  </Link>
+                  <PropertyCell p={r.property} />
                 ) : (
-                  <span className="text-muted">Consulta general</span>
+                  <span className="text-muted">-</span>
                 )}
               </td>
               {showBroker ? (

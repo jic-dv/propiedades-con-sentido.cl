@@ -47,14 +47,17 @@ test.describe("corredor", () => {
   }) => {
     await page.goto("/panel");
     const nav = page.getByRole("navigation", { name: "Principal" });
-    await expect(nav.getByRole("link", { name: "Solicitudes" })).toBeVisible();
-    // El dashboard muestra las solicitudes con un boton para volver a pedirlas.
-    await expect(page.getByRole("heading", { name: /Solicitudes de propiedades/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Solicitudes", exact: true })).toHaveCount(0);
+    // El resumen tiene pestanas; la de solicitudes trae un boton para volver a pedirlas.
+    await page.getByRole("link", { name: /^Solicitudes de clientes/ }).click();
+    await expect(page.getByRole("heading", { name: "Solicitudes de clientes" })).toBeVisible();
     await page.getByRole("button", { name: "Actualizar" }).click();
     await expect(page.getByRole("button", { name: "Actualizar" })).toBeEnabled();
 
-    await nav.getByRole("link", { name: "Solicitudes" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Solicitudes" })).toBeVisible();
+    // En Clientes, la pestana de solicitudes no ofrece filtro por corredor a quien solo ve las suyas.
+    await nav.getByRole("link", { name: "Clientes" }).click();
+    await page.getByRole("link", { name: /^Solicitudes de clientes/ }).click();
+    await expect(page).toHaveURL(/tab=solicitudes/);
     await expect(page.getByLabel("Corredor")).toHaveCount(0);
   });
 
@@ -128,7 +131,8 @@ test.describe("superadmin", () => {
 
   test("ve todas las solicitudes y puede filtrarlas por corredor", async ({ page }) => {
     await page.goto("/panel/solicitudes");
-    await expect(page.getByRole("heading", { level: 1, name: "Solicitudes" })).toBeVisible();
+    await expect(page).toHaveURL(/\/panel\/clientes\?tab=solicitudes/);
+    await expect(page.getByRole("link", { name: /^Solicitudes de clientes/ })).toBeVisible();
     await expect(page.getByLabel("Corredor")).toBeVisible();
   });
 
@@ -174,7 +178,7 @@ test.describe("superadmin", () => {
 
   test("ve estadisticas globales y la administracion", async ({ page }) => {
     await page.goto("/panel");
-    await expect(page.getByText("Estadísticas de toda la plataforma.")).toBeVisible();
+    await expect(page.getByText("Resumen de toda la plataforma.")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Principal" });
     for (const name of ["Usuarios", "Roles y permisos", "Contenidos"]) {
       await expect(nav.getByRole("link", { name })).toBeVisible();

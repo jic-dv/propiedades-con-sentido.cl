@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { LuPlus } from "react-icons/lu";
+import { countNewRequests } from "@/features/requests/queries";
+import RefreshRequests from "@/features/requests/refresh-button";
+import RequestsPanel from "@/features/requests/requests-panel";
+import TabsNav from "@/shared/components/ui/tabs-nav";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
@@ -243,12 +247,55 @@ async function ClientList({
   );
 }
 
+async function Tabs({
+  searchParams,
+}: {
+  searchParams: PageProps<"/panel/clientes">["searchParams"];
+}) {
+  const user = await requireActiveUser();
+  const all = can(user, "clients.manage_all");
+  const seesClients = all || can(user, "clients.manage_own");
+  const tab = firstParam((await searchParams).tab) === "solicitudes" ? "solicitudes" : "clientes";
+  const news = seesClients ? await countNewRequests({ all, userId: user.id }) : 0;
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <TabsNav
+          label="Secciones de clientes"
+          active={tab}
+          tabs={[
+            { key: "clientes", label: "Clientes", href: BASE },
+            {
+              key: "solicitudes",
+              label: "Solicitudes de clientes",
+              href: `${BASE}?tab=solicitudes`,
+              badge: news,
+            },
+          ]}
+        />
+        {tab === "solicitudes" ? <RefreshRequests /> : null}
+      </div>
+      {tab === "solicitudes" ? (
+        <Suspense fallback={<p className="text-muted">Cargando solicitudes...</p>}>
+          <RequestsPanel
+            searchParams={searchParams}
+            base={BASE}
+            tabParams={{ tab: "solicitudes" }}
+          />
+        </Suspense>
+      ) : (
+        <ClientList searchParams={searchParams} />
+      )}
+    </>
+  );
+}
+
 export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Clientes"
-        description="Contactos interesados en tus propiedades."
+        description="Tus clientes y las solicitudes que llegan desde la web, cada una con la propiedad que consultan."
         actions={
           <Link href={`${BASE}/nuevo`} className={buttonClasses("primary")}>
             <LuPlus aria-hidden="true" className="size-4" />
@@ -257,7 +304,7 @@ export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
         }
       />
       <Suspense fallback={<p className="text-muted">Cargando clientes...</p>}>
-        <ClientList searchParams={searchParams} />
+        <Tabs searchParams={searchParams} />
       </Suspense>
     </div>
   );
