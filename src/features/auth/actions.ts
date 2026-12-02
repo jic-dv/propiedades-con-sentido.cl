@@ -10,6 +10,7 @@ import {
   updatePasswordSchema,
   verifyLinkSchema,
 } from "@/lib/auth/schemas";
+import { LEGAL_VERSION } from "@/features/legal/version";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
 
@@ -51,7 +52,12 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { first_name: parsed.data.firstName, last_name: parsed.data.lastName },
+      data: {
+        first_name: parsed.data.firstName,
+        last_name: parsed.data.lastName,
+        // La fecha de aceptacion la fija la base de datos al crear el perfil.
+        terms_version: LEGAL_VERSION,
+      },
       captchaToken: captchaToken(raw),
     },
   });

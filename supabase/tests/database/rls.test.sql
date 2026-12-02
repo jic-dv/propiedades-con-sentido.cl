@@ -213,5 +213,19 @@ set local role anon;
 select throws_ok($$insert into public.clients (owner_id, first_name, email, source, consent_at, consent_version) values ('00000000-0000-0000-0000-0000000000b1', 'Anon', 'anon@example.com', 'web', now(), 'v-test')$$, '42501', null, 'anon no inserta clientes directamente');
 reset role;
 
+-- 13. Aceptacion de terminos en el registro.
+select set_config('request.jwt.claims', '', true);
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000d1', 'terms-ok@example.com', '{"first_name":"T","last_name":"Ok","terms_version":"v-test"}'),
+  ('00000000-0000-4000-8000-0000000000d2', 'terms-none@example.com', '{"first_name":"T","last_name":"None"}');
+select is((select terms_version from public.profiles where email = 'terms-ok@example.com'), 'v-test', 'se guarda la version de terminos aceptada');
+select ok((select terms_accepted_at is not null from public.profiles where email = 'terms-ok@example.com'), 'la fecha la pone la base de datos');
+select ok((select terms_accepted_at is null from public.profiles where email = 'terms-none@example.com'), 'sin version no hay aceptacion registrada');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000d1","role":"authenticated"}', true);
+select lives_ok($$update public.profiles set first_name = 'Cambiado' where id = '00000000-0000-4000-8000-0000000000d1'$$, 'el usuario edita su nombre');
+select throws_ok($$update public.profiles set terms_version = 'otra' where id = '00000000-0000-4000-8000-0000000000d1'$$, '42501', null, 'el usuario no puede alterar su aceptacion de terminos');
+reset role;
+
 select * from finish();
 rollback;

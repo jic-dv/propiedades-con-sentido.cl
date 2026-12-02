@@ -74,11 +74,11 @@ export default function SignUpForm() {
           />
           <span>
             Acepto los{" "}
-            <Link href="/terminos" className="underline">
+            <Link href="/terminos" target="_blank" rel="noopener" className="underline">
               términos y condiciones
             </Link>{" "}
             y la{" "}
-            <Link href="/privacidad" className="underline">
+            <Link href="/privacidad" target="_blank" rel="noopener" className="underline">
               política de privacidad
             </Link>
             .
