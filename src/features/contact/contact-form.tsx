@@ -100,6 +100,12 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
       <FormMessage ok={state.ok} message={state.message} />
+      {propertyId ? (
+        <p className="text-muted -mt-1 text-sm">
+          Tu consulta llega directo al corredor de esta propiedad, que te contactará con los datos
+          que dejes aquí.
+        </p>
+      ) : null}
       {propertyId ? <input type="hidden" name="propertyId" value={propertyId} /> : null}
       {/* Campo trampa para bots: oculto a personas y a lectores de pantalla. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -165,7 +171,8 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
         />
         <Field
           name="phone"
-          label="Teléfono (opcional)"
+          label={propertyId ? "Teléfono" : "Teléfono (opcional)"}
+          required={Boolean(propertyId)}
           type="tel"
           autoComplete="tel"
           maxLength={20}

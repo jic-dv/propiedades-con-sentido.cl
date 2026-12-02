@@ -502,11 +502,11 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
           <aside
             id={sidebarId}
             aria-label="Filtros avanzados"
-            className={`border-line shadow-card w-full min-w-0 flex-col self-start overflow-hidden rounded-[1.75rem] border bg-white lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7rem)] ${
+            className={`border-line shadow-card w-full min-w-0 flex-col self-start rounded-[1.75rem] border bg-white lg:flex ${
               mobileOpen ? "flex" : "hidden"
             }`}
           >
-            <div className="border-line flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4">
+            <div className="border-line flex items-center justify-between gap-3 border-b px-5 py-4">
               <p className="text-ink flex items-center gap-2 font-semibold">
                 <LuSlidersHorizontal
                   aria-hidden="true"
@@ -524,7 +524,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 </button>
               ) : null}
             </div>
-            <div className="soft-scroll min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain py-1 pr-2 pl-5">
+            <div className="px-5 pb-2">
               <Group icon={LuBedDouble} title="Dormitorios" open>
                 <Pills
                   label="Dormitorios"

@@ -28,6 +28,7 @@ function prop(over: Partial<PublicProperty>): PublicProperty {
     published_at: "2026-11-01T00:00:00Z",
     features: [],
     cover: null,
+    images: [],
     photos: 0,
     ...over,
   };

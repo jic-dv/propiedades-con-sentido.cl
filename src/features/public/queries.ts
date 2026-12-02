@@ -64,8 +64,13 @@ export type PublicProperty = {
   published_at: string | null;
   features: FeatureKey[];
   cover: { prefix: string; width: number | null; height: number | null } | null;
+  /** Primeras fotos para el carrusel de la tarjeta (miniaturas); `photos` es el total. */
+  images: { prefix: string }[];
   photos: number;
 };
+
+/** Fotos que viajan al navegador por tarjeta; el resto se ve en la ficha. */
+export const CARD_IMAGES = 8;
 
 /** Tope de propiedades que se envian al explorador del home, que filtra en el navegador. */
 export const PUBLIC_LISTING_LIMIT = 500;
@@ -82,17 +87,17 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
   const { data } = await anon()
     .from("properties")
     .select(
-      "id, slug, title, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, published_at, features, commune:communes(name, region:regions(name)), cover:property_images(storage_key, width, height), photos:property_images(count)",
+      "id, slug, title, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, published_at, features, commune:communes(name, region:regions(name)), images:property_images(storage_key, width, height, position), photos:property_images(count)",
     )
     .eq("status", "publicada")
     .is("deleted_at", null)
-    .eq("cover.position", 0)
+    .order("position", { referencedTable: "images", ascending: true })
     .order("published_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(PUBLIC_LISTING_LIMIT);
 
   return (data ?? []).map((r) => {
-    const cover = r.cover[0];
+    const cover = r.images[0];
     return {
       id: r.id,
       slug: r.slug,
@@ -111,18 +116,31 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
       commune: r.commune?.name ?? null,
       region: r.commune?.region?.name ?? null,
       cover: cover ? { prefix: cover.storage_key, width: cover.width, height: cover.height } : null,
+      images: r.images.slice(0, CARD_IMAGES).map((i) => ({ prefix: i.storage_key })),
       photos: (r.photos[0] as { count?: number } | undefined)?.count ?? 0,
     };
   });
 }
 
-export type PublicPropertyDetail = PublicProperty & {
+export type PublicPropertyDetail = Omit<PublicProperty, "images"> & {
   description: string;
   common_expenses_clp: number | null;
   attributes: Attribute[];
+  created_at: string;
   updated_at: string;
+  storage_units: number | null;
+  floors: number | null;
+  year_built: number | null;
+  orientation: string | null;
+  cadastral_roll: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
   images: { id: string; prefix: string; width: number | null; height: number | null }[];
   broker: string | null;
+  /** Contacto del corredor que publico la propiedad (telefono y correo de su perfil). */
+  broker_phone: string | null;
+  broker_email: string | null;
 };
 
 export async function getProperty(slug: string): Promise<PublicPropertyDetail | null> {
@@ -133,7 +151,7 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
   const { data: p } = await db
     .from("properties")
     .select(
-      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses_clp, owner_id, published_at, updated_at, features, attributes, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
+      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses_clp, owner_id, published_at, created_at, updated_at, features, attributes, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
     )
     .eq("slug", slug)
     .eq("status", "publicada")
@@ -146,6 +164,24 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     .from("public_brokers")
     .select("first_name, last_name")
     .eq("id", p.owner_id)
+    .maybeSingle();
+  // Telefono y correo del corredor: la ficha los usa para WhatsApp, llamada y correo. Se leen en el servidor
+  // (los perfiles no son legibles por el rol anonimo) y solo de corredores activos con esta propiedad publicada.
+  const { data: brokerContact } = await createAdminClient()
+    .from("profiles")
+    .select("phone, email")
+    .eq("id", p.owner_id)
+    .eq("status", "active")
+    .maybeSingle();
+
+  // Direccion y coordenadas no son legibles por el rol anonimo (la API REST no las expone): se leen aqui, en
+  // el servidor, solo para la ficha de una propiedad publicada. Mismo caso para los datos del registro.
+  const { data: extra } = await createAdminClient()
+    .from("properties")
+    .select(
+      "address, latitude, longitude, cadastral_roll, storage_units, floors, year_built, orientation",
+    )
+    .eq("id", p.id)
     .maybeSingle();
 
   const images = p.property_images.map((i) => ({
@@ -176,10 +212,21 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     features: readFeatures(p.features),
     attributes: readAttributes(p.attributes),
     photos: images.length,
+    created_at: p.created_at,
     updated_at: p.updated_at,
+    storage_units: extra?.storage_units ?? null,
+    floors: extra?.floors ?? null,
+    year_built: extra?.year_built ?? null,
+    orientation: extra?.orientation ?? null,
+    cadastral_roll: extra?.cadastral_roll ?? null,
+    address: extra?.address ?? null,
+    latitude: extra?.latitude ?? null,
+    longitude: extra?.longitude ?? null,
     cover: first ? { prefix: first.prefix, width: first.width, height: first.height } : null,
     images,
     broker: broker ? `${broker.first_name} ${broker.last_name}` : null,
+    broker_phone: brokerContact?.phone ?? null,
+    broker_email: brokerContact?.email ?? null,
   };
 }
 

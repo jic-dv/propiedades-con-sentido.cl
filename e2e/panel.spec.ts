@@ -28,6 +28,22 @@ test.describe("corredor", () => {
     await expect(nav.getByRole("link", { name: "Roles y permisos" })).toHaveCount(0);
   });
 
+  test("ve sus solicitudes de propiedades, sin filtro por corredor, y puede actualizarlas", async ({
+    page,
+  }) => {
+    await page.goto("/panel");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByRole("link", { name: "Solicitudes" })).toBeVisible();
+    // El dashboard muestra las solicitudes con un boton para volver a pedirlas.
+    await expect(page.getByRole("heading", { name: /Solicitudes de propiedades/ })).toBeVisible();
+    await page.getByRole("button", { name: "Actualizar" }).click();
+    await expect(page.getByRole("button", { name: "Actualizar" })).toBeEnabled();
+
+    await nav.getByRole("link", { name: "Solicitudes" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Solicitudes" })).toBeVisible();
+    await expect(page.getByLabel("Corredor")).toHaveCount(0);
+  });
+
   test("una URL de administracion le es negada en el servidor", async ({ page }) => {
     await page.goto("/panel/usuarios");
     await expect(page).toHaveURL(/\/panel\?motivo=sin-permiso/);
@@ -68,6 +84,12 @@ test.describe("corredor", () => {
 
 test.describe("superadmin", () => {
   test.use({ storageState: USERS.admin.state });
+
+  test("ve todas las solicitudes y puede filtrarlas por corredor", async ({ page }) => {
+    await page.goto("/panel/solicitudes");
+    await expect(page.getByRole("heading", { level: 1, name: "Solicitudes" })).toBeVisible();
+    await expect(page.getByLabel("Corredor")).toBeVisible();
+  });
 
   test("ve estadisticas globales y la administracion", async ({ page }) => {
     await page.goto("/panel");

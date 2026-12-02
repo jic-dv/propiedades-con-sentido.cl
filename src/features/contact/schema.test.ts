@@ -25,4 +25,17 @@ describe("contactSchema", () => {
     expect(contactSchema.safeParse({ ...base, message: "hola" }).success).toBe(false);
     expect(contactSchema.safeParse({ ...base, propertyId: "no-uuid" }).success).toBe(false);
   });
+  it("en una consulta por propiedad exige nombre, correo y telefono", () => {
+    const property = { ...base, propertyId: "3f2c1a4e-5b6d-4e7f-8a9b-0c1d2e3f4a5b" };
+    const r = contactSchema.safeParse(property);
+    expect(r.success).toBe(false);
+    expect(contactSchema.safeParse({ ...property, phone: "+56 9 4227 6410" }).success).toBe(true);
+    // Con otro error a la vez (sin consentimiento), igual se avisa del telefono.
+    const both = contactSchema.safeParse({ ...property, consent: "" });
+    expect(both.success).toBe(false);
+    if (!both.success) {
+      const paths = both.error.issues.map((i) => i.path[0]);
+      expect(paths).toEqual(expect.arrayContaining(["phone", "consent"]));
+    }
+  });
 });

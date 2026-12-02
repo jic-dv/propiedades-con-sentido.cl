@@ -5,6 +5,9 @@ import ActivityList, { type ActivityRow } from "@/features/activity/activity-lis
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
 import { STATUS_LABEL, propertyStatuses } from "@/features/properties/constants";
+import { countNewRequests, listRequests } from "@/features/requests/queries";
+import RefreshRequests from "@/features/requests/refresh-button";
+import RequestTable from "@/features/requests/request-table";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/shared/components/ui/page-header";
@@ -61,24 +64,27 @@ async function Dashboard() {
     return (await scope(base)).count ?? 0;
   };
 
-  const [propCounts, clientCounts, brokers, activity] = await Promise.all([
-    seesProperties ? Promise.all(propertyStatuses.map((s) => countProperties(s))) : null,
-    seesClients ? Promise.all(clientStatuses.map((s) => countClients(s))) : null,
-    global
-      ? supabase
-          .from("profiles")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "active")
-      : null,
-    supabase
-      .from("activity_log")
-      .select(
-        "id, action, entity_type, entity_id, label, created_at, actor_id, actor:profiles(first_name, last_name)",
-      )
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(8),
-  ]);
+  const [propCounts, clientCounts, brokers, activity, newRequests, latestRequests] =
+    await Promise.all([
+      seesProperties ? Promise.all(propertyStatuses.map((s) => countProperties(s))) : null,
+      seesClients ? Promise.all(clientStatuses.map((s) => countClients(s))) : null,
+      global
+        ? supabase
+            .from("profiles")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "active")
+        : null,
+      supabase
+        .from("activity_log")
+        .select(
+          "id, action, entity_type, entity_id, label, created_at, actor_id, actor:profiles(first_name, last_name)",
+        )
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(8),
+      seesClients ? countNewRequests({ all: global, userId: user.id }) : null,
+      seesClients ? listRequests({ all: global, userId: user.id, pageSize: 5 }) : null,
+    ]);
 
   return (
     <>
@@ -110,6 +116,33 @@ async function Dashboard() {
               />
             ))}
           </div>
+        </section>
+      ) : null}
+      {latestRequests ? (
+        <section aria-labelledby="requests" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="requests" className="flex items-center gap-2 text-lg font-semibold">
+              Solicitudes de propiedades
+              {newRequests ? (
+                <span className="bg-accent rounded-full px-2.5 py-0.5 text-xs font-medium text-white">
+                  {newRequests} {newRequests === 1 ? "nueva" : "nuevas"}
+                </span>
+              ) : null}
+            </h2>
+            <div className="flex items-center gap-3">
+              <RefreshRequests />
+              <Link href="/panel/solicitudes" className="text-sm underline">
+                Ver todas
+              </Link>
+            </div>
+          </div>
+          {latestRequests.rows.length ? (
+            <RequestTable rows={latestRequests.rows} showBroker={global} />
+          ) : (
+            <p className="border-line text-muted rounded-lg border border-dashed p-6 text-center text-sm">
+              Aún no hay solicitudes. Cuando alguien consulte por una propiedad, aparecerá aquí.
+            </p>
+          )}
         </section>
       ) : null}
       {clientCounts ? (

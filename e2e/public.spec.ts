@@ -134,6 +134,38 @@ test.describe("web publica", () => {
     expect(JSON.parse(ld ?? "{}")["@type"]).toBe("RealEstateListing");
   });
 
+  test("la ficha tiene galeria, visor ampliado y copia el enlace con un aviso", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/propiedades/casa-galeria-seed");
+    await expect(page.getByText("1 / 5").first()).toBeVisible();
+    await page.getByRole("button", { name: "Foto siguiente" }).first().click();
+    await expect(page.getByText("2 / 5").first()).toBeVisible();
+
+    await page.getByRole("button", { name: "Ampliar" }).click();
+    const viewer = page.getByRole("dialog", { name: /Fotos de/ });
+    await expect(viewer).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(viewer.getByText("3 / 5")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+
+    await page.getByRole("button", { name: "Compartir" }).click();
+    await expect(page.getByRole("status")).toContainText("copiado al portapapeles");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain("/propiedades/casa-galeria-seed");
+  });
+
+  test("la tarjeta de la home tiene carrusel con el total de fotos", async ({ page }) => {
+    await page.goto("/#propiedades");
+    const card = page.locator("#propiedades li", { hasText: "vista al lago en Castro" });
+    await expect(card.getByText("1 / 5")).toBeVisible();
+    await card.getByRole("button", { name: "Foto siguiente" }).click();
+    await expect(card.getByText("2 / 5")).toBeVisible();
+  });
+
   test("una propiedad inexistente responde 404", async ({ page }) => {
     // Con Cache Components la respuesta ya se envio en streaming (200): se exige noindex y mensaje de no encontrada.
     await page.goto("/propiedades/no-existe-xyz");
@@ -166,14 +198,17 @@ test.describe("web publica", () => {
     await form.getByLabel("Mensaje").fill("Quisiera coordinar una visita, gracias.");
     await waitForCaptcha(page, "aside form");
 
+    // En una consulta por una propiedad el telefono es obligatorio: llega a la bandeja del corredor.
     await form.getByRole("button", { name: "Enviar mensaje" }).click();
+    await expect(form.getByText("Ingresa un teléfono de contacto")).toBeVisible();
     await expect(form.getByText("Debes aceptar para poder contactarte")).toBeVisible();
+    await form.getByLabel("Teléfono").fill("+56 9 4227 6410");
 
     // Tras un error el formulario se reinicia; se vuelve a completar la parte que no se conserva.
     await form.getByRole("checkbox").check();
     await waitForCaptcha(page, "aside form");
     await form.getByRole("button", { name: "Enviar mensaje" }).click();
-    await expect(page.getByRole("status")).toContainText("Gracias");
+    await expect(page.locator("aside").getByRole("status")).toContainText("Gracias");
   });
 });
 

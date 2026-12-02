@@ -102,3 +102,30 @@ insert into public.properties (
   '[]'
 )
 on conflict (slug) do nothing;
+
+-- Propiedad de DESARROLLO con ficha completa y 5 fotos FICTICIAS (carrusel, galeria, indicadores y mapa).
+-- Las fotos viven en supabase/seed-images y se suben al bucket local con `pnpm db:buckets`.
+insert into public.properties (
+  id, owner_id, slug, title, description, operation, type, status, price, currency,
+  common_expenses_clp, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2,
+  storage_units, floors, year_built, orientation, cadastral_roll,
+  commune_id, address, latitude, longitude, features, attributes
+) values (
+  'a0000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-00000000c001',
+  'casa-galeria-seed', 'Residencia de demostración con vista al lago en Castro',
+  E'Casa ficticia de prueba para desarrollo. No es un aviso real.\n\nAmplios espacios luminosos, living con ventanales hacia el lago, cocina equipada y terraza de madera para disfrutar los atardeceres. Rodeada de jardín y con acceso pavimentado.\n\nIdeal para vivir todo el año o como segunda vivienda. Cercana a servicios y a la costanera.',
+  'venta', 'casa', 'publicada', 185000000, 'CLP',
+  null, 4, 3, 2, 180, 1200,
+  1, 2, 2018, 'Norte', '1234-56',
+  10201, 'Calle Ficticia 123', -42.4720, -73.7640,
+  '{"agua": true, "electricidad": true, "gas": true, "internet": true, "living": true, "comedor": true, "cocina_equipada": true, "closets": true, "logia": true, "calefaccion": true, "jardin": true, "terraza": true, "quincho": true, "bodega": true, "vista_al_mar": true, "orilla_lago": true, "acceso_pavimentado": true, "apto_credito": true}',
+  '[{"label": "Distancia a Castro centro", "value": "5 minutos"}, {"label": "Tipo de calefacción", "value": "Estufa a pellet"}, {"label": "Pavimento", "value": "Piso flotante"}]'
+) on conflict (slug) do nothing;
+
+insert into public.property_images (id, property_id, storage_key, position, width, height) values
+  ('a0000000-0000-4000-8000-0000000005a1', 'a0000000-0000-4000-8000-000000000501', 'properties/a0000000-0000-4000-8000-000000000501/a0000000-0000-4000-8000-0000000005a1', 0, 1600, 1000),
+  ('a0000000-0000-4000-8000-0000000005a2', 'a0000000-0000-4000-8000-000000000501', 'properties/a0000000-0000-4000-8000-000000000501/a0000000-0000-4000-8000-0000000005a2', 1, 1600, 1000),
+  ('a0000000-0000-4000-8000-0000000005a3', 'a0000000-0000-4000-8000-000000000501', 'properties/a0000000-0000-4000-8000-000000000501/a0000000-0000-4000-8000-0000000005a3', 2, 1600, 1000),
+  ('a0000000-0000-4000-8000-0000000005a4', 'a0000000-0000-4000-8000-000000000501', 'properties/a0000000-0000-4000-8000-000000000501/a0000000-0000-4000-8000-0000000005a4', 3, 1600, 1000),
+  ('a0000000-0000-4000-8000-0000000005a5', 'a0000000-0000-4000-8000-000000000501', 'properties/a0000000-0000-4000-8000-000000000501/a0000000-0000-4000-8000-0000000005a5', 4, 1600, 1000)
+on conflict (id) do nothing;

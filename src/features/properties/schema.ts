@@ -17,6 +17,22 @@ const optionalDecimal = (max: number) =>
     .transform((v) => (v === "" ? null : Number(v.replace(",", "."))))
     .pipe(z.number("Número no válido").positive("Debe ser mayor que 0").max(max).nullable());
 
+// Numero con signo (coordenadas): "" es nulo y se acepta coma decimal.
+const optionalCoordinate = (limit: number) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v.replace(",", "."))))
+    .pipe(z.number("Número no válido").min(-limit).max(limit).nullable());
+
+const optionalYear = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? null : Number(v)))
+  .pipe(
+    z.number().int("Debe ser un año").min(1800, "Desde 1800").max(2200, "Hasta 2200").nullable(),
+  );
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -44,12 +60,19 @@ export const propertySchema = z
     parking_spots: optionalInt(50),
     built_area_m2: optionalDecimal(1_000_000),
     land_area_m2: optionalDecimal(100_000_000),
+    storage_units: optionalInt(50),
+    floors: optionalInt(200),
+    year_built: optionalYear,
+    orientation: optionalText(40),
+    cadastral_roll: optionalText(40),
     commune_id: z
       .string()
       .trim()
       .transform((v) => (v === "" ? null : Number(v)))
       .pipe(z.number().int().positive().nullable()),
     address: optionalText(200),
+    latitude: optionalCoordinate(90),
+    longitude: optionalCoordinate(180),
     // Llega como claves separadas por coma (ver readPropertyForm); lo desconocido se descarta.
     features: z
       .string()
@@ -101,8 +124,15 @@ export const PROPERTY_FIELDS = [
   "parking_spots",
   "built_area_m2",
   "land_area_m2",
+  "storage_units",
+  "floors",
+  "year_built",
+  "orientation",
+  "cadastral_roll",
   "commune_id",
   "address",
+  "latitude",
+  "longitude",
   "features",
   "attributes",
 ] as const;

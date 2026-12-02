@@ -9,6 +9,7 @@ const origin = (value: string | undefined) => {
   }
 };
 const TURNSTILE = "https://challenges.cloudflare.com";
+const OSM_TILES = "https://tile.openstreetmap.org";
 // Origenes externos: imagenes publicas (R2) y el endpoint al que el navegador sube con URL firmada.
 const imagesOrigin = origin(process.env.NEXT_PUBLIC_IMAGES_BASE_URL);
 const storageOrigin = origin(process.env.STORAGE_ENDPOINT);
@@ -21,7 +22,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${imagesOrigin ?? ""}`.trim(),
+  // Teselas del mapa de la ficha (OpenStreetMap) ademas de las fotos propias.
+  `img-src 'self' data: ${imagesOrigin ?? ""} ${OSM_TILES}`.trim(),
   "font-src 'self'",
   `connect-src 'self' ${TURNSTILE} ${storageOrigin ?? ""}${isDev ? " ws: http://localhost:*" : ""}`.trim(),
   `frame-src ${TURNSTILE}`,

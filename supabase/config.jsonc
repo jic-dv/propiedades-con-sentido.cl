@@ -141,7 +141,9 @@
       "propiedades": {
         "public": true,
         "file_size_limit": "1MiB",
-        "allowed_mime_types": ["image/webp"]
+        "allowed_mime_types": ["image/webp"],
+        // Fotos ficticias de la propiedad de demostracion (se suben con `pnpm db:buckets`).
+        "objects_path": "./seed-images"
       }
     },
 

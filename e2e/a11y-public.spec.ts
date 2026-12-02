@@ -6,6 +6,7 @@ const PAGES = [
   "/",
   `/propiedades/${SEED_PROPERTY_SLUG}`,
   "/propiedades/campo-demo-seed",
+  "/propiedades/casa-galeria-seed",
   "/terminos",
   "/privacidad",
   "/ingresar",

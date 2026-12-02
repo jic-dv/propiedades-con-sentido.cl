@@ -221,6 +221,44 @@ export default function PropertyForm({
         />
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field
+          name="storage_units"
+          label="Bodegas"
+          inputMode="numeric"
+          defaultValue={v("storage_units")}
+          errors={err("storage_units")}
+        />
+        <Field
+          name="floors"
+          label="Número de pisos"
+          inputMode="numeric"
+          defaultValue={v("floors")}
+          errors={err("floors")}
+        />
+        <Field
+          name="year_built"
+          label="Año de construcción"
+          inputMode="numeric"
+          defaultValue={v("year_built")}
+          errors={err("year_built")}
+        />
+        <Field
+          name="orientation"
+          label="Orientación"
+          maxLength={40}
+          defaultValue={v("orientation")}
+          errors={err("orientation")}
+        />
+        <Field
+          name="cadastral_roll"
+          label="Rol"
+          maxLength={40}
+          defaultValue={v("cadastral_roll")}
+          errors={err("cadastral_roll")}
+        />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
           name="commune_id"
@@ -247,6 +285,21 @@ export default function PropertyForm({
           maxLength={200}
           defaultValue={v("address")}
           errors={err("address")}
+        />
+        <Field
+          name="latitude"
+          label="Latitud (mapa)"
+          inputMode="decimal"
+          hint="Ejemplo: -42.4686. Con latitud y longitud, la ficha muestra el mapa."
+          defaultValue={v("latitude")}
+          errors={err("latitude")}
+        />
+        <Field
+          name="longitude"
+          label="Longitud (mapa)"
+          inputMode="decimal"
+          defaultValue={v("longitude")}
+          errors={err("longitude")}
         />
       </div>
 

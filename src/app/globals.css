@@ -118,6 +118,21 @@ body {
   outline-offset: 2px;
 }
 
+/* Campos de texto: el foco es un halo azul suave sobre el borde, no un contorno oscuro y duro. */
+input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="file"],
+    [type="hidden"]
+  ):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: oklch(0.6 0.15 250 / 0.6);
+  box-shadow: 0 0 0 4px oklch(0.6 0.15 250 / 0.14);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

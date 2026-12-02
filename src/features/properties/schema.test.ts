@@ -14,8 +14,15 @@ const base = {
   parking_spots: "",
   built_area_m2: "120,5",
   land_area_m2: "",
+  storage_units: "",
+  floors: "",
+  year_built: "",
+  orientation: "",
+  cadastral_roll: "",
   commune_id: "",
   address: "",
+  latitude: "",
+  longitude: "",
   features: "",
   attributes: "",
 };
@@ -27,6 +34,30 @@ describe("propertySchema", () => {
     expect(r.parking_spots).toBeNull();
     expect(r.built_area_m2).toBe(120.5);
     expect(r.address).toBeNull();
+    expect(r.latitude).toBeNull();
+    expect(r.year_built).toBeNull();
+  });
+
+  it("lee coordenadas con signo y coma decimal, y datos de la ficha", () => {
+    const r = propertySchema.parse({
+      ...base,
+      latitude: "-42,4686",
+      longitude: "-73.7621",
+      year_built: "2015",
+      floors: "2",
+      storage_units: "1",
+      orientation: " Norte ",
+    });
+    expect(r.latitude).toBe(-42.4686);
+    expect(r.longitude).toBe(-73.7621);
+    expect(r.year_built).toBe(2015);
+    expect(r.orientation).toBe("Norte");
+  });
+
+  it("rechaza coordenadas fuera de rango y anos imposibles", () => {
+    expect(propertySchema.safeParse({ ...base, latitude: "95" }).success).toBe(false);
+    expect(propertySchema.safeParse({ ...base, longitude: "-200" }).success).toBe(false);
+    expect(propertySchema.safeParse({ ...base, year_built: "1500" }).success).toBe(false);
   });
   it("exige comuna para publicar", () => {
     const r = propertySchema.safeParse({ ...base, status: "publicada" });
