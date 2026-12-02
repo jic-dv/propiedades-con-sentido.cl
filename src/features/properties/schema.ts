@@ -34,6 +34,7 @@ export const propertySchema = z
     price: z
       .string()
       .trim()
+      .min(1, "Ingresa un precio")
       .transform((v) => Number(v.replace(",", ".")))
       .pipe(z.number("Ingresa un precio").min(0, "No puede ser negativo").max(99_999_999_999)),
     common_expenses_clp: optionalInt(1_000_000_000),

@@ -1,0 +1,107 @@
+import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
+import { USERS } from "./users";
+
+test.describe("sin sesion", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("el panel redirige a ingresar", async ({ page }) => {
+    await page.goto("/panel/propiedades");
+    await expect(page).toHaveURL(/\/ingresar/);
+  });
+
+  test("credenciales incorrectas muestran un error generico", async ({ page }) => {
+    await login(page, USERS.broker.email, "clave-incorrecta-123");
+    await expect(page.getByText("Correo o contraseña incorrectos.")).toBeVisible();
+    await expect(page).toHaveURL(/\/ingresar/);
+  });
+});
+
+test.describe("corredor", () => {
+  test.use({ storageState: USERS.broker.state });
+
+  test("ve su menu y no ve administracion", async ({ page }) => {
+    await page.goto("/panel");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByRole("link", { name: "Propiedades" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Usuarios" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Roles y permisos" })).toHaveCount(0);
+  });
+
+  test("una URL de administracion le es negada en el servidor", async ({ page }) => {
+    await page.goto("/panel/usuarios");
+    await expect(page).toHaveURL(/\/panel\?motivo=sin-permiso/);
+    await expect(page.getByText("No tienes permiso para acceder a esa sección.")).toBeVisible();
+  });
+
+  test("crea, lista y elimina una propiedad", async ({ page }) => {
+    const title = `Propiedad E2E ${Date.now()}`;
+    await page.goto("/panel/propiedades/nueva");
+
+    // Validacion
+    await page.getByLabel("Título").fill("abc");
+    await page.getByRole("button", { name: "Crear propiedad" }).click();
+    await expect(page.getByText("Mínimo 5 caracteres")).toBeVisible();
+    await expect(page.getByText("Ingresa un precio")).toBeVisible();
+
+    // Alta
+    await page.getByLabel("Título").fill(title);
+    await page.getByLabel("Precio").fill("95000000");
+    await page.getByRole("button", { name: "Crear propiedad" }).click();
+    await expect(page).toHaveURL(/\/panel\/propiedades\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+
+    // Aparece en la lista (tabla y grilla)
+    await page.goto(`/panel/propiedades?q=${encodeURIComponent(title)}`);
+    await expect(page.getByRole("link", { name: title })).toBeVisible();
+    await page.goto(`/panel/propiedades?q=${encodeURIComponent(title)}&vista=grilla`);
+    await expect(page.getByRole("link", { name: title })).toBeVisible();
+
+    // Baja logica
+    await page.getByRole("link", { name: title }).click();
+    await page.getByRole("button", { name: "Eliminar propiedad" }).click();
+    await expect(page).toHaveURL(/\/panel\/propiedades$/);
+    await page.goto(`/panel/propiedades?q=${encodeURIComponent(title)}`);
+    await expect(page.getByText("No hay propiedades con estos filtros.")).toBeVisible();
+  });
+});
+
+test.describe("superadmin", () => {
+  test.use({ storageState: USERS.admin.state });
+
+  test("ve estadisticas globales y la administracion", async ({ page }) => {
+    await page.goto("/panel");
+    await expect(page.getByText("Estadísticas de toda la plataforma.")).toBeVisible();
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    for (const name of ["Usuarios", "Roles y permisos", "Contenidos"]) {
+      await expect(nav.getByRole("link", { name })).toBeVisible();
+    }
+  });
+
+  test("un cambio de contenido se refleja de inmediato en la web", async ({ page }) => {
+    const marker = `Texto E2E ${Date.now()}`;
+    await page.goto("/panel/contenidos/inicio/about");
+    const body = page.getByLabel("Texto");
+    const previous = await body.inputValue();
+
+    await body.fill(marker);
+    await page.getByRole("button", { name: "Guardar contenido" }).click();
+    await expect(page.getByText("Contenido guardado.")).toBeVisible();
+
+    await page.goto("/");
+    await expect(page.getByText(marker)).toBeVisible();
+
+    // Restaura el valor original.
+    await page.goto("/panel/contenidos/inicio/about");
+    await page.getByLabel("Texto").fill(previous);
+    await page.getByRole("button", { name: "Guardar contenido" }).click();
+    await expect(page.getByText("Contenido guardado.")).toBeVisible();
+  });
+
+  test("un enlace peligroso en el CMS se rechaza", async ({ page }) => {
+    await page.goto("/panel/contenidos/inicio/hero");
+    await page.getByLabel("Destino del botón").fill("javascript:alert(1)");
+    await page.getByRole("button", { name: "Guardar contenido" }).click();
+    await expect(page.getByText(/Usa una ruta que empiece con/)).toBeVisible();
+  });
+});

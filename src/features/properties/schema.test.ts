@@ -36,6 +36,7 @@ describe("propertySchema", () => {
   });
   it("rechaza precio no numerico y enums fuera de lista", () => {
     expect(propertySchema.safeParse({ ...base, price: "abc" }).success).toBe(false);
+    expect(propertySchema.safeParse({ ...base, price: "" }).success).toBe(false);
     expect(propertySchema.safeParse({ ...base, type: "castillo" }).success).toBe(false);
   });
 });

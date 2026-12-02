@@ -63,3 +63,13 @@ begin
 
   update public.profiles set status = 'active' where email = 'corredor@example.com';
 end $$;
+
+-- Propiedad publicada de DESARROLLO (sin imagenes) para probar la web publica y los E2E.
+insert into public.properties (
+  owner_id, slug, title, description, operation, type, status, price, currency,
+  bedrooms, bathrooms, built_area_m2, commune_id
+) values (
+  '00000000-0000-4000-8000-00000000c001', 'casa-demo-seed', 'Casa de demostración en Providencia',
+  'Propiedad de prueba para desarrollo. No es un aviso real.', 'venta', 'casa', 'publicada',
+  180000000, 'CLP', 3, 2, 120, 13123
+) on conflict (slug) do nothing;
