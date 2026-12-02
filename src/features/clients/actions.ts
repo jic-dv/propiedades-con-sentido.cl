@@ -71,6 +71,17 @@ export async function deleteClientAction(_p: FormState, formData: FormData): Pro
   const id = z.uuid().safeParse(formData.get("id"));
   if (!id.success) return { ok: false, message: GENERIC };
   const supabase = await createClient();
+  const { count } = await supabase
+    .from("properties")
+    .select("id", { count: "exact", head: true })
+    .eq("customer_id", id.data)
+    .is("deleted_at", null);
+  if (count) {
+    return {
+      ok: false,
+      message: "Este cliente está vinculado a una propiedad. Desvincúlalo antes de eliminarlo.",
+    };
+  }
   // Borrado logico: el dato personal deja de mostrarse; la eliminacion definitiva es un proceso aparte.
   const { data, error } = await supabase
     .from("clients")

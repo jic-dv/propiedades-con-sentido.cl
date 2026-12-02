@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { IconType } from "react-icons";
 import Listbox, { type ListboxOption } from "@/shared/components/ui/listbox";
 import NumberField from "@/shared/components/ui/number-field";
 import { inputClass } from "@/shared/components/ui/input-class";
@@ -37,23 +38,49 @@ export function Field({
   );
 }
 
-/** Tarjeta de un grupo de campos dentro de un paso. */
+const TONES = {
+  blue: { chip: "bg-brand-blue", bar: "border-l-brand-blue", wash: "from-brand-blue/10" },
+  green: { chip: "bg-brand-green", bar: "border-l-brand-green", wash: "from-brand-green/10" },
+  orange: { chip: "bg-brand-orange", bar: "border-l-brand-orange", wash: "from-brand-orange/12" },
+  pink: { chip: "bg-brand-pink", bar: "border-l-brand-pink", wash: "from-brand-pink/10" },
+} as const;
+export type GroupTone = keyof typeof TONES;
+
+/** Tarjeta de un grupo de campos dentro de un paso, con icono de color y encabezado tenue. */
 export function Group({
   title,
   description,
+  icon: Icon,
+  tone = "blue",
   children,
 }: {
   title: string;
   description?: string;
+  icon?: IconType;
+  tone?: GroupTone;
   children: ReactNode;
 }) {
+  const t = TONES[tone];
   return (
-    <section className="border-line shadow-card flex flex-col gap-5 rounded-3xl border bg-white p-5 sm:p-7">
-      <header className="flex flex-col gap-1">
-        <h3 className="font-display text-ink text-xl">{title}</h3>
-        {description ? <p className="text-muted text-sm">{description}</p> : null}
+    <section
+      className={`border-line shadow-card hover:shadow-soft overflow-hidden rounded-3xl border border-l-4 bg-white transition-shadow duration-300 ${t.bar}`}
+    >
+      <header
+        className={`flex items-center gap-3 bg-gradient-to-r ${t.wash} to-transparent px-5 py-4 sm:px-7`}
+      >
+        {Icon ? (
+          <span
+            className={`${t.chip} grid size-10 shrink-0 place-items-center rounded-2xl text-white shadow-md`}
+          >
+            <Icon aria-hidden="true" className="size-5" />
+          </span>
+        ) : null}
+        <div className="flex flex-col">
+          <h3 className="font-display text-ink text-xl">{title}</h3>
+          {description ? <p className="text-muted text-sm">{description}</p> : null}
+        </div>
       </header>
-      {children}
+      <div className="flex flex-col gap-5 p-5 sm:p-7">{children}</div>
     </section>
   );
 }

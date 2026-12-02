@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
-import { LuLock } from "react-icons/lu";
+import { LuLocateFixed, LuLock, LuMapPin } from "react-icons/lu";
 import { Grid, Group, SelectField, TextField } from "./ui";
 import { errorOf, type Catalogs, type StepProps } from "./types";
 
@@ -37,6 +37,8 @@ export default function StepLocation({
     <div className="flex flex-col gap-6">
       <Group
         title="Dirección"
+        icon={LuMapPin}
+        tone="blue"
         description="Elige país, región y comuna; el mapa se mueve con lo que escribes."
       >
         <Grid cols={3}>
@@ -110,7 +112,7 @@ export default function StepLocation({
         />
       </Group>
 
-      <Group title="Punto en el mapa">
+      <Group title="Punto en el mapa" icon={LuLocateFixed} tone="green">
         <MapPicker
           query={query}
           value={

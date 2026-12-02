@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import {
   LuArrowLeft,
   LuArrowRight,
@@ -14,6 +14,7 @@ import {
 } from "react-icons/lu";
 import FormMessage from "@/features/auth/components/form-message";
 import { buttonClasses } from "@/shared/components/ui/button";
+import Toast, { type ToastData } from "@/shared/components/ui/toast";
 import type { FormState } from "@/shared/types/form-state";
 import { savePropertyAction } from "./actions";
 import { STEP_KEYS, validateStep, type PropertyPayload } from "./payload";
@@ -21,6 +22,7 @@ import StepCharacteristics from "./wizard/step-characteristics";
 import StepLocation from "./wizard/step-location";
 import StepMain from "./wizard/step-main";
 import StepSummary from "./wizard/step-summary";
+import { summarizeErrors } from "./wizard/labels";
 import type { Catalogs } from "./wizard/types";
 
 const STEPS = [
@@ -30,6 +32,16 @@ const STEPS = [
   { label: "Resumen", short: "Resumen", icon: LuCheck },
 ] as const;
 const LAST = STEPS.length - 1;
+const TOAST_MS = 5000;
+const BANNERS = [
+  { title: "Cuéntanos qué vas a publicar", text: "Cliente, operación, tipo de inmueble y precio." },
+  {
+    title: "Dale carácter a la propiedad",
+    text: "Superficies, distribución, detalles y amenidades.",
+  },
+  { title: "¿Dónde está?", text: "Elige región y comuna; el mapa sigue lo que escribes." },
+  { title: "Todo listo para guardar", text: "Revisa el resumen y elige cómo continuar." },
+] as const;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const initial: FormState = { ok: false };
 
@@ -58,6 +70,21 @@ export default function PropertyWizard({
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [seen, setSeen] = useState(state);
   const top = useRef<HTMLDivElement>(null);
+  const [toast, setToast] = useState<ToastData | null>(null);
+
+  // Un solo aviso a la vez: si ya se muestra el mismo error, otro clic en "Siguiente" no lo repite.
+  function notify(found: Record<string, string[]>) {
+    const items = summarizeErrors(found);
+    if (items.length === 0) return;
+    const key = items.join("|");
+    setToast((prev) => (prev?.key === key ? prev : { key, title: "Revisa estos datos", items }));
+  }
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), TOAST_MS);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   function go(next: number) {
     setDirection(next > step ? 1 : -1);
@@ -70,6 +97,7 @@ export default function PropertyWizard({
     setSeen(state);
     if (state.fieldErrors) {
       setErrors(state.fieldErrors);
+      notify(state.fieldErrors);
       const first = STEP_KEYS.findIndex((k) =>
         Object.keys(state.fieldErrors ?? {}).some((p) => p.startsWith(`${k}.`)),
       );
@@ -98,6 +126,7 @@ export default function PropertyWizard({
       const found = validateStep(key, payload);
       if (found) {
         setErrors((prev) => ({ ...prev, ...found }));
+        notify(found);
         return;
       }
     }
@@ -137,7 +166,7 @@ export default function PropertyWizard({
                 <span
                   className={`grid size-10 place-items-center rounded-full border text-sm font-semibold transition-all duration-300 ${
                     active
-                      ? "border-accent bg-accent scale-105 text-white shadow-md"
+                      ? "from-accent to-brand-blue scale-110 border-transparent bg-gradient-to-br text-white shadow-lg"
                       : done(i) || i < step
                         ? "border-ok bg-ok-soft text-ok"
                         : "border-line text-muted bg-white"
@@ -175,6 +204,28 @@ export default function PropertyWizard({
       </ol>
 
       <FormMessage ok={state.ok} message={state.message} />
+
+      <motion.div
+        key={`banner-${step}`}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE }}
+        className="from-accent to-brand-blue relative overflow-hidden rounded-3xl bg-gradient-to-r p-5 text-white shadow-lg sm:p-6"
+      >
+        <span
+          aria-hidden="true"
+          className="bg-brand-pink/40 absolute -top-10 -right-6 size-32 rounded-full blur-2xl"
+        />
+        <span
+          aria-hidden="true"
+          className="bg-brand-green/30 absolute -right-20 -bottom-12 size-40 rounded-full blur-2xl"
+        />
+        <p className="relative text-xs font-semibold tracking-[0.25em] text-white/75 uppercase">
+          Paso {step + 1} de {STEPS.length}
+        </p>
+        <p className="font-display relative mt-1 text-2xl sm:text-3xl">{BANNERS[step]?.title}</p>
+        <p className="relative mt-1 text-sm text-white/85">{BANNERS[step]?.text}</p>
+      </motion.div>
 
       <div className="relative">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
@@ -266,6 +317,7 @@ export default function PropertyWizard({
           </div>
         )}
       </div>
+      <Toast toast={toast} onClose={() => setToast(null)} duration={TOAST_MS} />
     </form>
   );
 }

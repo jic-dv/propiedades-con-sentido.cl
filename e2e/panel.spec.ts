@@ -70,9 +70,14 @@ test.describe("corredor", () => {
 
     // Paso 1: validacion
     await page.getByLabel("Título").fill("abc");
-    await page.getByRole("button", { name: "Siguiente" }).click();
-    await expect(page.getByText("Mínimo 5 caracteres")).toBeVisible();
-    await expect(page.getByText("Ingresa un precio")).toBeVisible();
+    const next = page.getByRole("button", { name: "Siguiente" });
+    await next.click();
+    await next.click();
+    await next.click();
+    // El aviso es uno solo aunque se insista con "Siguiente".
+    await expect(page.getByRole("alert").filter({ hasText: "Revisa estos datos" })).toHaveCount(1);
+    await expect(page.getByText("Mínimo 5 caracteres").first()).toBeVisible();
+    await expect(page.getByText("Ingresa un precio").first()).toBeVisible();
 
     // Paso 1: datos principales
     await page.getByLabel("Título").fill(title);

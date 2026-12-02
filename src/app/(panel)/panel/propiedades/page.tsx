@@ -14,6 +14,7 @@ import {
   formatPrice,
   propertyStatuses,
 } from "@/features/properties/constants";
+import PropertyRowActions, { type OwnerInfo } from "@/features/properties/property-row-actions";
 import PropertyImage from "@/features/properties/property-image";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +55,7 @@ async function PropertyList({
   let query = supabase
     .from("properties")
     .select(
-      "id, title, status, operation, type, price, currency, updated_at, owner:profiles!properties_owner_id_fkey(first_name, last_name), cover:property_images(storage_key, width, height)",
+      "id, title, status, operation, type, price, currency, updated_at, owner:profiles!properties_owner_id_fkey(first_name, last_name, email, phone), cover:property_images(storage_key, width, height)",
       { count: "exact" },
     )
     .is("deleted_at", null)
@@ -83,6 +84,11 @@ async function PropertyList({
     buildHref(BASE, { q, estado, corredor, vista, pagina, ...extra });
   const ownerName = (r: NonNullable<typeof rows>[number]) =>
     r.owner ? `${r.owner.first_name} ${r.owner.last_name}` : "-";
+
+  const ownerInfo = (r: NonNullable<typeof rows>[number]): OwnerInfo | null =>
+    r.owner
+      ? { name: ownerName(r), email: r.owner.email ?? null, phone: r.owner.phone ?? null }
+      : null;
 
   return (
     <>
@@ -140,7 +146,7 @@ async function PropertyList({
         <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Propiedades</caption>
-            <thead className="bg-surface-2 text-muted">
+            <thead className="bg-accent text-white">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">
                   Propiedad
@@ -156,13 +162,19 @@ async function PropertyList({
                 <th scope="col" className="px-4 py-3 font-medium">
                   Estado
                 </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Acciones
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => {
                 const cover = r.cover[0];
                 return (
-                  <tr key={r.id} className="border-line border-t">
+                  <tr
+                    key={r.id}
+                    className="border-line hover:bg-accent-soft/60 border-t transition-colors"
+                  >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         {cover ? (
@@ -191,6 +203,9 @@ async function PropertyList({
                     <td className="px-4 py-3">{formatPrice(r.price, r.currency)}</td>
                     <td className="px-4 py-3">
                       <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                    </td>
+                    <td className="px-4 py-3">
+                      <PropertyRowActions id={r.id} title={r.title} owner={ownerInfo(r)} />
                     </td>
                   </tr>
                 );
@@ -230,6 +245,9 @@ async function PropertyList({
                   </div>
                   <p className="text-sm">{formatPrice(r.price, r.currency)}</p>
                   {all ? <p className="text-muted text-sm">{ownerName(r)}</p> : null}
+                  <div className="border-line mt-2 border-t pt-2">
+                    <PropertyRowActions id={r.id} title={r.title} owner={ownerInfo(r)} />
+                  </div>
                 </div>
               </li>
             );

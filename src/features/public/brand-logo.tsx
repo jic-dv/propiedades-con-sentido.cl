@@ -35,24 +35,32 @@ export function BrandMark({ className = "size-10" }: { className?: string }) {
 }
 
 /** Variante compacta (cabecera, pie) o completa con la leyenda de corredora boutique (portada). */
-export default function BrandLogo({ size = "sm" }: { size?: "sm" | "lg" }) {
+export default function BrandLogo({
+  size = "sm",
+  tone = "dark",
+}: {
+  size?: "sm" | "lg";
+  /** "light": texto blanco para fondos azules (panel). */
+  tone?: "dark" | "light";
+}) {
   const lg = size === "lg";
+  const light = tone === "light";
   return (
     <span className="inline-flex items-center gap-3">
       <BrandMark className={lg ? "size-20 sm:size-24" : "size-10"} />
       <span className="flex flex-col leading-none">
         <span
-          className={`text-ink leading-[0.95] font-semibold tracking-wide uppercase ${lg ? "text-2xl sm:text-4xl" : "text-sm"}`}
+          className={`${light ? "text-white" : "text-ink"} leading-[0.95] font-semibold tracking-wide uppercase ${lg ? "text-2xl sm:text-4xl" : "text-sm"}`}
         >
           Propiedades
         </span>
         <span
-          className={`text-brand-blue-text leading-[0.95] font-extrabold tracking-wide uppercase ${lg ? "mt-0.5 text-3xl sm:text-5xl" : "-mt-px text-base"}`}
+          className={`${light ? "text-white" : "text-brand-blue-text"} leading-[0.95] font-extrabold tracking-wide uppercase ${lg ? "mt-0.5 text-3xl sm:text-5xl" : "-mt-px text-base"}`}
         >
           con sentido
         </span>
         <span
-          className={`text-ink leading-none font-medium uppercase ${lg ? "mt-1.5 text-xs tracking-[0.35em] sm:text-sm" : "mt-1 hidden text-[0.6rem] tracking-[0.3em] sm:block"}`}
+          className={`${light ? "text-white/80" : "text-ink"} leading-none font-medium uppercase ${lg ? "mt-1.5 text-xs tracking-[0.35em] sm:text-sm" : "mt-1 hidden text-[0.6rem] tracking-[0.3em] sm:block"}`}
         >
           Gestión inmobiliaria
         </span>

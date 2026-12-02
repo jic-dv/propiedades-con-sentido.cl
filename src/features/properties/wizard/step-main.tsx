@@ -1,6 +1,6 @@
 "use client";
 
-import { LuInfo } from "react-icons/lu";
+import { LuInfo, LuMegaphone, LuStickyNote, LuUserRound } from "react-icons/lu";
 import { OPERATION_LABEL, TYPE_LABEL, currencies, operations, propertyTypes } from "../constants";
 import Switch from "@/shared/components/ui/switch";
 import { inputClass } from "@/shared/components/ui/input-class";
@@ -19,6 +19,8 @@ export default function StepMain({
     <div className="flex flex-col gap-6">
       <Group
         title="Cliente y operación"
+        icon={LuUserRound}
+        tone="blue"
         description="Vincula la propiedad con su dueño y define qué se hará con ella."
       >
         <SelectField
@@ -109,6 +111,8 @@ export default function StepMain({
 
       <Group
         title="Publicación"
+        icon={LuMegaphone}
+        tone="orange"
         description="Lo que verán las personas en la ficha de la propiedad."
       >
         <Field id="title" label="Título" error={err("title")}>
@@ -140,7 +144,7 @@ export default function StepMain({
         />
       </Group>
 
-      <Group title="Notas internas">
+      <Group title="Notas internas" icon={LuStickyNote} tone="pink">
         <TextAreaField
           id="observations"
           label="Observaciones"

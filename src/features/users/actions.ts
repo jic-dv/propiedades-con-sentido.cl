@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/dal";
+import { adminSetPasswordSchema } from "@/lib/auth/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
@@ -169,4 +170,33 @@ export async function createUserAction(_p: FormState, formData: FormData): Promi
     };
   }
   return { ok: true, message: `Cuenta creada. Enviamos una invitación a ${email}.` };
+}
+
+/**
+ * Cambia la contrasena de otra cuenta (por ejemplo, si la persona la olvido). Solo quien gestiona usuarios.
+ * Se hace con el cliente de administracion y el valor nunca se devuelve ni se registra.
+ */
+export async function setUserPasswordAction(_p: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission("users.manage");
+  const parsed = adminSetPasswordSchema.safeParse(raw(formData));
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Solicitud no válida.",
+      fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
+    };
+  }
+  const { error } = await createAdminClient().auth.admin.updateUserById(parsed.data.userId, {
+    password: parsed.data.password,
+  });
+  if (error) {
+    return {
+      ok: false,
+      message: error.code === "weak_password" ? "La contraseña es demasiado débil." : GENERIC,
+    };
+  }
+  return {
+    ok: true,
+    message: "Contraseña actualizada. Compártela con la persona por un canal seguro.",
+  };
 }

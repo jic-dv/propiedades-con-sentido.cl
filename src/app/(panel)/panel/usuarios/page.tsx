@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { inputClass } from "@/shared/components/ui/input-class";
+import UserRowActions from "@/features/users/components/user-row-actions";
 import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -24,7 +25,8 @@ async function UsersList({
 }: {
   searchParams: PageProps<"/panel/usuarios">["searchParams"];
 }) {
-  await requirePermission("users.read");
+  const actor = await requirePermission("users.read");
+  const manage = can(actor, "users.manage");
   const raw = await searchParams;
   const { q, vista, pagina } = listParamsSchema.parse({
     q: firstParam(raw.q),
@@ -98,7 +100,7 @@ async function UsersList({
         <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Usuarios registrados</caption>
-            <thead className="bg-surface-2 text-muted">
+            <thead className="bg-accent text-white">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">
                   Nombre
@@ -115,11 +117,17 @@ async function UsersList({
                 <th scope="col" className="px-4 py-3 font-medium">
                   Registro
                 </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Acciones
+                </th>
               </tr>
             </thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u.id} className="border-line border-t">
+                <tr
+                  key={u.id}
+                  className="border-line hover:bg-accent-soft/60 border-t transition-colors"
+                >
                   <td className="px-4 py-3">
                     <Link href={`${BASE}/${u.id}`} className="font-medium underline">
                       {u.first_name} {u.last_name}
@@ -132,6 +140,13 @@ async function UsersList({
                   </td>
                   <td className="text-muted px-4 py-3">
                     {new Date(u.created_at).toLocaleDateString("es-CL")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <UserRowActions
+                      id={u.id}
+                      name={`${u.first_name} ${u.last_name}`}
+                      canManage={manage}
+                    />
                   </td>
                 </tr>
               ))}
@@ -153,6 +168,13 @@ async function UsersList({
               </div>
               <p className="text-muted text-sm break-all">{u.email}</p>
               <p className="mt-2 text-sm">{u.role?.name}</p>
+              <div className="border-line mt-2 border-t pt-2">
+                <UserRowActions
+                  id={u.id}
+                  name={`${u.first_name} ${u.last_name}`}
+                  canManage={manage}
+                />
+              </div>
             </li>
           ))}
         </ul>

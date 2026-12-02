@@ -25,6 +25,9 @@ export const updatePasswordSchema = z
     message: "Las contraseñas no coinciden",
   });
 
+/** Contrasena nueva definida por un administrador para otra cuenta. */
+export const adminSetPasswordSchema = z.object({ userId: z.uuid(), password: newPassword });
+
 export const verifyLinkSchema = z.object({
   tokenHash: z
     .string()

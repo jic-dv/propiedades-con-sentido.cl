@@ -1,6 +1,6 @@
 "use client";
 
-import { LuPlus, LuX } from "react-icons/lu";
+import { LuPlus, LuRuler, LuSlidersHorizontal, LuSparkles, LuX } from "react-icons/lu";
 import { FEATURE_GROUPS, type FeatureKey } from "../features";
 import {
   BEDROOM_OPTIONS,
@@ -32,7 +32,7 @@ export default function StepCharacteristics({
 
   return (
     <div className="flex flex-col gap-6">
-      <Group title="Superficies y distribución">
+      <Group title="Superficies y distribución" icon={LuRuler} tone="blue">
         <Grid>
           <NumField
             id="builtArea"
@@ -138,7 +138,7 @@ export default function StepCharacteristics({
         </Grid>
       </Group>
 
-      <Group title="Detalles de la propiedad">
+      <Group title="Detalles de la propiedad" icon={LuSlidersHorizontal} tone="green">
         <Grid cols={3}>
           <SelectField
             id="orientation"
@@ -226,6 +226,8 @@ export default function StepCharacteristics({
 
       <Group
         title="Amenidades"
+        icon={LuSparkles}
+        tone="orange"
         description="Activa lo que tiene la propiedad. Aparecen en la ficha y sirven de filtros."
       >
         <div className="flex flex-col gap-6">
@@ -251,6 +253,8 @@ export default function StepCharacteristics({
 
       <Group
         title="Otros datos"
+        icon={LuPlus}
+        tone="pink"
         description="Cualquier dato extra que quieras mostrar en la ficha."
       >
         <div className="flex flex-col gap-3">

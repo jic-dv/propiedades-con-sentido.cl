@@ -7,6 +7,15 @@ import { z } from "zod";
 import { deleteUserAction, setUserRoleAction, setUserStatusAction } from "@/features/users/actions";
 import { STATUS_LABEL, STATUS_TONE } from "@/features/users/status";
 import SubmitButton from "@/features/auth/components/submit-button";
+import { PasswordForm } from "@/features/users/components/user-row-actions";
+import {
+  STATUS_LABEL as PROPERTY_STATUS_LABEL,
+  STATUS_TONE as PROPERTY_STATUS_TONE,
+  formatPrice,
+  propertyStatuses,
+  type Currency,
+} from "@/features/properties/constants";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { can, requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import ActionForm from "@/shared/components/ui/action-form";
@@ -32,14 +41,35 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
 
   const manage = can(actor, "users.manage");
   const isSelf = user.id === actor.id;
-  const [{ data: roles }, props, clients] = await Promise.all([
+  const [{ data: roles }, { data: owned }, clients, requests, auth] = await Promise.all([
     supabase.from("roles").select("id, name").order("name"),
     supabase
       .from("properties")
+      .select("id, title, status, price, currency, updated_at")
+      .eq("owner_id", user.id)
+      .is("deleted_at", null)
+      .order("updated_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("clients")
       .select("id", { count: "exact", head: true })
-      .eq("owner_id", user.id),
-    supabase.from("clients").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
+      .eq("owner_id", user.id)
+      .is("deleted_at", null),
+    supabase
+      .from("clients")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", user.id)
+      .eq("source", "web")
+      .not("property_id", "is", null)
+      .is("deleted_at", null),
+    createAdminClient().auth.admin.getUserById(user.id),
   ]);
+  const properties = owned ?? [];
+  const byStatus = propertyStatuses.map((st) => ({
+    status: st,
+    count: properties.filter((x) => x.status === st).length,
+  }));
+  const lastAccess = auth.data.user?.last_sign_in_at ?? null;
 
   return (
     <>
@@ -70,12 +100,81 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
             <dd>{new Date(user.created_at).toLocaleString("es-CL")}</dd>
           </div>
           <div>
-            <dt className="text-muted">Propiedades / Clientes</dt>
+            <dt className="text-muted">Último acceso</dt>
             <dd>
-              {props.count ?? 0} / {clients.count ?? 0}
+              {lastAccess ? new Date(lastAccess).toLocaleString("es-CL") : "Aún no ha ingresado"}
             </dd>
           </div>
         </dl>
+      </section>
+
+      <section aria-labelledby="actividad" className="flex flex-col gap-4">
+        <h2 id="actividad" className="font-display text-ink text-xl">
+          Actividad del corredor
+        </h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="border-line shadow-card rounded-2xl border bg-white p-4">
+            <p className="font-display text-ink text-3xl tabular-nums">{properties.length}</p>
+            <p className="text-muted text-sm">Propiedades</p>
+          </div>
+          <div className="border-line shadow-card rounded-2xl border bg-white p-4">
+            <p className="font-display text-ink text-3xl tabular-nums">{requests.count ?? 0}</p>
+            <p className="text-muted text-sm">Solicitudes recibidas</p>
+          </div>
+          <div className="border-line shadow-card rounded-2xl border bg-white p-4">
+            <p className="font-display text-ink text-3xl tabular-nums">{clients.count ?? 0}</p>
+            <p className="text-muted text-sm">Clientes</p>
+          </div>
+          <div className="bg-accent rounded-2xl p-4 text-white">
+            <p className="text-sm font-medium">
+              {lastAccess ? new Date(lastAccess).toLocaleDateString("es-CL") : "Sin ingresos"}
+            </p>
+            <p className="text-sm text-white/70">Último acceso</p>
+          </div>
+        </div>
+        <ul className="flex flex-wrap gap-2" aria-label="Propiedades por estado">
+          {byStatus.map(({ status, count }) => (
+            <li key={status}>
+              <Badge tone={PROPERTY_STATUS_TONE[status]}>
+                {PROPERTY_STATUS_LABEL[status]}: {count}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+        {properties.length > 0 ? (
+          <ul className="border-line shadow-card divide-line divide-y overflow-hidden rounded-2xl border bg-white">
+            {properties.slice(0, 12).map((x) => (
+              <li key={x.id}>
+                <Link
+                  href={`/panel/propiedades/${x.id}`}
+                  className="hover:bg-accent-soft/60 flex min-h-14 flex-wrap items-center justify-between gap-3 px-4 py-2 transition-colors"
+                >
+                  <span className="flex flex-col">
+                    <span className="text-ink text-sm font-medium">{x.title}</span>
+                    <span className="text-muted text-xs">
+                      {formatPrice(x.price, x.currency as Currency)}
+                    </span>
+                  </span>
+                  <Badge tone={PROPERTY_STATUS_TONE[x.status]}>
+                    {PROPERTY_STATUS_LABEL[x.status]}
+                  </Badge>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted border-line rounded-2xl border border-dashed p-6 text-center text-sm">
+            Este corredor aún no tiene propiedades.
+          </p>
+        )}
+        {properties.length > 12 ? (
+          <Link
+            href={`/panel/propiedades?corredor=${user.id}`}
+            className="text-brand-blue-text text-sm font-medium underline"
+          >
+            Ver las {properties.length} propiedades
+          </Link>
+        ) : null}
       </section>
 
       {manage ? (
@@ -86,6 +185,14 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
           <h2 id="gestion" className="text-lg font-semibold">
             Gestión
           </h2>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="font-medium">Cambiar contraseña</h3>
+            <p className="text-muted text-sm">
+              Si la persona olvidó su contraseña, define una nueva y compártela por un canal seguro.
+            </p>
+            <PasswordForm userId={user.id} />
+          </div>
 
           {user.status !== "active" ? (
             <ActionForm action={setUserStatusAction}>

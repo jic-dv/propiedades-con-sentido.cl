@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LuLogOut } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
+import MobileNav from "@/features/panel/mobile-nav";
 import { NAV_ITEMS } from "@/features/panel/nav";
-import BrandLogo from "@/features/public/brand-logo";
 import PanelNav from "@/features/panel/panel-nav";
+import BrandLogo from "@/features/public/brand-logo";
 import { can, requireActiveUser } from "@/lib/auth/dal";
-import Button from "@/shared/components/ui/button";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -15,51 +15,47 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const items = NAV_ITEMS.filter((i) => !i.anyOf || i.anyOf.some((p) => can(user, p))).map(
     ({ href, label }) => ({ href, label }),
   );
+  const name = `${user.firstName} ${user.lastName}`.trim();
+  const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
 
   return (
-    <div className="bg-surface flex min-h-screen flex-col lg:flex-row">
-      <aside className="border-line flex flex-col border-b bg-white lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-start lg:py-5">
-          <BrandLogo />
-          <p className="text-muted text-sm lg:hidden">{user.firstName}</p>
+    <div className="flex min-h-screen flex-col bg-[oklch(0.975_0.012_250)] lg:flex-row print:bg-white">
+      <MobileNav items={items} name={name} role={user.role.name} initials={initials} />
+      <aside className="bg-accent hidden flex-col gap-6 p-5 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:overflow-y-auto print:hidden">
+        <div
+          aria-hidden="true"
+          className="from-brand-blue via-brand-green to-brand-pink absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r"
+        />
+        <div className="px-2 pt-2">
+          <BrandLogo tone="light" />
         </div>
-        <div className="px-3 pb-3 lg:pb-5">
-          <PanelNav items={items} />
-        </div>
-        <div className="border-line mt-auto hidden border-t p-4 lg:block">
-          <div className="bg-surface-2 mb-3 flex items-center gap-3 rounded-2xl p-3">
+        <PanelNav items={items} />
+        <div className="mt-auto flex flex-col gap-3 border-t border-white/15 pt-4">
+          <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
             <span
               aria-hidden="true"
-              className="bg-accent grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white"
+              className="text-accent grid size-10 shrink-0 place-items-center rounded-full bg-white text-sm font-semibold"
             >
-              {user.firstName.charAt(0)}
-              {user.lastName.charAt(0)}
+              {initials}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">
-                {user.firstName} {user.lastName}
-              </p>
-              <p className="text-muted truncate text-xs">{user.role.name}</p>
+              <p className="truncate text-sm font-medium">{name}</p>
+              <p className="truncate text-xs text-white/70">{user.role.name}</p>
             </div>
           </div>
           <form action={signOutAction}>
-            <Button type="submit" variant="secondary" className="w-full">
+            <button
+              type="submit"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/30 text-sm font-medium transition-colors hover:bg-white/10"
+            >
               <LuLogOut aria-hidden="true" className="size-4" />
               Cerrar sesión
-            </Button>
+            </button>
           </form>
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="border-line flex justify-end border-b bg-white px-4 py-2 lg:hidden">
-          <form action={signOutAction}>
-            <Button type="submit" variant="ghost">
-              <LuLogOut aria-hidden="true" className="size-4" />
-              Cerrar sesión
-            </Button>
-          </form>
-        </div>
-        <main className="mx-auto w-full max-w-6xl flex-1 animate-[auth-in_0.5s_cubic-bezier(0.22,1,0.36,1)_both] px-4 py-6 lg:px-8 lg:py-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 animate-[auth-in_0.5s_cubic-bezier(0.22,1,0.36,1)_both] px-4 py-6 lg:px-8 lg:py-10 print:max-w-none print:animate-none print:p-0">
           {children}
         </main>
       </div>

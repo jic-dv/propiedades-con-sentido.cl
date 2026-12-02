@@ -3,6 +3,7 @@
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useId } from "react";
 import type { IconType } from "react-icons";
 import {
   LuActivity,
@@ -30,15 +31,20 @@ const ICONS: Record<string, IconType> = {
 
 type Item = { href: string; label: string };
 
-export default function PanelNav({ items }: { items: Item[] }) {
+/** Menu del panel sobre fondo azul: el item activo es una pastilla blanca que se desliza entre opciones. */
+export default function PanelNav({
+  items,
+  onNavigate,
+}: {
+  items: Item[];
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
+  const group = useId();
 
   return (
-    <LayoutGroup>
-      <nav
-        aria-label="Principal"
-        className="soft-scroll flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible"
-      >
+    <LayoutGroup id={group}>
+      <nav aria-label="Principal" className="flex flex-col gap-1">
         {items.map((item) => {
           const active =
             item.href === "/panel" ? pathname === "/panel" : pathname.startsWith(item.href);
@@ -47,16 +53,17 @@ export default function PanelNav({ items }: { items: Item[] }) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={`group relative flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
-                active ? "text-white" : "text-ink hover:bg-surface-2"
+                active ? "text-accent" : "text-white/85 hover:bg-white/10 hover:text-white"
               }`}
             >
               {active ? (
                 <motion.span
                   layoutId="panel-nav-active"
                   transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                  className="bg-accent absolute inset-0 rounded-full shadow-[0_6px_16px_oklch(0.31_0.095_263/0.3)]"
+                  className="absolute inset-0 rounded-full bg-white shadow-[0_6px_18px_oklch(0.2_0.08_265/0.35)]"
                 />
               ) : null}
               {Icon ? (

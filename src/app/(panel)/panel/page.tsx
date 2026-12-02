@@ -5,13 +5,26 @@ import { LuArrowUpRight } from "react-icons/lu";
 import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
-import { STATUS_LABEL, propertyStatuses } from "@/features/properties/constants";
+import DashboardCharts, { type DashboardData } from "@/features/panel/dashboard-charts";
+import {
+  OPERATION_LABEL,
+  STATUS_LABEL,
+  TYPE_LABEL,
+  operations,
+  propertyStatuses,
+  propertyTypes,
+} from "@/features/properties/constants";
 import { countNewRequests, listRequests } from "@/features/requests/queries";
 import RefreshRequests from "@/features/requests/refresh-button";
 import RequestTable from "@/features/requests/request-table";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/shared/components/ui/page-header";
+
+/** Fecha ISO de hace `n` dias (fuera del componente: depende del reloj). */
+function daysAgo(n: number): string {
+  return new Date(Date.now() - n * 86_400_000).toISOString();
+}
 
 export const metadata: Metadata = { title: "Resumen" };
 
@@ -79,27 +92,83 @@ async function Dashboard() {
     return (await scope(base)).count ?? 0;
   };
 
-  const [propCounts, clientCounts, brokers, activity, newRequests, latestRequests] =
-    await Promise.all([
-      seesProperties ? Promise.all(propertyStatuses.map((s) => countProperties(s))) : null,
-      seesClients ? Promise.all(clientStatuses.map((s) => countClients(s))) : null,
-      global
-        ? supabase
-            .from("profiles")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "active")
-        : null,
-      supabase
-        .from("activity_log")
-        .select(
-          "id, action, entity_type, entity_id, label, created_at, actor_id, actor:profiles(first_name, last_name)",
+  const since = daysAgo(91);
+  const [
+    propCounts,
+    clientCounts,
+    brokers,
+    activity,
+    newRequests,
+    latestRequests,
+    eventRows,
+    propRows,
+  ] = await Promise.all([
+    seesProperties ? Promise.all(propertyStatuses.map((s) => countProperties(s))) : null,
+    seesClients ? Promise.all(clientStatuses.map((s) => countClients(s))) : null,
+    global
+      ? supabase
+          .from("profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "active")
+      : null,
+    supabase
+      .from("activity_log")
+      .select(
+        "id, action, entity_type, entity_id, label, created_at, actor_id, actor:profiles(first_name, last_name)",
+      )
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(8),
+    seesClients ? countNewRequests({ all: global, userId: user.id }) : null,
+    seesClients ? listRequests({ all: global, userId: user.id, pageSize: 5 }) : null,
+    seesClients
+      ? scope(
+          supabase
+            .from("clients")
+            .select("created_at, source")
+            .is("deleted_at", null)
+            .gte("created_at", since)
+            .limit(5000),
         )
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .limit(8),
-      seesClients ? countNewRequests({ all: global, userId: user.id }) : null,
-      seesClients ? listRequests({ all: global, userId: user.id, pageSize: 5 }) : null,
-    ]);
+      : null,
+    seesProperties
+      ? scope(
+          supabase.from("properties").select("type, operation").is("deleted_at", null).limit(5000),
+        )
+      : null,
+  ]);
+
+  const tally = <K extends string>(list: readonly K[], values: K[], label: (k: K) => string) =>
+    list.map((k) => ({ key: k, label: label(k), count: values.filter((v) => v === k).length }));
+  const chartData: DashboardData = {
+    today: daysAgo(0).slice(0, 10),
+    events: (eventRows?.data ?? []).map((e) => ({
+      d: e.created_at.slice(0, 10),
+      web: e.source === "web",
+    })),
+    propertyStatus: propertyStatuses.map((st, i) => ({
+      key: st,
+      label: STATUS_LABEL[st],
+      count: propCounts?.[i] ?? 0,
+    })),
+    clientStatus: clientStatuses.map((st, i) => ({
+      key: st,
+      label: CLIENT_STATUS_LABEL[st],
+      count: clientCounts?.[i] ?? 0,
+    })),
+    propertyType: tally(
+      propertyTypes,
+      (propRows?.data ?? []).map((r) => r.type as (typeof propertyTypes)[number]),
+      (k) => TYPE_LABEL[k],
+    ),
+    propertyOperation: tally(
+      operations,
+      (propRows?.data ?? []).map((r) => r.operation),
+      (k) => OPERATION_LABEL[k],
+    ),
+    showProperties: Boolean(propCounts),
+    showClients: Boolean(clientCounts),
+  };
 
   return (
     <>
@@ -111,6 +180,7 @@ async function Dashboard() {
             : "Estadísticas de tus propiedades y clientes."
         }
       />
+      {propCounts || clientCounts ? <DashboardCharts data={chartData} /> : null}
       {propCounts ? (
         <section aria-labelledby="props" className="flex flex-col gap-3">
           <h2 id="props" className="font-display text-ink text-xl">

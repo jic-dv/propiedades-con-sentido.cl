@@ -41,7 +41,7 @@ async function RolesList({
         <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Roles</caption>
-            <thead className="bg-surface-2 text-muted">
+            <thead className="bg-accent text-white">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">
                   Rol
@@ -56,7 +56,10 @@ async function RolesList({
             </thead>
             <tbody>
               {roles?.map((r) => (
-                <tr key={r.id} className="border-line border-t">
+                <tr
+                  key={r.id}
+                  className="border-line hover:bg-accent-soft/60 border-t transition-colors"
+                >
                   <td className="px-4 py-3">
                     <Link href={`/panel/roles/${r.id}`} className="font-medium underline">
                       {r.name}

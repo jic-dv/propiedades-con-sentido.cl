@@ -90,7 +90,7 @@ async function TicketList({
         <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Solicitudes de soporte</caption>
-            <thead className="bg-surface-2 text-muted">
+            <thead className="bg-accent text-white">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">
                   Asunto
@@ -110,7 +110,10 @@ async function TicketList({
             </thead>
             <tbody>
               {tickets.map((t) => (
-                <tr key={t.id} className="border-line border-t">
+                <tr
+                  key={t.id}
+                  className="border-line hover:bg-accent-soft/60 border-t transition-colors"
+                >
                   <td className="px-4 py-3">
                     <Link href={`${BASE}/${t.id}`} className="font-medium underline">
                       {t.subject}

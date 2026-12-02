@@ -12,6 +12,7 @@ import {
   SOURCE_LABEL,
   clientStatuses,
 } from "@/features/clients/constants";
+import ClientRowActions from "@/features/clients/client-row-actions";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import Badge from "@/shared/components/ui/badge";
@@ -63,6 +64,20 @@ async function ClientList({
   if (estado) query = query.eq("status", estado);
   if (q) query = query.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%`);
   const { data: rows, count } = await query;
+
+  // Propiedades vinculadas a cada cliente (como dueño): impiden eliminarlo hasta desvincularlas.
+  const ids = (rows ?? []).map((r) => r.id);
+  const linkedRows = ids.length
+    ? ((
+        await supabase
+          .from("properties")
+          .select("id, title, customer_id")
+          .in("customer_id", ids)
+          .is("deleted_at", null)
+      ).data ?? [])
+    : [];
+  const linkedOf = (clientId: string) =>
+    linkedRows.filter((p) => p.customer_id === clientId).map((p) => ({ id: p.id, title: p.title }));
 
   const brokers = all
     ? ((
@@ -143,7 +158,7 @@ async function ClientList({
         <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Clientes</caption>
-            <thead className="bg-surface-2 text-muted">
+            <thead className="bg-accent text-white">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">
                   Cliente
@@ -162,11 +177,17 @@ async function ClientList({
                 <th scope="col" className="px-4 py-3 font-medium">
                   Origen
                 </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Acciones
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-line border-t">
+                <tr
+                  key={r.id}
+                  className="border-line hover:bg-accent-soft/60 border-t transition-colors"
+                >
                   <td className="px-4 py-3">
                     <Link href={`${BASE}/${r.id}`} className="font-medium underline">
                       {fullName(r)}
@@ -180,6 +201,9 @@ async function ClientList({
                     </Badge>
                   </td>
                   <td className="text-muted px-4 py-3">{SOURCE_LABEL[r.source]}</td>
+                  <td className="px-4 py-3">
+                    <ClientRowActions id={r.id} name={fullName(r)} linked={linkedOf(r.id)} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -201,6 +225,9 @@ async function ClientList({
               <p className="text-sm">{contact(r)}</p>
               {all ? <p className="text-muted text-sm">{ownerName(r)}</p> : null}
               <p className="text-muted text-sm">{SOURCE_LABEL[r.source]}</p>
+              <div className="border-line mt-2 border-t pt-2">
+                <ClientRowActions id={r.id} name={fullName(r)} linked={linkedOf(r.id)} />
+              </div>
             </li>
           ))}
         </ul>

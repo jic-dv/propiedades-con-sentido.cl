@@ -1,0 +1,99 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { LuX } from "react-icons/lu";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Dialogo modal: cierra con Escape o al tocar el fondo, devuelve el foco y bloquea el scroll de la pagina. */
+export default function Modal({
+  open,
+  onClose,
+  title,
+  icon,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    panel.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      previous?.focus();
+    };
+  }, [open, onClose]);
+
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <AnimatePresence>
+      {open ? (
+        <motion.div
+          className="fixed inset-0 z-[1000] grid place-items-center p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <button
+            type="button"
+            aria-label="Cerrar"
+            tabIndex={-1}
+            onClick={onClose}
+            className="bg-accent/55 absolute inset-0 cursor-default backdrop-blur-sm"
+          />
+          <motion.div
+            ref={panel}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className="shadow-soft relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white outline-none"
+          >
+            <header className="from-accent to-brand-blue flex items-center gap-3 bg-gradient-to-r px-5 py-4 text-white">
+              {icon ? (
+                <span className="grid size-9 place-items-center rounded-full bg-white/15">
+                  {icon}
+                </span>
+              ) : null}
+              <h2 id={titleId} className="font-display flex-1 text-lg">
+                {title}
+              </h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Cerrar"
+                className="grid size-9 place-items-center rounded-full transition-colors hover:bg-white/15"
+              >
+                <LuX aria-hidden="true" className="size-4" />
+              </button>
+            </header>
+            <div className="flex flex-col gap-4 overflow-y-auto p-5">{children}</div>
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>,
+    document.body,
+  );
+}

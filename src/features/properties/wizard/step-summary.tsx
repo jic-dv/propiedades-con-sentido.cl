@@ -1,6 +1,13 @@
 "use client";
 
-import { LuPencil } from "react-icons/lu";
+import {
+  LuClipboardCheck,
+  LuClipboardList,
+  LuFlag,
+  LuListChecks,
+  LuMapPin,
+  LuPencil,
+} from "react-icons/lu";
 import {
   OPERATION_LABEL,
   STATUS_LABEL,
@@ -73,6 +80,8 @@ export default function StepSummary({
     <div className="flex flex-col gap-6">
       <Group
         title="Resumen"
+        icon={LuClipboardCheck}
+        tone="blue"
         description="Revisa todo antes de guardar. Puedes volver a cualquier paso."
       >
         <div className="flex flex-col gap-1">
@@ -86,7 +95,7 @@ export default function StepSummary({
         </div>
       </Group>
 
-      <Group title="1. Información principal">
+      <Group title="1. Información principal" icon={LuClipboardList} tone="blue">
         <div className="-mt-3 flex justify-end">
           <EditButton onClick={() => goTo(0)} label="Editar información principal" />
         </div>
@@ -108,7 +117,7 @@ export default function StepSummary({
         ) : null}
       </Group>
 
-      <Group title="2. Características y amenidades">
+      <Group title="2. Características y amenidades" icon={LuListChecks} tone="green">
         <div className="-mt-3 flex justify-end">
           <EditButton onClick={() => goTo(1)} label="Editar características y amenidades" />
         </div>
@@ -163,7 +172,7 @@ export default function StepSummary({
         ) : null}
       </Group>
 
-      <Group title="3. Ubicación">
+      <Group title="3. Ubicación" icon={LuMapPin} tone="orange">
         <div className="-mt-3 flex justify-end">
           <EditButton onClick={() => goTo(2)} label="Editar ubicación" />
         </div>
@@ -184,7 +193,7 @@ export default function StepSummary({
         />
       </Group>
 
-      <Group title="Estado de la propiedad">
+      <Group title="Estado de la propiedad" icon={LuFlag} tone="pink">
         {canPublish ? (
           <SelectField
             id="status"

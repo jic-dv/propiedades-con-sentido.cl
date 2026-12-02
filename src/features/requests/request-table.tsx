@@ -27,7 +27,7 @@ export default function RequestTable({
     <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Solicitudes de propiedades</caption>
-        <thead className="bg-surface-2 text-muted">
+        <thead className="bg-accent text-white">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">
               Fecha
