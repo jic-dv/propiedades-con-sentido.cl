@@ -79,7 +79,16 @@ function MenuIcon({ open }: { open: boolean }) {
 }
 
 /** Cabecera fija con navegacion por secciones. `home`: marca el enlace de la seccion visible. */
-export default function SiteHeader({ home }: { home: boolean }) {
+export default function SiteHeader({
+  home,
+  account,
+  accountMobile,
+}: {
+  home: boolean;
+  /** Menu "Ir a mi cuenta" (escritorio y movil), armado en el servidor porque lee la sesion. */
+  account?: React.ReactNode;
+  accountMobile?: React.ReactNode;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -134,7 +143,7 @@ export default function SiteHeader({ home }: { home: boolean }) {
             key="overlay"
             aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-20 bg-[oklch(0.2_0.05_265/0.4)] backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-20 bg-[oklch(0.2_0.05_265/0.4)] backdrop-blur-sm lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -159,7 +168,7 @@ export default function SiteHeader({ home }: { home: boolean }) {
             <BrandLogo />
           </Link>
 
-          <nav aria-label="Principal" className="hidden md:block">
+          <nav aria-label="Principal" className="hidden lg:block">
             <ul className="border-line/80 shadow-card flex items-center gap-1 rounded-full border bg-white/80 p-1.5 backdrop-blur">
               {NAV.map(({ href, label, icon: Icon, tint }) => {
                 const current = active === href;
@@ -190,10 +199,11 @@ export default function SiteHeader({ home }: { home: boolean }) {
           </nav>
 
           <div className="flex items-center gap-2">
+            <div className="hidden lg:block">{account}</div>
             <Link
               href="/#contacto"
               aria-current={contactActive ? "location" : undefined}
-              className="bg-accent group hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-sm font-medium text-white shadow-md transition-all hover:brightness-125 md:inline-flex"
+              className="bg-accent group hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-sm font-medium text-white shadow-md transition-all hover:brightness-125 lg:inline-flex"
             >
               <span className="flex size-8 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:rotate-12">
                 <LuMessageCircle aria-hidden="true" className="size-4" />
@@ -206,7 +216,7 @@ export default function SiteHeader({ home }: { home: boolean }) {
               aria-controls={menuId}
               aria-label={open ? "Cerrar menú" : "Abrir menú"}
               onClick={() => setOpen((o) => !o)}
-              className={`flex size-12 items-center justify-center rounded-full border shadow-sm transition-colors duration-300 md:hidden ${
+              className={`flex size-12 items-center justify-center rounded-full border shadow-sm transition-colors duration-300 lg:hidden ${
                 open
                   ? "bg-accent border-accent"
                   : "border-line/80 hover:border-brand-blue/40 bg-white"
@@ -224,7 +234,7 @@ export default function SiteHeader({ home }: { home: boolean }) {
               id={menuId}
               aria-label="Principal"
               style={{ transformOrigin: "top right" }}
-              className="border-line shadow-soft absolute inset-x-3 top-full mt-2 overflow-hidden rounded-[2rem] border bg-white md:hidden"
+              className="border-line shadow-soft absolute inset-x-3 top-full mt-2 overflow-hidden rounded-[2rem] border bg-white lg:hidden"
               initial={{ opacity: 0, y: -14, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.97 }}
@@ -277,6 +287,7 @@ export default function SiteHeader({ home }: { home: boolean }) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.08 + NAV.length * 0.07, duration: 0.4, ease: EASE }}
               >
+                {accountMobile}
                 <Link
                   href="/#contacto"
                   onClick={() => setOpen(false)}

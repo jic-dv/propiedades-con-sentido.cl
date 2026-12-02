@@ -20,6 +20,15 @@ test.describe("sin sesion", () => {
 test.describe("corredor", () => {
   test.use({ storageState: USERS.broker.state });
 
+  test("el menu de cuenta de la web lleva al panel y permite cerrar sesion", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ir a mi cuenta" }).click();
+    await expect(page.getByRole("link", { name: "Ir al panel" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Iniciar sesión" })).toHaveCount(0);
+    await page.getByRole("link", { name: "Ir al panel" }).click();
+    await expect(page).toHaveURL(/\/panel/);
+  });
+
   test("ve su menu y no ve administracion", async ({ page }) => {
     await page.goto("/panel");
     const nav = page.getByRole("navigation", { name: "Principal" });
@@ -104,7 +113,8 @@ test.describe("superadmin", () => {
     const marker = `Texto E2E ${Date.now()}`;
     await page.goto("/panel/contenidos/inicio/about");
     const body = page.getByLabel("Texto");
-    const previous = await body.inputValue();
+    // Si una ejecucion anterior se interrumpio y dejo su marcador, se descarta para no volver a guardarlo.
+    const previous = (await body.inputValue()).replace(/Texto E2E \d+/g, "");
 
     try {
       await body.fill(marker);

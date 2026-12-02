@@ -42,6 +42,16 @@ test.describe("web publica", () => {
     await expect(casa).toHaveCount(0);
   });
 
+  test("el menu de cuenta solo ofrece ingresar, sin crear cuenta", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ir a mi cuenta" }).click();
+    const login = page.getByRole("link", { name: "Iniciar sesión" });
+    await expect(login).toBeVisible();
+    await expect(page.getByRole("link", { name: /crear cuenta|registr/i })).toHaveCount(0);
+    await login.click();
+    await expect(page).toHaveURL(/\/ingresar/);
+  });
+
   test("las rutas antiguas de seccion llevan a su ancla del home", async ({ page }) => {
     await page.goto("/propiedades");
     await expect(page).toHaveURL(/\/#propiedades$/);
