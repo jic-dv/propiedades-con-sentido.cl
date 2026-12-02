@@ -87,6 +87,12 @@ export default function PublicShell({
                 {n.label}
               </Link>
             ))}
+            <Link href="/administracion" className={`${linkClass} -ml-3`}>
+              Administración
+            </Link>
+            <Link href="/inversiones" className={`${linkClass} -ml-3`}>
+              Inversiones
+            </Link>
             <Link href="/#contacto" className={`${linkClass} -ml-3`}>
               Contacto
             </Link>

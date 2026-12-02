@@ -182,8 +182,8 @@ export default async function Page() {
                 {[
                   { label: "Venta", href: "/propiedades?operacion=venta" },
                   { label: "Arriendo", href: "/propiedades?operacion=arriendo" },
-                  { label: "Administración", href: "/#servicios" },
-                  { label: "Inversión", href: "/#servicios" },
+                  { label: "Administración", href: "/administracion" },
+                  { label: "Inversión", href: "/inversiones" },
                 ].map((o) => (
                   <li key={o.label} className="flex-1 text-center">
                     <Link
@@ -243,6 +243,15 @@ export default async function Page() {
                     {services.content[`s${n}_title`]}
                   </h3>
                   <p className="text-muted">{services.content[`s${n}_text`]}</p>
+                  {n === 3 || n === 4 ? (
+                    <Link
+                      href={n === 3 ? "/administracion" : "/inversiones"}
+                      className="text-accent inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
+                    >
+                      Conocer más
+                      <Arrow />
+                    </Link>
+                  ) : null}
                   <span
                     aria-hidden="true"
                     className={`${dots[n - 1]} mt-auto h-1 w-10 rounded-full`}

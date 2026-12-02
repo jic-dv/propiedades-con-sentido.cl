@@ -16,6 +16,88 @@ export const LOCALES = ["es"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "es";
 
+type ServicePageDefaults = {
+  seoTitle: string;
+  seoDescription: string;
+  title: string;
+  intro: string;
+  includes: string[];
+  steps: [string, string][];
+  ctaTitle: string;
+  ctaBody: string;
+};
+
+// Paginas de servicio (administracion, inversiones): misma estructura, contenido propio y editable.
+function servicePage(key: string, label: string, d: ServicePageDefaults): PageDef {
+  return {
+    key,
+    label,
+    sections: [
+      {
+        key: "seo",
+        label: "Título y descripción (SEO)",
+        description: "Lo que aparece en Google y al compartir el enlace.",
+        fields: [
+          { key: "title", label: "Título", type: "text", max: 70, hint: "Hasta 70 caracteres." },
+          { key: "description", label: "Descripción", type: "textarea", max: 160 },
+        ],
+        defaults: { title: d.seoTitle, description: d.seoDescription },
+      },
+      {
+        key: "hero",
+        label: "Portada de la página",
+        description: "Título y presentación del servicio.",
+        fields: [
+          { key: "title", label: "Título", type: "text", max: 120 },
+          { key: "intro", label: "Introducción", type: "textarea", max: 400 },
+        ],
+        defaults: { title: d.title, intro: d.intro },
+      },
+      {
+        key: "includes",
+        label: "Qué incluye",
+        description: "Lista de lo que incluye el servicio. Uno por línea.",
+        fields: [
+          { key: "title", label: "Título", type: "text", max: 80 },
+          { key: "items", label: "Elementos (uno por línea)", type: "textarea", max: 800 },
+        ],
+        defaults: { title: "Qué incluye", items: d.includes.join("\n") },
+      },
+      {
+        key: "steps",
+        label: "Cómo trabajamos",
+        description: "Tres pasos del proceso.",
+        fields: [
+          { key: "title", label: "Título", type: "text", max: 80 },
+          ...[1, 2, 3].flatMap((n) => [
+            { key: `s${n}_title`, label: `Paso ${n}: título`, type: "text" as const, max: 60 },
+            { key: `s${n}_text`, label: `Paso ${n}: texto`, type: "textarea" as const, max: 220 },
+          ]),
+        ],
+        defaults: {
+          title: "Cómo trabajamos",
+          s1_title: d.steps[0]![0],
+          s1_text: d.steps[0]![1],
+          s2_title: d.steps[1]![0],
+          s2_text: d.steps[1]![1],
+          s3_title: d.steps[2]![0],
+          s3_text: d.steps[2]![1],
+        },
+      },
+      {
+        key: "cta",
+        label: "Cierre y contacto",
+        description: "Texto sobre el formulario de contacto al final de la página.",
+        fields: [
+          { key: "title", label: "Título", type: "text", max: 120 },
+          { key: "body", label: "Texto", type: "textarea", max: 400 },
+        ],
+        defaults: { title: d.ctaTitle, body: d.ctaBody },
+      },
+    ],
+  };
+}
+
 export const CMS_PAGES: PageDef[] = [
   {
     key: "inicio",
@@ -154,6 +236,50 @@ export const CMS_PAGES: PageDef[] = [
       },
     ],
   },
+  servicePage("administracion", "Administración de arriendos", {
+    seoTitle: "Administración de arriendos",
+    seoDescription:
+      "Nos hacemos cargo de la gestión de tu arriendo con orden y comunicación clara, para que tú no te preocupes.",
+    title: "Nos hacemos cargo de tu arriendo, para que tú no te preocupes.",
+    intro:
+      "Gestionamos tu propiedad con orden y comunicación clara, desde la búsqueda del arrendatario hasta el seguimiento del contrato.",
+    includes: [
+      "Publicación y difusión de tu propiedad",
+      "Búsqueda y evaluación de arrendatarios",
+      "Elaboración del contrato de arriendo",
+      "Seguimiento del arriendo y de los pagos",
+      "Comunicación clara y periódica contigo",
+    ],
+    steps: [
+      ["Conversamos", "Conocemos tu propiedad y lo que esperas de tu arriendo."],
+      ["Gestionamos", "Nos encargamos de cada paso con orden y transparencia."],
+      ["Te acompañamos", "Seguimos disponibles durante todo el contrato."],
+    ],
+    ctaTitle: "¿Quieres que administremos tu propiedad?",
+    ctaBody: "Cuéntanos sobre ella y te contactaremos a la brevedad.",
+  }),
+  servicePage("inversiones", "Asesoría para inversionistas", {
+    seoTitle: "Asesoría para inversionistas",
+    seoDescription:
+      "Te orientamos para evaluar oportunidades inmobiliarias y tomar decisiones de inversión informadas.",
+    title: "Decisiones de inversión inmobiliaria, con información clara.",
+    intro:
+      "Te orientamos para que evalúes oportunidades con criterio y tomes decisiones informadas, con acompañamiento en cada etapa.",
+    includes: [
+      "Búsqueda de oportunidades según tu objetivo",
+      "Análisis de la propiedad y de su entorno",
+      "Orientación en la operación de compra",
+      "Opciones de arriendo y administración posterior",
+      "Acompañamiento antes, durante y después de la firma",
+    ],
+    steps: [
+      ["Conocemos tu objetivo", "Conversamos sobre lo que buscas y el plazo que tienes."],
+      ["Evaluamos opciones", "Te presentamos alternativas con información clara."],
+      ["Te acompañamos", "Estamos contigo en la operación, de principio a fin."],
+    ],
+    ctaTitle: "¿Estás pensando en invertir?",
+    ctaBody: "Cuéntanos tu objetivo y conversemos sobre las alternativas.",
+  }),
 ];
 
 export function findPage(pageKey: string): PageDef | undefined {
