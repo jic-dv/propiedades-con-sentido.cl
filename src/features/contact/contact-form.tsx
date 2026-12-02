@@ -155,7 +155,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
         defaultValue={v("name")}
         errors={err("name")}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5">
         <Field
           name="email"
           label="Correo"

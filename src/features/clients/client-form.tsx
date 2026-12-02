@@ -82,19 +82,23 @@ export default function ClientForm({
           defaultValue={v("last_name")}
           errors={err("last_name")}
         />
-        <Field
-          name="email"
-          label="Correo"
-          type="email"
-          maxLength={254}
-          defaultValue={v("email")}
-          errors={err("email")}
-        />
-        <PhoneField
-          defaultValue={v("phone")}
-          errors={err("phone")}
-          hint="Correo o teléfono: al menos uno. Ejemplo: +56 9 1234 5678"
-        />
+        <div className="sm:col-span-2">
+          <Field
+            name="email"
+            label="Correo"
+            type="email"
+            maxLength={254}
+            defaultValue={v("email")}
+            errors={err("email")}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <PhoneField
+            defaultValue={v("phone")}
+            errors={err("phone")}
+            hint="Correo o teléfono: al menos uno. Ejemplo: +56 9 1234 5678"
+          />
+        </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
