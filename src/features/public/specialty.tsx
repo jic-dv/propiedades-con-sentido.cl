@@ -1,33 +1,45 @@
 import Link from "next/link";
 import type { IconType } from "react-icons";
-import { LuArrowRight, LuCheck } from "react-icons/lu";
+import { LuArrowRight, LuCheck, LuClipboardCheck, LuTrendingUp } from "react-icons/lu";
+import { Reveal, RevealItem } from "./motion/reveal";
 import { getSection } from "./queries";
+import ServiceTabs, { type ServiceTabItem } from "./service-tabs";
+import type { ServiceTab } from "./service-tab-store";
 
 const STEP_DOTS = ["bg-brand-blue", "bg-brand-orange", "bg-brand-green"] as const;
 
-/**
- * Servicio destacado del home (administracion, inversiones) con contenido del CMS: presentacion,
- * que incluye y tres pasos. "dark" invierte los colores para alternar el ritmo de la pagina.
- */
-export default async function Specialty({
+const SERVICES: {
+  id: ServiceTab;
+  label: string;
+  icon: IconType;
+  tone: "light" | "dark";
+}[] = [
+  {
+    id: "administracion",
+    label: "Administración de arriendos",
+    icon: LuClipboardCheck,
+    tone: "light",
+  },
+  { id: "inversiones", label: "Asesoría para inversionistas", icon: LuTrendingUp, tone: "dark" },
+];
+
+/** Contenido de un servicio (CMS): presentacion, que incluye y tres pasos. "dark" invierte los colores. */
+async function SpecialtyPanel({
   id,
-  pageKey,
   label,
   icon: Icon,
   tone,
 }: {
-  id: string;
-  pageKey: string;
+  id: ServiceTab;
   label: string;
   icon: IconType;
   tone: "light" | "dark";
 }) {
   const [hero, includes, steps] = await Promise.all([
-    getSection(pageKey, "hero"),
-    getSection(pageKey, "includes"),
-    getSection(pageKey, "steps"),
+    getSection(id, "hero"),
+    getSection(id, "includes"),
+    getSection(id, "steps"),
   ]);
-  if (!hero.visible) return null;
   const items = (includes.content.items ?? "")
     .split("\n")
     .map((v) => v.trim())
@@ -37,20 +49,20 @@ export default async function Specialty({
   const titleId = `${id}-titulo`;
 
   return (
-    <section id={id} aria-labelledby={titleId}>
-      <div
-        className={`relative isolate overflow-hidden rounded-[2.5rem] px-6 py-12 sm:px-12 sm:py-16 ${
-          dark ? "bg-accent text-white" : "border-line shadow-card text-ink border bg-white"
+    <Reveal
+      className={`relative isolate overflow-hidden rounded-[2.5rem] px-6 py-12 sm:px-12 sm:py-16 ${
+        dark ? "bg-accent text-white" : "border-line shadow-card text-ink border bg-white"
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute -top-24 -right-24 -z-10 size-80 rounded-full blur-3xl ${
+          dark ? "bg-brand-blue/30" : "bg-brand-orange/10"
         }`}
-      >
-        <span
-          aria-hidden="true"
-          className={`absolute -top-24 -right-24 -z-10 size-80 rounded-full blur-3xl ${
-            dark ? "bg-brand-blue/30" : "bg-brand-orange/10"
-          }`}
-        />
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="flex flex-col gap-6">
+      />
+      <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="flex flex-col gap-6">
+          <Reveal delay={0.05}>
             <p
               className={`flex items-center gap-3 text-xs font-semibold tracking-[0.3em] uppercase ${
                 dark ? "text-white/85" : "text-brand-blue-text"
@@ -65,36 +77,49 @@ export default async function Specialty({
               </span>
               {label}
             </p>
+          </Reveal>
+          <Reveal delay={0.1}>
             <h2
               id={titleId}
               className="font-display text-3xl leading-tight font-medium text-balance sm:text-[2.6rem]"
             >
               {hero.content.title}
             </h2>
-            {hero.content.intro ? (
+          </Reveal>
+          {hero.content.intro ? (
+            <Reveal delay={0.15}>
               <p className={`max-w-xl text-lg leading-relaxed ${muted}`}>{hero.content.intro}</p>
-            ) : null}
-            {includes.visible && items.length ? (
-              <div className="flex flex-col gap-3">
+            </Reveal>
+          ) : null}
+          {includes.visible && items.length ? (
+            <div className="flex flex-col gap-3">
+              <Reveal delay={0.2}>
                 <h3 className={`text-sm font-semibold ${dark ? "text-white" : "text-ink"}`}>
                   {includes.content.title}
                 </h3>
-                <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                  {items.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <span
-                        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${
-                          dark ? "text-accent bg-white" : "bg-accent text-white"
-                        }`}
-                      >
-                        <LuCheck aria-hidden="true" className="size-3" />
-                      </span>
-                      <span className={dark ? "text-white/90" : "text-ink/85"}>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+              </Reveal>
+              <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                {items.map((item, i) => (
+                  <RevealItem
+                    key={item}
+                    delay={0.22 + i * 0.06}
+                    y={14}
+                    className="flex items-start gap-2.5"
+                  >
+                    <span
+                      className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${
+                        dark ? "text-accent bg-white" : "bg-accent text-white"
+                      }`}
+                    >
+                      <LuCheck aria-hidden="true" className="size-3" />
+                    </span>
+                    <span className={dark ? "text-white/90" : "text-ink/85"}>{item}</span>
+                  </RevealItem>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <Reveal delay={0.35}>
             <Link
               href="/#contacto"
               className={`group inline-flex min-h-12 w-fit items-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-medium transition-all ${
@@ -112,45 +137,70 @@ export default async function Specialty({
                 <LuArrowRight aria-hidden="true" className="size-4" />
               </span>
             </Link>
-          </div>
-
-          {steps.visible ? (
-            <div
-              className={`flex flex-col gap-5 rounded-[2rem] p-6 sm:p-8 ${
-                dark ? "bg-white/[0.06] ring-1 ring-white/15" : "bg-surface"
-              }`}
-            >
-              <h3 className="font-display text-2xl">{steps.content.title}</h3>
-              <ol className="relative flex flex-col gap-6">
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-2 bottom-2 left-[1.15rem] w-px ${
-                    dark ? "bg-white/20" : "bg-line"
-                  }`}
-                />
-                {[1, 2, 3].map((n) => (
-                  <li key={n} className="relative flex gap-4">
-                    <span
-                      aria-hidden="true"
-                      className={`${STEP_DOTS[n - 1]} relative flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ring-4 ${
-                        dark ? "ring-accent" : "ring-surface"
-                      }`}
-                    >
-                      {n}
-                    </span>
-                    <div className="flex flex-col gap-1 pt-1">
-                      <p className="font-semibold">{steps.content[`s${n}_title`]}</p>
-                      <p className={`text-sm leading-relaxed ${muted}`}>
-                        {steps.content[`s${n}_text`]}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : null}
+          </Reveal>
         </div>
+
+        {steps.visible ? (
+          <Reveal
+            x={28}
+            y={0}
+            delay={0.2}
+            className={`flex flex-col gap-5 rounded-[2rem] p-6 sm:p-8 ${
+              dark ? "bg-white/[0.06] ring-1 ring-white/15" : "bg-surface"
+            }`}
+          >
+            <h3 className="font-display text-2xl">{steps.content.title}</h3>
+            <ol className="relative flex flex-col gap-6">
+              <span
+                aria-hidden="true"
+                className={`absolute top-2 bottom-2 left-[1.15rem] w-px ${
+                  dark ? "bg-white/20" : "bg-line"
+                }`}
+              />
+              {[1, 2, 3].map((n) => (
+                <RevealItem key={n} delay={0.3 + n * 0.1} className="relative flex gap-4">
+                  <span
+                    aria-hidden="true"
+                    className={`${STEP_DOTS[n - 1]} relative flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ring-4 ${
+                      dark ? "ring-accent" : "ring-surface"
+                    }`}
+                  >
+                    {n}
+                  </span>
+                  <div className="flex flex-col gap-1 pt-1">
+                    <p className="font-semibold">{steps.content[`s${n}_title`]}</p>
+                    <p className={`text-sm leading-relaxed ${muted}`}>
+                      {steps.content[`s${n}_text`]}
+                    </p>
+                  </div>
+                </RevealItem>
+              ))}
+            </ol>
+          </Reveal>
+        ) : null}
       </div>
+    </Reveal>
+  );
+}
+
+/**
+ * Seccion con pestanas: Administracion de arriendos (activa por defecto) e Inversiones. Los enlaces
+ * /#administracion y /#inversiones llegan aqui: el segundo abre su pestana.
+ */
+export default async function Specialties() {
+  const visible = await Promise.all(SERVICES.map((s) => getSection(s.id, "hero")));
+  const tabs: ServiceTabItem[] = SERVICES.filter((_, i) => visible[i]!.visible).map((s) => ({
+    id: s.id,
+    label: s.label,
+    panel: <SpecialtyPanel {...s} />,
+  }));
+  if (tabs.length === 0) return null;
+
+  return (
+    <section id="administracion" aria-label="Servicios especializados" className="relative">
+      {/* Ancla de la segunda pestana: /#inversiones se desplaza hasta el inicio de la seccion. */}
+      <span id="inversiones" aria-hidden="true" className="absolute top-0 left-0" />
+      <ServiceTabs tabs={tabs} />
     </section>
   );
 }

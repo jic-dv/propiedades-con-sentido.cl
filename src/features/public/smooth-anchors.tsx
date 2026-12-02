@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { isServiceTab, setServiceTab } from "./service-tab-store";
 
 /** Desplaza suave hasta una seccion del home. Devuelve false si la seccion no esta en la pagina. */
 export function scrollToSection(id: string): boolean {
   const el = document.getElementById(id);
   if (!el) return false;
+  // Administracion e Inversiones comparten seccion: se elige la pestana antes de desplazarse.
+  if (isServiceTab(id)) setServiceTab(id);
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);

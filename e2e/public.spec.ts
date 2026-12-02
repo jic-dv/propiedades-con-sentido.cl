@@ -43,11 +43,60 @@ test.describe("web publica", () => {
   });
 
   test("las rutas antiguas de seccion llevan a su ancla del home", async ({ page }) => {
-    for (const section of ["propiedades", "administracion", "inversiones"]) {
-      await page.goto(`/${section}`);
-      await expect(page).toHaveURL(new RegExp(`/#${section}$`));
-      await expect(page.locator(`#${section}`)).toBeVisible();
-    }
+    await page.goto("/propiedades");
+    await expect(page).toHaveURL(/\/#propiedades$/);
+    await expect(page.locator("#propiedades")).toBeVisible();
+    await page.goto("/administracion");
+    await expect(page).toHaveURL(/\/#administracion$/);
+    await expect(page.getByRole("tab", { name: /Administración de arriendos/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.goto("/inversiones");
+    await expect(page).toHaveURL(/\/#inversiones$/);
+    await expect(page.getByRole("tab", { name: /Asesoría para inversionistas/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  test("las pestañas de servicios cambian de contenido", async ({ page }) => {
+    await page.goto("/");
+    const admin = page.getByRole("tab", { name: /Administración de arriendos/ });
+    const inversion = page.getByRole("tab", { name: /Asesoría para inversionistas/ });
+    // Por defecto esta activa Administracion de arriendos.
+    await expect(admin).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.getByRole("heading", { name: /Nos hacemos cargo de tu arriendo/ }),
+    ).toBeVisible();
+    await inversion.click();
+    await expect(inversion).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: /Decisiones de inversión/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Nos hacemos cargo de tu arriendo/ }),
+    ).toBeHidden();
+    // Teclado: flecha izquierda vuelve a la primera.
+    await inversion.press("ArrowLeft");
+    await expect(admin).toHaveAttribute("aria-selected", "true");
+    // La franja del hero abre la pestana de inversiones.
+    await page
+      .getByRole("navigation", { name: "Operaciones" })
+      .getByRole("link", { name: "Inversión" })
+      .click();
+    await expect(inversion).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("el menu movil se abre con un boton de icono y navega", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const open = page.getByRole("button", { name: "Abrir menú" });
+    await expect(open).toHaveText("");
+    await open.click();
+    const menu = page.locator("nav[aria-label='Principal']:visible");
+    await expect(menu.getByRole("link", { name: /Servicios/ })).toBeVisible();
+    await menu.getByRole("link", { name: /Nosotros/ }).click();
+    await expect(page.getByRole("button", { name: "Abrir menú" })).toBeVisible();
+    await expect(page).toHaveURL(/#nosotros$/);
   });
 
   test("el menu lleva a cada seccion sin recargar", async ({ page }) => {

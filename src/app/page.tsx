@@ -17,11 +17,12 @@ import {
 import ContactForm from "@/features/contact/contact-form";
 import BrandLogo, { BrandMark } from "@/features/public/brand-logo";
 import JsonLd from "@/features/public/json-ld";
+import { Reveal, RevealItem } from "@/features/public/motion/reveal";
 import OperationStrip from "@/features/public/operation-strip";
 import PropertyExplorer from "@/features/public/property-explorer";
 import PublicShell from "@/features/public/public-shell";
 import { getSection, listPublishedProperties } from "@/features/public/queries";
-import Specialty from "@/features/public/specialty";
+import Specialties from "@/features/public/specialty";
 import { clientEnv } from "@/lib/env/client";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -158,7 +159,7 @@ export default async function Page() {
             />
             <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:min-h-[680px] lg:grid-cols-[1.4fr_0.9fr] lg:items-center">
               <div className="flex flex-col gap-8">
-                <div className="flex max-w-xl flex-col gap-3">
+                <Reveal className="flex max-w-xl flex-col gap-3" y={18}>
                   <BrandLogo size="lg" />
                   <div className="flex items-center gap-4" aria-hidden="true">
                     <span className="bg-ink/30 h-px w-10" />
@@ -168,17 +169,21 @@ export default async function Page() {
                     <span className="bg-ink/30 h-px flex-1" />
                   </div>
                   <p className="sr-only">Corredora boutique</p>
-                </div>
+                </Reveal>
                 <div className="flex max-w-2xl flex-col gap-6">
-                  <h1 className="font-display text-ink text-[2.6rem] leading-[1.05] font-medium tracking-tight text-balance sm:text-6xl lg:text-[3.8rem]">
-                    <HeroTitle text={hero.content.title ?? ""} />
-                  </h1>
+                  <Reveal delay={0.1}>
+                    <h1 className="font-display text-ink text-[2.6rem] leading-[1.05] font-medium tracking-tight text-balance sm:text-6xl lg:text-[3.8rem]">
+                      <HeroTitle text={hero.content.title ?? ""} />
+                    </h1>
+                  </Reveal>
                   {hero.content.subtitle ? (
-                    <p className="text-ink/80 max-w-xl text-lg leading-relaxed">
-                      {hero.content.subtitle}
-                    </p>
+                    <Reveal delay={0.2}>
+                      <p className="text-ink/80 max-w-xl text-lg leading-relaxed">
+                        {hero.content.subtitle}
+                      </p>
+                    </Reveal>
                   ) : null}
-                  <div className="flex flex-wrap gap-3 pt-1">
+                  <Reveal className="flex flex-wrap gap-3 pt-1" delay={0.3}>
                     {hero.content.cta_label && hero.content.cta_href ? (
                       <Link
                         href={hero.content.cta_href}
@@ -199,7 +204,7 @@ export default async function Page() {
                         <LuArrowRight aria-hidden="true" className="size-4" />
                       </Link>
                     ) : null}
-                  </div>
+                  </Reveal>
                 </div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -211,7 +216,9 @@ export default async function Page() {
                 className="shadow-soft aspect-[4/3] w-full rounded-[2rem] object-cover lg:hidden"
               />
             </div>
-            <OperationStrip />
+            <Reveal delay={0.4} y={14}>
+              <OperationStrip />
+            </Reveal>
           </section>
         ) : (
           <h1 className="sr-only">Propiedades con Sentido</h1>
@@ -224,17 +231,23 @@ export default async function Page() {
               <h2 id="valores" className="sr-only">
                 {values.content.title}
               </h2>
-              <LuQuote aria-hidden="true" className="text-brand-orange size-9" />
+              <Reveal scale={0.8} y={10}>
+                <LuQuote aria-hidden="true" className="text-brand-orange size-9" />
+              </Reveal>
               {values.content.statement ? (
-                <p className="font-display text-ink text-3xl leading-snug text-balance sm:text-[2.6rem]">
-                  {values.content.statement}
-                </p>
+                <Reveal delay={0.1}>
+                  <p className="font-display text-ink text-3xl leading-snug text-balance sm:text-[2.6rem]">
+                    {values.content.statement}
+                  </p>
+                </Reveal>
               ) : null}
               {valueItems.length > 0 ? (
                 <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
                   {valueItems.map((v, i) => (
-                    <li
+                    <RevealItem
                       key={v}
+                      delay={0.25 + i * 0.08}
+                      y={12}
                       className="text-ink flex items-center gap-2.5 text-xs font-semibold tracking-[0.3em] uppercase"
                     >
                       <span
@@ -242,7 +255,7 @@ export default async function Page() {
                         className={`${DOTS[i % DOTS.length]} size-2 rotate-45 rounded-[2px]`}
                       />
                       {v}
-                    </li>
+                    </RevealItem>
                   ))}
                 </ul>
               ) : null}
@@ -261,7 +274,7 @@ export default async function Page() {
             className="bg-brand-green/10 absolute top-20 -right-40 size-96 rounded-full blur-3xl"
           />
           <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-20">
-            <div className="flex flex-col gap-4">
+            <Reveal className="flex flex-col gap-4">
               <Eyebrow>Propiedades</Eyebrow>
               <h2
                 id="propiedades-titulo"
@@ -273,7 +286,7 @@ export default async function Page() {
                 Propiedades en venta y arriendo seleccionadas por nuestro equipo. Busca por comuna o
                 característica y afina por superficie, dormitorios, precio y más.
               </p>
-            </div>
+            </Reveal>
             <PropertyExplorer properties={properties} />
           </div>
         </section>
@@ -286,7 +299,11 @@ export default async function Page() {
             className="bg-surface border-line border-t"
           >
             <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr]">
-              <div className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
+              <Reveal
+                className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start"
+                x={-24}
+                y={0}
+              >
                 <Eyebrow>Servicios</Eyebrow>
                 <h2
                   id="servicios-titulo"
@@ -308,14 +325,15 @@ export default async function Page() {
                   </span>
                   <LuArrowRight aria-hidden="true" className="size-4" />
                 </Link>
-              </div>
+              </Reveal>
               <ol className="flex flex-col gap-4">
                 {SERVICES.map(({ icon: Icon, href }, i) => {
                   const n = i + 1;
                   return (
-                    <li
+                    <RevealItem
                       key={n}
-                      className="group border-line shadow-card hover:shadow-soft relative flex gap-5 rounded-[1.75rem] border bg-white p-6 transition-all duration-300 hover:-translate-y-0.5 sm:p-7"
+                      delay={i * 0.08}
+                      className="group border-line shadow-card hover:shadow-soft relative flex gap-5 rounded-[1.75rem] border bg-white p-6 transition-[box-shadow,translate] duration-300 hover:-translate-y-0.5 sm:p-7"
                     >
                       <span
                         aria-hidden="true"
@@ -347,7 +365,7 @@ export default async function Page() {
                         aria-hidden="true"
                         className={`${DOTS[i]} absolute top-7 right-7 size-2.5 rotate-45 rounded-[2px]`}
                       />
-                    </li>
+                    </RevealItem>
                   );
                 })}
               </ol>
@@ -357,21 +375,8 @@ export default async function Page() {
 
         {/* SERVICIOS DESTACADOS */}
         <div className="bg-surface border-line border-b">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-20">
-            <Specialty
-              id="administracion"
-              pageKey="administracion"
-              label="Administración de arriendos"
-              icon={LuClipboardCheck}
-              tone="light"
-            />
-            <Specialty
-              id="inversiones"
-              pageKey="inversiones"
-              label="Asesoría para inversionistas"
-              icon={LuTrendingUp}
-              tone="dark"
-            />
+          <div className="mx-auto w-full max-w-6xl px-4 pb-20">
+            <Specialties />
           </div>
         </div>
 
@@ -383,7 +388,7 @@ export default async function Page() {
             className="bg-surface-2 border-line border-y"
           >
             <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-20 md:grid-cols-[0.95fr_1.05fr]">
-              <div className="relative mx-auto w-full max-w-sm">
+              <Reveal className="relative mx-auto w-full max-w-sm" x={-28} y={0}>
                 <span
                   aria-hidden="true"
                   className="border-brand-blue/40 absolute -top-5 -left-5 h-full w-full rounded-[2.25rem] border"
@@ -401,26 +406,35 @@ export default async function Page() {
                   loading="lazy"
                   className="shadow-soft relative aspect-[4/5] w-full rounded-[2.25rem] object-cover object-top"
                 />
-              </div>
+              </Reveal>
               <div className="flex flex-col gap-6">
-                <Eyebrow>Nosotros</Eyebrow>
-                <h2
-                  id="nosotros-titulo"
-                  className="font-display text-ink text-4xl leading-tight font-medium text-balance sm:text-5xl"
-                >
-                  {about.content.title}
-                </h2>
+                <Reveal>
+                  <Eyebrow>Nosotros</Eyebrow>
+                </Reveal>
+                <Reveal delay={0.08}>
+                  <h2
+                    id="nosotros-titulo"
+                    className="font-display text-ink text-4xl leading-tight font-medium text-balance sm:text-5xl"
+                  >
+                    {about.content.title}
+                  </h2>
+                </Reveal>
                 {bioLead ? (
-                  <p className="font-display text-ink border-brand-orange border-l-2 pl-5 text-2xl leading-snug italic">
-                    {bioLead}
-                  </p>
+                  <Reveal delay={0.16}>
+                    <p className="font-display text-ink border-brand-orange border-l-2 pl-5 text-2xl leading-snug italic">
+                      {bioLead}
+                    </p>
+                  </Reveal>
                 ) : null}
                 {bioRest.map((t, i) => (
-                  <p key={i} className="text-ink/80 text-lg leading-relaxed">
-                    {t}
-                  </p>
+                  <Reveal key={i} delay={0.22 + i * 0.06}>
+                    <p className="text-ink/80 text-lg leading-relaxed">{t}</p>
+                  </Reveal>
                 ))}
-                <div className="border-line flex flex-wrap items-center gap-x-6 gap-y-4 border-t pt-5">
+                <Reveal
+                  className="border-line flex flex-wrap items-center gap-x-6 gap-y-4 border-t pt-5"
+                  delay={0.3}
+                >
                   <div>
                     <p className="font-display text-ink text-2xl italic">{about.content.name}</p>
                     <p className="text-brand-blue-text text-sm font-medium">{about.content.role}</p>
@@ -432,7 +446,7 @@ export default async function Page() {
                     Conversemos
                     <LuArrowRight aria-hidden="true" className="size-4" />
                   </Link>
-                </div>
+                </Reveal>
               </div>
             </div>
           </section>
@@ -455,20 +469,26 @@ export default async function Page() {
             />
             <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr]">
               <div className="flex flex-col gap-6">
-                <Eyebrow>Contacto</Eyebrow>
-                <h2
-                  id="contacto-titulo"
-                  className="font-display text-ink text-4xl leading-tight font-medium sm:text-5xl"
-                >
-                  {contact.content.title}
-                </h2>
+                <Reveal>
+                  <Eyebrow>Contacto</Eyebrow>
+                </Reveal>
+                <Reveal delay={0.08}>
+                  <h2
+                    id="contacto-titulo"
+                    className="font-display text-ink text-4xl leading-tight font-medium sm:text-5xl"
+                  >
+                    {contact.content.title}
+                  </h2>
+                </Reveal>
                 {contact.content.body ? (
-                  <p className="text-ink/80 text-lg leading-relaxed">{contact.content.body}</p>
+                  <Reveal delay={0.14}>
+                    <p className="text-ink/80 text-lg leading-relaxed">{contact.content.body}</p>
+                  </Reveal>
                 ) : null}
 
                 <ul className="flex flex-col gap-3" aria-label="Canales directos">
                   {whatsapp ? (
-                    <li>
+                    <RevealItem delay={0.2} y={18}>
                       <a
                         href={whatsapp}
                         target="_blank"
@@ -488,10 +508,10 @@ export default async function Page() {
                         />
                         <span className="sr-only">(se abre en una pestaña nueva)</span>
                       </a>
-                    </li>
+                    </RevealItem>
                   ) : null}
                   {mailto ? (
-                    <li>
+                    <RevealItem delay={0.28} y={18}>
                       <a
                         href={mailto}
                         className="group border-line shadow-card hover:shadow-soft flex items-center gap-4 rounded-[1.5rem] border bg-white p-4 transition-all hover:-translate-y-0.5"
@@ -510,7 +530,7 @@ export default async function Page() {
                           className="text-muted group-hover:text-ink size-5 transition-transform group-hover:rotate-45"
                         />
                       </a>
-                    </li>
+                    </RevealItem>
                   ) : null}
                   {contact.content.address ? (
                     <li className="text-ink flex items-center gap-3 px-2">
@@ -521,7 +541,7 @@ export default async function Page() {
                 </ul>
 
                 {about.visible && about.content.name ? (
-                  <div className="flex items-center gap-4 pt-2">
+                  <Reveal className="flex items-center gap-4 pt-2" delay={0.34}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/images/corredora/marcela-espinoza.webp"
@@ -535,11 +555,16 @@ export default async function Page() {
                       <p className="font-display text-ink text-lg italic">{about.content.name}</p>
                       <p className="text-muted text-sm">Te responde personalmente</p>
                     </div>
-                  </div>
+                  </Reveal>
                 ) : null}
               </div>
 
-              <div className="border-line shadow-soft relative overflow-hidden rounded-[2rem] border bg-white">
+              <Reveal
+                className="border-line shadow-soft relative overflow-hidden rounded-[2rem] border bg-white"
+                x={28}
+                y={0}
+                delay={0.15}
+              >
                 <div
                   aria-hidden="true"
                   className="from-brand-blue via-brand-orange via-brand-green to-brand-pink h-1.5 bg-gradient-to-r"
@@ -554,7 +579,7 @@ export default async function Page() {
                   </div>
                   <ContactForm />
                 </div>
-              </div>
+              </Reveal>
             </div>
           </section>
         ) : null}

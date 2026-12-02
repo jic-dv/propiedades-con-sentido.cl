@@ -44,6 +44,7 @@ import {
 } from "./explorer/filter";
 import { FEATURE_ICON, TYPE_ICON } from "./explorer/icons";
 import { inputClass } from "@/shared/components/ui/input-class";
+import { Reveal } from "./motion/reveal";
 import PropertyCard from "./property-card";
 import type { PublicProperty } from "./queries";
 
@@ -345,147 +346,149 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
   return (
     <div className="flex flex-col gap-8">
       {/* Buscador principal */}
-      <div className="border-line shadow-card relative flex flex-col gap-5 rounded-[2rem] border bg-white p-5 sm:p-7">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="lg:w-56 lg:shrink-0">
-            <p className="font-display text-ink text-2xl leading-tight">Busca tu propiedad</p>
-            <p className="text-muted text-sm" aria-live="polite">
-              <span className="text-ink font-semibold tabular-nums">{results.length}</span>{" "}
-              {results.length === 1 ? "propiedad encontrada" : "propiedades encontradas"}
-            </p>
-          </div>
-          <div className="relative flex-1">
-            <label htmlFor="buscar-propiedades" className="sr-only">
-              Buscar propiedades
-            </label>
-            <LuSearch
-              aria-hidden="true"
-              className="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
-            />
-            <input
-              id="buscar-propiedades"
-              type="search"
-              value={filters.q}
-              onChange={(e) => update({ q: e.target.value.slice(0, 120) })}
-              placeholder="Comuna, piscina, 3 dormitorios..."
-              autoComplete="off"
-              className={`${inputClass} bg-surface/60 min-h-12 rounded-full pr-4 pl-12 text-sm focus:bg-white`}
-            />
-          </div>
-          <div
-            role="group"
-            aria-label="Vista"
-            className="border-line bg-surface flex w-fit rounded-full border p-1"
-          >
-            {(
-              [
-                ["grid", "Grilla", LuLayoutGrid],
-                ["list", "Lista", LuList],
-              ] as const
-            ).map(([v, label, Icon]) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={view === v}
-                onClick={() => setView(v)}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
-                  view === v ? "bg-accent text-white shadow-sm" : "text-ink hover:bg-white"
-                }`}
-              >
-                <Icon aria-hidden="true" className="size-4" />
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div role="group" aria-label="Operación" className="flex flex-wrap gap-2">
-            <Chip
-              active={!filters.operation}
-              onClick={() => update({ operation: undefined })}
-              icon={LuSparkles}
-              label="Todas"
-              count={[...opCounts.values()].reduce((a, b) => a + b, 0)}
-            />
-            {operations.map((op) => (
-              <Chip
-                key={op}
-                active={filters.operation === op}
-                onClick={() => update({ operation: filters.operation === op ? undefined : op })}
-                label={OPERATION_LABEL[op]}
-                count={opCounts.get(op) ?? 0}
-              />
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="f-zona" className="text-muted flex items-center gap-1 text-xs">
-                <LuMapPin aria-hidden="true" className="size-3.5" /> Zona
-              </label>
-              <select
-                id="f-zona"
-                value={filters.commune ?? ""}
-                onChange={(e) => update({ commune: e.target.value || undefined })}
-                className={`${field} sm:w-52`}
-              >
-                <option value="">Todas las zonas</option>
-                {zones.map(([region, communes]) => (
-                  <optgroup key={region} label={region}>
-                    {communes.map((c) => (
-                      <option key={c} value={c}>
-                        {c} ({communeCounts.get(c) ?? 0})
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+      <Reveal>
+        <div className="border-line shadow-card relative flex flex-col gap-5 rounded-[2rem] border bg-white p-5 sm:p-7">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+            <div className="lg:w-56 lg:shrink-0">
+              <p className="font-display text-ink text-2xl leading-tight">Busca tu propiedad</p>
+              <p className="text-muted text-sm" aria-live="polite">
+                <span className="text-ink font-semibold tabular-nums">{results.length}</span>{" "}
+                {results.length === 1 ? "propiedad encontrada" : "propiedades encontradas"}
+              </p>
             </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="orden" className="text-muted text-xs">
-                Ordenar por
+            <div className="relative flex-1">
+              <label htmlFor="buscar-propiedades" className="sr-only">
+                Buscar propiedades
               </label>
-              <select
-                id="orden"
-                value={filters.sort}
-                onChange={(e) => update({ sort: e.target.value as Sort })}
-                className={`${field} sm:w-48`}
-              >
-                {(Object.keys(SORTS) as Sort[]).map((s) => (
-                  <option key={s} value={s}>
-                    {SORTS[s]}
-                  </option>
-                ))}
-              </select>
+              <LuSearch
+                aria-hidden="true"
+                className="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+              />
+              <input
+                id="buscar-propiedades"
+                type="search"
+                value={filters.q}
+                onChange={(e) => update({ q: e.target.value.slice(0, 120) })}
+                placeholder="Comuna, piscina, 3 dormitorios..."
+                autoComplete="off"
+                className={`${inputClass} bg-surface/60 min-h-12 rounded-full pr-4 pl-12 text-sm focus:bg-white`}
+              />
+            </div>
+            <div
+              role="group"
+              aria-label="Vista"
+              className="border-line bg-surface flex w-fit rounded-full border p-1"
+            >
+              {(
+                [
+                  ["grid", "Grilla", LuLayoutGrid],
+                  ["list", "Lista", LuList],
+                ] as const
+              ).map(([v, label, Icon]) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
+                    view === v ? "bg-accent text-white shadow-sm" : "text-ink hover:bg-white"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="size-4" />
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
 
-        {typesAvailable.length > 1 ? (
-          <div
-            role="group"
-            aria-label="Tipo de propiedad"
-            className="border-line flex flex-wrap gap-2 border-t pt-5"
-          >
-            <Chip
-              active={!filters.type}
-              onClick={() => update({ type: undefined })}
-              icon={LuLayoutGrid}
-              label="Todos"
-            />
-            {typesAvailable.map((t) => (
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div role="group" aria-label="Operación" className="flex flex-wrap gap-2">
               <Chip
-                key={t}
-                active={filters.type === t}
-                onClick={() => update({ type: filters.type === t ? undefined : t })}
-                icon={TYPE_ICON[t]}
-                label={TYPE_LABEL[t]}
-                count={typeCounts.get(t) ?? 0}
+                active={!filters.operation}
+                onClick={() => update({ operation: undefined })}
+                icon={LuSparkles}
+                label="Todas"
+                count={[...opCounts.values()].reduce((a, b) => a + b, 0)}
               />
-            ))}
+              {operations.map((op) => (
+                <Chip
+                  key={op}
+                  active={filters.operation === op}
+                  onClick={() => update({ operation: filters.operation === op ? undefined : op })}
+                  label={OPERATION_LABEL[op]}
+                  count={opCounts.get(op) ?? 0}
+                />
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="f-zona" className="text-muted flex items-center gap-1 text-xs">
+                  <LuMapPin aria-hidden="true" className="size-3.5" /> Zona
+                </label>
+                <select
+                  id="f-zona"
+                  value={filters.commune ?? ""}
+                  onChange={(e) => update({ commune: e.target.value || undefined })}
+                  className={`${field} sm:w-52`}
+                >
+                  <option value="">Todas las zonas</option>
+                  {zones.map(([region, communes]) => (
+                    <optgroup key={region} label={region}>
+                      {communes.map((c) => (
+                        <option key={c} value={c}>
+                          {c} ({communeCounts.get(c) ?? 0})
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="orden" className="text-muted text-xs">
+                  Ordenar por
+                </label>
+                <select
+                  id="orden"
+                  value={filters.sort}
+                  onChange={(e) => update({ sort: e.target.value as Sort })}
+                  className={`${field} sm:w-48`}
+                >
+                  {(Object.keys(SORTS) as Sort[]).map((s) => (
+                    <option key={s} value={s}>
+                      {SORTS[s]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
-        ) : null}
-      </div>
+
+          {typesAvailable.length > 1 ? (
+            <div
+              role="group"
+              aria-label="Tipo de propiedad"
+              className="border-line flex flex-wrap gap-2 border-t pt-5"
+            >
+              <Chip
+                active={!filters.type}
+                onClick={() => update({ type: undefined })}
+                icon={LuLayoutGrid}
+                label="Todos"
+              />
+              {typesAvailable.map((t) => (
+                <Chip
+                  key={t}
+                  active={filters.type === t}
+                  onClick={() => update({ type: filters.type === t ? undefined : t })}
+                  icon={TYPE_ICON[t]}
+                  label={TYPE_LABEL[t]}
+                  count={typeCounts.get(t) ?? 0}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </Reveal>
 
       <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
         {/* Filtros avanzados: ancho fijo, no cambia al elegir filtros */}
@@ -718,8 +721,8 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   : "grid gap-6 sm:grid-cols-2 2xl:grid-cols-3"
               }
             >
-              {results.slice(0, visible).map((p) => (
-                <PropertyCard key={p.id} property={p} layout={view} />
+              {results.slice(0, visible).map((p, i) => (
+                <PropertyCard key={p.id} property={p} layout={view} delay={(i % 2) * 0.08} />
               ))}
             </ul>
           )}
