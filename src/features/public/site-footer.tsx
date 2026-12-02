@@ -170,7 +170,7 @@ export default async function SiteFooter() {
       <div className="border-line border-t">
         <div className="text-muted mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs sm:flex-row">
           <p>© {year} Propiedades con Sentido · Gestión inmobiliaria</p>
-          <p>Hecho con cuidado en Chile</p>
+          <p>Todos los derechos reservados</p>
         </div>
       </div>
     </footer>

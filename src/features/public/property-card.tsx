@@ -72,7 +72,7 @@ export default function PropertyCard({
     <RevealItem
       delay={delay}
       y={32}
-      className="group/card border-line shadow-card hover:shadow-soft has-[h3_a:focus-visible]:outline-accent relative rounded-[1.75rem] border bg-white transition-[box-shadow,translate] duration-300 hover:-translate-y-1 has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2"
+      className="group/card border-line shadow-card hover:shadow-soft has-[h3_a:focus-visible]:outline-accent relative isolate rounded-[1.75rem] border bg-white transition-[box-shadow,translate] duration-300 hover:-translate-y-1 has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2"
     >
       <div className={`flex h-full ${list ? "flex-col sm:flex-row" : "flex-col"}`}>
         <div className={`relative p-2.5 ${list ? "sm:w-[21rem] sm:shrink-0" : ""}`}>
@@ -89,12 +89,12 @@ export default function PropertyCard({
             {OPERATION_LABEL[p.operation]}
           </span>
           {/* Precio sobre la imagen: siempre visible, con la moneda explicita (CLP, UF o USD). */}
-          <span className="bg-accent shadow-soft pointer-events-none absolute top-4 right-4 z-30 inline-flex items-center gap-2 rounded-2xl py-1.5 pr-2 pl-3.5 text-white ring-2 ring-white/80">
+          <span className="bg-accent shadow-soft pointer-events-none absolute top-4 right-4 z-30 inline-flex items-center gap-2 rounded-2xl px-3 py-2 text-white ring-2 ring-white/80">
             <span className="sr-only">Precio:</span>
-            <span className="font-display text-base leading-none font-semibold tabular-nums sm:text-lg">
+            <span className="font-display inline-flex items-center text-base leading-none font-semibold tabular-nums sm:text-lg">
               {priceAmount(p.price, p.currency)}
             </span>
-            <span className="rounded-lg bg-white/20 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wider">
+            <span className="inline-flex items-center rounded-lg bg-white/20 px-1.5 py-1 text-[0.65rem] leading-none font-bold tracking-wider">
               {p.currency}
             </span>
           </span>

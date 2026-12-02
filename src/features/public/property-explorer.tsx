@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
 import type { IconType } from "react-icons";
 import {
@@ -43,6 +44,7 @@ import {
   type Sort,
 } from "./explorer/filter";
 import { FEATURE_ICON, TYPE_ICON } from "./explorer/icons";
+import NumberField from "@/shared/components/ui/number-field";
 import { inputClass } from "@/shared/components/ui/input-class";
 import Listbox from "@/shared/components/ui/listbox";
 import Segmented from "@/shared/components/ui/segmented";
@@ -57,12 +59,6 @@ const PAGE = 12;
 const FEATURES_PREVIEW = 6;
 
 const field = `${inputClass} text-sm`;
-
-function toNumber(v: string): number | undefined {
-  if (v.trim() === "") return undefined;
-  const n = Number(v.replace(",", "."));
-  return Number.isFinite(n) && n >= 0 ? n : undefined;
-}
 
 function Chip({
   active,
@@ -152,18 +148,43 @@ function Group({
   open?: boolean;
   children: React.ReactNode;
 }) {
+  const [isOpen, setIsOpen] = useState(open);
+  const panelId = useId();
   return (
-    <details open={open} className="group/acc border-line border-b py-4 last:border-b-0">
-      <summary className="text-ink flex min-h-8 cursor-pointer list-none items-center gap-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+    <div className="border-line border-b py-4 last:border-b-0">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={() => setIsOpen((v) => !v)}
+        className="text-ink flex min-h-8 w-full items-center gap-2.5 text-left text-sm font-semibold"
+      >
         <Icon aria-hidden="true" className="icon-hover text-brand-blue-text size-4" />
         <span className="flex-1">{title}</span>
         <LuChevronDown
           aria-hidden="true"
-          className="text-muted size-4 transition-transform group-open/acc:rotate-180"
+          className={`text-muted size-4 transition-transform duration-300 ease-out ${isOpen ? "rotate-180" : ""}`}
         />
-      </summary>
-      <div className="pt-3">{children}</div>
-    </details>
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen ? (
+          <motion.div
+            id={panelId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{
+              height: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+              opacity: { duration: 0.22, ease: "easeOut" },
+            }}
+            // Margen negativo y relleno para que el halo de foco de los campos no se recorte.
+            className="-mx-1 overflow-hidden px-1"
+          >
+            <div className="pt-3 pb-1">{children}</div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -173,12 +194,15 @@ function Range({
   max,
   onChange,
   suffix,
+  decimals = 0,
 }: {
   idPrefix: string;
   min?: number;
   max?: number;
   onChange: (min?: number, max?: number) => void;
   suffix: string;
+  /** Decimales permitidos al escribir (UF y hectareas admiten 2). */
+  decimals?: number;
 }) {
   return (
     <div className="grid grid-cols-2 gap-2">
@@ -186,13 +210,11 @@ function Range({
         <label htmlFor={`${idPrefix}-min`} className="text-muted text-xs">
           Desde ({suffix})
         </label>
-        <input
+        <NumberField
           id={`${idPrefix}-min`}
-          type="number"
-          min={0}
-          inputMode="decimal"
-          value={min ?? ""}
-          onChange={(e) => onChange(toNumber(e.target.value), max)}
+          value={min}
+          decimals={decimals}
+          onChange={(v) => onChange(v, max)}
           className={field}
         />
       </div>
@@ -200,13 +222,11 @@ function Range({
         <label htmlFor={`${idPrefix}-max`} className="text-muted text-xs">
           Hasta ({suffix})
         </label>
-        <input
+        <NumberField
           id={`${idPrefix}-max`}
-          type="number"
-          min={0}
-          inputMode="decimal"
-          value={max ?? ""}
-          onChange={(e) => onChange(min, toNumber(e.target.value))}
+          value={max}
+          decimals={decimals}
+          onChange={(v) => onChange(min, v)}
           className={field}
         />
       </div>
@@ -348,7 +368,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
   return (
     <div className="flex flex-col gap-8">
       {/* Buscador principal */}
-      <Reveal className="relative z-10">
+      <Reveal className="relative z-20">
         <div className="border-line shadow-card relative flex flex-col gap-5 rounded-[2rem] border bg-white p-5 sm:p-7">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
             <div className="lg:w-56 lg:shrink-0">
@@ -373,7 +393,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 onChange={(e) => update({ q: e.target.value.slice(0, 120) })}
                 placeholder="Comuna, piscina, 3 dormitorios..."
                 autoComplete="off"
-                className={`${inputClass} bg-surface/60 min-h-12 rounded-full pr-4 pl-12 text-sm focus:bg-white`}
+                className={`${inputClass} bg-surface/60 min-h-12 rounded-full! pr-4 pl-12 text-sm focus:bg-white`}
               />
             </div>
             <div
@@ -559,6 +579,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                     min={filters.minPrice}
                     max={filters.maxPrice}
                     suffix={filters.currency}
+                    decimals={filters.currency === "UF" ? 2 : 0}
                     onChange={(minPrice, maxPrice) => update({ minPrice, maxPrice })}
                   />
                 </div>
@@ -588,6 +609,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                     min={toLandUi(filters.landMin)}
                     max={toLandUi(filters.landMax)}
                     suffix={ha ? "ha" : "m²"}
+                    decimals={ha ? 2 : 0}
                     onChange={(a, b) => update({ landMin: fromLandUi(a), landMax: fromLandUi(b) })}
                   />
                 </div>
@@ -605,7 +627,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                               type="checkbox"
                               checked={filters.features.includes(k)}
                               onChange={() => toggleFeature(k)}
-                              className="size-4 accent-[var(--color-accent)]"
+                              className="size-[1.125rem]"
                             />
                             <Icon
                               aria-hidden="true"

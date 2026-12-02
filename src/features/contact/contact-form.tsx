@@ -1,12 +1,16 @@
 "use client";
 
+import Field from "@/features/auth/components/field";
+import FormMessage from "@/features/auth/components/form-message";
+import Turnstile from "@/features/auth/components/turnstile";
+import { inputClass } from "@/shared/components/ui/input-class";
+import type { FormState } from "@/shared/types/form-state";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   LuCircleCheck,
   LuClipboardCheck,
-  LuHouse,
   LuKeyRound,
   LuLoader,
   LuMail,
@@ -17,11 +21,6 @@ import {
   LuTrendingUp,
   LuUser,
 } from "react-icons/lu";
-import Field from "@/features/auth/components/field";
-import FormMessage from "@/features/auth/components/form-message";
-import Turnstile from "@/features/auth/components/turnstile";
-import { inputClass } from "@/shared/components/ui/input-class";
-import type { FormState } from "@/shared/types/form-state";
 import { submitContactAction } from "./actions";
 
 const initial: FormState = { ok: false };
@@ -225,10 +224,6 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
       <Turnstile resetSignal={state} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Submit />
-        <p className="text-muted flex items-center gap-1.5 text-xs">
-          <LuHouse aria-hidden="true" className="size-3.5" />
-          Tus datos solo se usan para responderte.
-        </p>
       </div>
     </form>
   );
