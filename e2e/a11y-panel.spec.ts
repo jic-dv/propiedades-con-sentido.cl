@@ -13,6 +13,7 @@ const PAGES = [
   "/panel/contenidos",
   "/panel/contenidos/inicio/hero",
   "/panel/usuarios",
+  "/panel/usuarios/nuevo",
   "/panel/roles",
   "/panel/soporte",
   "/panel/soporte/nuevo",

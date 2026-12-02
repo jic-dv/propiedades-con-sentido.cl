@@ -293,6 +293,10 @@
         "recovery": {
           "subject": "Restablece tu contrasena",
           "content_path": "./supabase/templates/recovery.html"
+        },
+        "invite": {
+          "subject": "Te invitamos a Propiedades con Sentido",
+          "content_path": "./supabase/templates/invite.html"
         }
       },
 

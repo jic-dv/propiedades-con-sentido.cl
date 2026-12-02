@@ -14,7 +14,7 @@ export default function VerifyLinkForm({
   type,
 }: {
   tokenHash: string;
-  type: "email" | "recovery";
+  type: "email" | "recovery" | "invite";
 }) {
   const [state, action] = useActionState(verifyLinkAction, initial);
   return (
@@ -23,7 +23,11 @@ export default function VerifyLinkForm({
       <input type="hidden" name="tokenHash" value={tokenHash} />
       <input type="hidden" name="type" value={type} />
       <SubmitButton pendingLabel="Verificando...">
-        {type === "recovery" ? "Continuar a restablecer contraseña" : "Confirmar mi correo"}
+        {type === "recovery"
+          ? "Continuar a restablecer contraseña"
+          : type === "invite"
+            ? "Aceptar invitación y elegir mi contraseña"
+            : "Confirmar mi correo"}
       </SubmitButton>
     </form>
   );

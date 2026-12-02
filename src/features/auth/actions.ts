@@ -127,7 +127,8 @@ export async function verifyLinkAction(_prev: FormState, formData: FormData): Pr
   });
   if (error) return { ok: false, message: "El enlace no es válido o ya fue utilizado." };
 
-  redirect(parsed.data.type === "recovery" ? "/restablecer-contrasena" : "/pendiente-aprobacion");
+  // Recuperacion e invitacion terminan igual: la persona elige su contrasena.
+  redirect(parsed.data.type === "email" ? "/pendiente-aprobacion" : "/restablecer-contrasena");
 }
 
 export async function updatePasswordAction(

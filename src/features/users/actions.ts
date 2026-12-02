@@ -1,11 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
+import { createUserSchema } from "./schema";
 
 const idSchema = z.uuid();
 
@@ -112,4 +114,59 @@ export async function deleteUserAction(_p: FormState, formData: FormData): Promi
     };
   }
   redirect("/panel/usuarios?mensaje=usuario-eliminado");
+}
+
+/**
+ * Crea la cuenta de un corredor o administrador y le envia una invitacion por correo para elegir su contrasena.
+ * Es la unica forma de dar de alta usuarios: el registro publico esta deshabilitado.
+ */
+export async function createUserAction(_p: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission("users.manage");
+  const values = raw(formData);
+  const parsed = createUserSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
+      values,
+    };
+  }
+  const { firstName, lastName, email, roleId } = parsed.data;
+
+  const { data, error } = await createAdminClient().auth.admin.inviteUserByEmail(email, {
+    data: { first_name: firstName, last_name: lastName },
+  });
+  if (error || !data.user) {
+    if (error?.code === "email_exists" || error?.status === 422) {
+      return {
+        ok: false,
+        fieldErrors: { email: ["Ya existe una cuenta con este correo"] },
+        values,
+      };
+    }
+    if (error?.status === 429 || error?.code === "over_email_send_rate_limit") {
+      return {
+        ok: false,
+        message: "Se enviaron muchas invitaciones. Espera unos minutos.",
+        values,
+      };
+    }
+    return { ok: false, message: GENERIC, values };
+  }
+
+  // El perfil nace pendiente y como corredor: quien invita decide el rol y lo deja activo.
+  // Se hace con la sesion de quien invita para que las reglas de la base sigan aplicando.
+  const supabase = await createClient();
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ role_id: roleId, status: "active" })
+    .eq("id", data.user.id);
+  revalidatePath("/panel/usuarios");
+  if (profileError) {
+    return {
+      ok: false,
+      message: `La invitación se envió a ${email}, pero no se pudo asignar el rol. Ábrelo en Usuarios y corrígelo.`,
+    };
+  }
+  return { ok: true, message: `Cuenta creada. Enviamos una invitación a ${email}.` };
 }

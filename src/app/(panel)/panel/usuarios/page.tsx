@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
 import { STATUS_LABEL, STATUS_TONE, statusFilterValues } from "@/features/users/status";
-import { requirePermission } from "@/lib/auth/dal";
+import { can, requireActiveUser, requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
@@ -173,12 +173,27 @@ async function UsersList({
   );
 }
 
+async function NewUserLink() {
+  const user = await requireActiveUser();
+  if (!can(user, "users.manage")) return null;
+  return (
+    <Link href={`${BASE}/nuevo`} className={buttonClasses("primary")}>
+      Crear usuario
+    </Link>
+  );
+}
+
 export default function Page({ searchParams }: PageProps<"/panel/usuarios">) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Usuarios"
-        description="Aprueba cuentas nuevas y gestiona roles y accesos."
+        description="Crea cuentas y gestiona roles y accesos."
+        actions={
+          <Suspense fallback={null}>
+            <NewUserLink />
+          </Suspense>
+        }
       />
       <Suspense fallback={<p className="text-muted">Cargando usuarios...</p>}>
         <UsersList searchParams={searchParams} />

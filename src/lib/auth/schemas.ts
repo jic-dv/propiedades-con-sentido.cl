@@ -33,5 +33,5 @@ export const verifyLinkSchema = z.object({
     .min(10)
     .max(200)
     .regex(/^[A-Za-z0-9_-]+$/),
-  type: z.enum(["email", "recovery"]),
+  type: z.enum(["email", "recovery", "invite"]),
 });
