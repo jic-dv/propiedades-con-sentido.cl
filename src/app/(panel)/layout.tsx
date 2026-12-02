@@ -5,21 +5,35 @@ import { signOutAction } from "@/features/auth/actions";
 import MobileNav from "@/features/panel/mobile-nav";
 import { NAV_ITEMS } from "@/features/panel/nav";
 import PanelNav from "@/features/panel/panel-nav";
+import { countNewRequests } from "@/features/requests/queries";
 import BrandLogo from "@/features/public/brand-logo";
 import { can, requireActiveUser } from "@/lib/auth/dal";
+import AutoRefresh from "@/features/panel/auto-refresh";
+import FlashToast from "@/shared/components/ui/flash-toast";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const user = await requireActiveUser();
+  const all = can(user, "clients.manage_all");
+  const seesRequests = all || can(user, "clients.manage_own");
+  const newRequests = seesRequests ? await countNewRequests({ all, userId: user.id }) : 0;
   const items = NAV_ITEMS.filter((i) => !i.anyOf || i.anyOf.some((p) => can(user, p))).map(
-    ({ href, label }) => ({ href, label }),
+    ({ href, label }) => ({
+      href,
+      label,
+      badge: href === "/panel/solicitudes" ? newRequests : 0,
+    }),
   );
   const name = `${user.firstName} ${user.lastName}`.trim();
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-[oklch(0.975_0.012_250)] lg:flex-row print:bg-white">
+      <Suspense>
+        <FlashToast />
+      </Suspense>
+      <AutoRefresh />
       <MobileNav items={items} name={name} role={user.role.name} initials={initials} />
       <aside className="bg-accent hidden flex-col gap-6 p-5 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:overflow-y-auto print:hidden">
         <div

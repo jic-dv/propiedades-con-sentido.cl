@@ -132,7 +132,7 @@ test.describe("superadmin", () => {
     await expect(page.getByLabel("Corredor")).toBeVisible();
   });
 
-  test("crea un usuario, le llega la invitacion, elige su contrasena e ingresa", async ({
+  test("crea un usuario con teléfono y contraseña propia, y este ingresa", async ({
     page,
     browser,
     baseURL,
@@ -146,34 +146,18 @@ test.describe("superadmin", () => {
     await page.getByLabel("Nombre", { exact: true }).fill("Invitada");
     await page.getByLabel("Apellido").fill("De Prueba");
     await page.getByLabel("Correo", { exact: true }).fill(email);
+    await page.getByLabel("Teléfono de contacto").fill("9 8765 4321");
     await page.getByRole("button", { name: "Rol" }).click();
     await page.getByRole("option", { name: "Corredor" }).click();
-    await page.getByRole("button", { name: "Crear usuario e invitar" }).click();
-    await expect(page.getByText(`Enviamos una invitación a ${email}`)).toBeVisible();
+    await page.getByRole("button", { name: "Escribirla" }).click();
+    await page.getByLabel("Contraseña del usuario").fill(password);
+    await page.getByRole("button", { name: "Crear usuario", exact: true }).click();
+    await expect(page.getByText(/Cuenta creada para/)).toBeVisible();
 
-    // La invitacion llega al buzon de pruebas de Supabase (Mailpit).
-    const mailpit = "http://127.0.0.1:54324/api/v1";
-    let tokenHash = "";
-    await expect(async () => {
-      const found = await (
-        await fetch(`${mailpit}/search?query=${encodeURIComponent(`to:${email}`)}`)
-      ).json();
-      expect(found.messages?.length).toBeGreaterThan(0);
-      const msg = await (await fetch(`${mailpit}/message/${found.messages[0].ID}`)).json();
-      tokenHash = /token_hash=([^&"<\s]+)&(?:amp;)?type=invite/.exec(msg.HTML ?? "")?.[1] ?? "";
-      expect(tokenHash).not.toBe("");
-    }).toPass({ timeout: 20_000 });
-
-    // La persona invitada abre el enlace en su propio navegador, sin sesion.
+    // Sin invitacion por correo: la persona entra directo con la contrasena definida.
     const ctx = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
     const guest = await ctx.newPage();
-    await guest.goto(`/auth/confirmar?token_hash=${tokenHash}&type=invite`);
-    await guest.getByRole("button", { name: "Aceptar invitación y elegir mi contraseña" }).click();
-    await expect(guest).toHaveURL(/\/restablecer-contrasena/);
-    await guest.getByLabel("Nueva contraseña", { exact: true }).fill(password);
-    await guest.getByLabel("Repite la nueva contraseña").fill(password);
-    await guest.getByRole("button", { name: "Guardar contraseña" }).click();
-    await expect(guest).toHaveURL(/\/ingresar/);
+    await guest.goto("/ingresar");
     await login(guest, email, password);
     await expect(guest).toHaveURL(/\/panel/);
     await ctx.close();

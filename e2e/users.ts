@@ -11,6 +11,11 @@ export const USERS = {
     password: process.env.E2E_BROKER_PASSWORD ?? "corredor-local-prueba-1",
     state: "e2e/.auth/broker.json",
   },
+  broker2: {
+    email: "corredor2@example.com",
+    password: "corredor-local-prueba-2",
+    state: "e2e/.auth/broker.json",
+  },
 } as const;
 
 export const SEED_PROPERTY_SLUG = "casa-demo-seed";

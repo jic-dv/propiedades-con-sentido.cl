@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalPhoneSchema } from "@/shared/lib/phone-schema";
 
 export const contactSchema = z
   .object({
@@ -8,12 +9,7 @@ export const contactSchema = z
       .trim()
       .max(254, "Correo demasiado largo")
       .regex(/^[^@\s]+@[^@\s]+$/, "Correo no válido"),
-    phone: z
-      .string()
-      .trim()
-      .max(20, "Teléfono demasiado largo")
-      .transform((v) => (v === "" ? null : v))
-      .refine((v) => v === null || /^\+?[0-9 ()-]{6,20}$/.test(v), "Teléfono no válido"),
+    phone: optionalPhoneSchema,
     message: z
       .string()
       .trim()

@@ -109,8 +109,10 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
   revalidatePath(`/panel/propiedades/${propertyId}`);
   updateTag("properties");
 
+  if (intent === "photos" && !id)
+    redirect(`/panel/propiedades/${propertyId}?tab=fotos&mensaje=propiedad-creada`);
   if (intent === "photos") redirect(`/panel/propiedades/${propertyId}?tab=fotos`);
-  if (!id) redirect(`/panel/propiedades/${propertyId}`);
+  if (!id) redirect(`/panel/propiedades/${propertyId}?mensaje=propiedad-creada`);
   return { ok: true, message: "Cambios guardados." };
 }
 
@@ -134,5 +136,5 @@ export async function deletePropertyAction(
 
   revalidatePath("/panel/propiedades");
   updateTag("properties");
-  redirect("/panel/propiedades");
+  redirect("/panel/propiedades?mensaje=propiedad-eliminada");
 }

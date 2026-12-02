@@ -36,7 +36,6 @@ import {
   LuFileText,
   LuHouse,
   LuListChecks,
-  LuMail,
   LuMapPin,
   LuMaximize,
   LuPhone,
@@ -183,15 +182,8 @@ function priceParts(price: number, currency: Currency) {
   return { amount: currency === "CLP" ? `$ ${n}` : currency === "USD" ? `US$ ${n}` : n, currency };
 }
 
-async function Indicators({
-  p,
-  phone,
-  email,
-}: {
-  p: PublicPropertyDetail;
-  phone: string;
-  email: string;
-}) {
+async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string }) {
+  // Solo hay dos canales de contacto: el formulario (llega a la bandeja del corredor) y su telefono.
   // `phone` ya es el del corredor de la propiedad (o, si no tiene, el general de la corredora).
   const rates = await getIndicators();
   const converted = rates ? convertPrice(p.price, p.currency, rates) : null;
@@ -277,7 +269,7 @@ async function Indicators({
             ))}
           </dl>
 
-          {whatsapp || phoneDigits || email ? (
+          {whatsapp || phoneDigits ? (
             <div className="grid gap-2.5">
               {whatsapp ? (
                 <a
@@ -298,15 +290,6 @@ async function Indicators({
                 >
                   <LuPhone aria-hidden="true" className="icon-hover size-4" />
                   Llamar
-                </a>
-              ) : null}
-              {email ? (
-                <a
-                  href={`mailto:${email}?subject=${encodeURIComponent(`Consulta por ${p.title}`)}`}
-                  className="border-line text-ink hover:border-brand-blue/40 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border bg-white px-5 text-sm font-semibold transition-colors"
-                >
-                  <LuMail aria-hidden="true" className="icon-hover size-4" />
-                  Enviar correo
                 </a>
               ) : null}
             </div>
@@ -619,11 +602,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
 
         <div className="flex min-w-0 flex-col gap-6">
           <Suspense fallback={<div className="bg-surface-2 h-80 animate-pulse rounded-[2rem]" />}>
-            <Indicators
-              p={p}
-              phone={brokerPhone}
-              email={p.broker_email ?? contact.content.email ?? ""}
-            />
+            <Indicators p={p} phone={brokerPhone} />
           </Suspense>
           <Characteristics p={p} />
           <Reveal>

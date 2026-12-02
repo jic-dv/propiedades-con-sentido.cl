@@ -139,9 +139,8 @@ export type PublicPropertyDetail = Omit<PublicProperty, "images"> & {
   longitude: number | null;
   images: { id: string; prefix: string; width: number | null; height: number | null }[];
   broker: string | null;
-  /** Contacto del corredor que publico la propiedad (telefono y correo de su perfil). */
+  /** Telefono publico del corredor que publico la propiedad. */
   broker_phone: string | null;
-  broker_email: string | null;
 };
 
 /** Redondea a 3 decimales para mostrar la zona y no el punto exacto. */
@@ -175,7 +174,7 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
   // (los perfiles no son legibles por el rol anonimo) y solo de corredores activos con esta propiedad publicada.
   const { data: brokerContact } = await createAdminClient()
     .from("profiles")
-    .select("phone, email")
+    .select("phone")
     .eq("id", p.owner_id)
     .eq("status", "active")
     .maybeSingle();
@@ -229,7 +228,6 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     images,
     broker: broker ? `${broker.first_name} ${broker.last_name}` : null,
     broker_phone: brokerContact?.phone ?? null,
-    broker_email: brokerContact?.email ?? null,
   };
 }
 

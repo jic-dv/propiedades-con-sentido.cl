@@ -19,7 +19,7 @@ export default function VerifyLinkForm({
   const [state, action] = useActionState(verifyLinkAction, initial);
   return (
     <form action={action} className="flex flex-col gap-4">
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       <input type="hidden" name="tokenHash" value={tokenHash} />
       <input type="hidden" name="type" value={type} />
       <SubmitButton pendingLabel="Verificando...">

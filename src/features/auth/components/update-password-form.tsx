@@ -13,7 +13,7 @@ export default function UpdatePasswordForm() {
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       <Field
         name="password"
         label="Nueva contraseña"

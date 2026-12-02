@@ -12,4 +12,5 @@ export const STATUS_TONE: Record<keyof typeof STATUS_LABEL, BadgeTone> = {
   disabled: "danger",
 };
 
-export const statusFilterValues = ["pending", "active", "disabled"] as const;
+// La cuenta nace activa y con el correo confirmado: ya no se filtra por pendientes.
+export const statusFilterValues = ["active", "disabled"] as const;

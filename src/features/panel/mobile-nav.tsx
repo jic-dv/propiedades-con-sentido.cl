@@ -11,7 +11,7 @@ import PanelNav from "./panel-nav";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 type Props = {
-  items: { href: string; label: string }[];
+  items: { href: string; label: string; badge?: number }[];
   name: string;
   role: string;
   initials: string;
@@ -50,9 +50,15 @@ export default function MobileNav({ items, name, role, initials }: Props) {
           onClick={() => setOpen(true)}
           aria-label="Abrir menú"
           aria-expanded={open}
-          className="grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+          className="relative grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
         >
           <LuMenu aria-hidden="true" className="size-5" />
+          {items.some((i) => i.badge) ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-2 right-2 size-2.5 rounded-full bg-red-500 ring-2 ring-[var(--color-accent)]"
+            />
+          ) : null}
         </button>
       </header>
 

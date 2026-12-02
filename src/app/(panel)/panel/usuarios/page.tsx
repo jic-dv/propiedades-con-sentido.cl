@@ -38,7 +38,6 @@ async function UsersList({
     .optional()
     .catch(undefined)
     .parse(firstParam(raw.estado));
-  const notice = firstParam(raw.mensaje) === "usuario-eliminado" ? "Usuario eliminado." : undefined;
 
   const supabase = await createClient();
   let query = supabase
@@ -58,8 +57,6 @@ async function UsersList({
 
   return (
     <>
-      {notice ? <FormMessage ok message={notice} /> : null}
-
       <form action={BASE} className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="vista" value={vista} />
         <div className="flex flex-col gap-1.5">

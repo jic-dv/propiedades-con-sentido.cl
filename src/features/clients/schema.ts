@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalPhoneSchema } from "@/shared/lib/phone-schema";
 import { clientStatuses } from "./constants";
 
 const optionalText = (max: number) =>
@@ -16,10 +17,7 @@ export const clientSchema = z
       (v) => v === null || /^[^@\s]+@[^@\s]+$/.test(v),
       "Correo no válido",
     ),
-    phone: optionalText(20).refine(
-      (v) => v === null || /^\+?[0-9 ()-]{6,20}$/.test(v),
-      "Teléfono no válido (solo números, espacios, + ( ) -)",
-    ),
+    phone: optionalPhoneSchema,
     status: z.enum(clientStatuses),
     property_id: z
       .string()

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CLIENT_STATUS_LABEL, CLIENT_STATUS_TONE } from "@/features/clients/constants";
 import Badge from "@/shared/components/ui/badge";
+import { formatPhoneDisplay, phoneDigits } from "@/shared/lib/phone";
+import RequestDetail from "./request-detail";
 import type { RequestRow } from "./queries";
 
 const fullName = (r: { first_name: string; last_name: string | null }) =>
@@ -10,8 +12,16 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("es-CL", {
     day: "numeric",
     month: "short",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "America/Santiago",
+  });
+
+const whenLong = (iso: string) =>
+  new Date(iso).toLocaleString("es-CL", {
+    dateStyle: "full",
+    timeStyle: "short",
     timeZone: "America/Santiago",
   });
 
@@ -52,6 +62,9 @@ export default function RequestTable({
             <th scope="col" className="px-4 py-3 font-medium">
               Estado
             </th>
+            <th scope="col" className="px-4 py-3 font-medium">
+              <span className="sr-only">Detalle</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -71,8 +84,8 @@ export default function RequestTable({
                     </a>
                   ) : null}
                   {r.phone ? (
-                    <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="underline">
-                      {r.phone}
+                    <a href={`tel:+${phoneDigits(r.phone)}`} className="underline">
+                      {formatPhoneDisplay(r.phone)}
                     </a>
                   ) : null}
                 </div>
@@ -94,6 +107,21 @@ export default function RequestTable({
               </td>
               <td className="px-4 py-3">
                 <Badge tone={CLIENT_STATUS_TONE[r.status]}>{CLIENT_STATUS_LABEL[r.status]}</Badge>
+              </td>
+              <td className="px-4 py-3">
+                <RequestDetail
+                  detail={{
+                    id: r.id,
+                    name: fullName(r),
+                    email: r.email,
+                    phone: r.phone,
+                    message: r.message,
+                    when: whenLong(r.created_at),
+                    status: CLIENT_STATUS_LABEL[r.status],
+                    property: r.property ? { id: r.property.id, title: r.property.title } : null,
+                    broker: r.owner ? fullName(r.owner) : null,
+                  }}
+                />
               </td>
             </tr>
           ))}

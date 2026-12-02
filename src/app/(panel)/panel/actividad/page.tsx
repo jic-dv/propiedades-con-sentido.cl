@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import RefreshRequests from "@/features/requests/refresh-button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
@@ -54,6 +55,7 @@ export default function Page({ searchParams }: PageProps<"/panel/actividad">) {
       <PageHeader
         title="Actividad"
         description="Registro de cambios en propiedades, clientes y contenidos."
+        actions={<RefreshRequests />}
       />
       <Suspense fallback={<p className="text-muted">Cargando...</p>}>
         <Content searchParams={searchParams} />

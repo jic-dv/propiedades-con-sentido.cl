@@ -1,6 +1,7 @@
 "use client";
 
 import { inputClass } from "@/shared/components/ui/input-class";
+import PhoneField from "@/shared/components/ui/phone-field";
 import SelectInput from "@/shared/components/ui/select-input";
 import { useActionState } from "react";
 import Field from "@/features/auth/components/field";
@@ -63,7 +64,7 @@ export default function ClientForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       {clientId ? <input type="hidden" name="id" value={clientId} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
@@ -89,14 +90,10 @@ export default function ClientForm({
           defaultValue={v("email")}
           errors={err("email")}
         />
-        <Field
-          name="phone"
-          label="Teléfono"
-          type="tel"
-          maxLength={20}
+        <PhoneField
           defaultValue={v("phone")}
           errors={err("phone")}
-          hint="Correo o teléfono: al menos uno."
+          hint="Correo o teléfono: al menos uno. Ejemplo: +56 9 1234 5678"
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

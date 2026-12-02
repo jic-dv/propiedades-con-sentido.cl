@@ -3,6 +3,7 @@
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
 import Turnstile from "@/features/auth/components/turnstile";
+import PhoneField from "@/shared/components/ui/phone-field";
 import { inputClass } from "@/shared/components/ui/input-class";
 import type { FormState } from "@/shared/types/form-state";
 import Link from "next/link";
@@ -14,7 +15,6 @@ import {
   LuKeyRound,
   LuLoader,
   LuMail,
-  LuPhone,
   LuSearch,
   LuSend,
   LuTag,
@@ -98,7 +98,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       {propertyId ? (
         <p className="text-muted -mt-1 text-sm">
           Tu consulta llega directo al corredor de esta propiedad, que te contactará con los datos
@@ -168,15 +168,9 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
           defaultValue={v("email")}
           errors={err("email")}
         />
-        <Field
-          name="phone"
+        <PhoneField
           label={propertyId ? "Teléfono" : "Teléfono (opcional)"}
           required={Boolean(propertyId)}
-          type="tel"
-          autoComplete="tel"
-          maxLength={20}
-          placeholder="+56 9 ..."
-          icon={<LuPhone className="size-4" />}
           defaultValue={v("phone")}
           errors={err("phone")}
         />

@@ -19,7 +19,7 @@ export default function ActionForm({
   const [state, formAction] = useActionState(action, initial);
   return (
     <form action={formAction} className={className ?? "flex flex-col gap-3"}>
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       {children}
     </form>
   );

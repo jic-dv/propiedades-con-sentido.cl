@@ -29,7 +29,7 @@ const ICONS: Record<string, IconType> = {
   "/panel/soporte": LuLifeBuoy,
 };
 
-type Item = { href: string; label: string };
+type Item = { href: string; label: string; badge?: number };
 
 /** Menu del panel sobre fondo azul: el item activo es una pastilla blanca que se desliza entre opciones. */
 export default function PanelNav({
@@ -70,6 +70,17 @@ export default function PanelNav({
                 <Icon aria-hidden="true" className="icon-hover relative size-[1.1rem] shrink-0" />
               ) : null}
               <span className="relative">{item.label}</span>
+              {item.badge ? (
+                <span className="relative ml-auto flex items-center">
+                  <span
+                    aria-hidden="true"
+                    className="size-2.5 rounded-full bg-red-500 ring-2 ring-white/90"
+                  />
+                  <span className="sr-only">
+                    {item.badge === 1 ? "1 solicitud nueva" : `${item.badge} solicitudes nuevas`}
+                  </span>
+                </span>
+              ) : null}
             </Link>
           );
         })}

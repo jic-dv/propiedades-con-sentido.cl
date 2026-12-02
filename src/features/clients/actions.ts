@@ -91,5 +91,5 @@ export async function deleteClientAction(_p: FormState, formData: FormData): Pro
     .select("id");
   if (error || !data?.length) return { ok: false, message: GENERIC };
   revalidatePath("/panel/clientes");
-  redirect("/panel/clientes");
+  redirect("/panel/clientes?mensaje=cliente-eliminado");
 }

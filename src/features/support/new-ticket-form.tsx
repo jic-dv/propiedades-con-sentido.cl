@@ -14,7 +14,7 @@ export default function NewTicketForm() {
   const [state, action] = useActionState(createTicketAction, initial);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       <Field
         name="subject"
         label="Asunto"

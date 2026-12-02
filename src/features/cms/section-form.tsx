@@ -29,7 +29,7 @@ export default function SectionForm({
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       <input type="hidden" name="page" value={pageKey} />
       <input type="hidden" name="section" value={section.key} />
       <input type="hidden" name="locale" value={locale} />

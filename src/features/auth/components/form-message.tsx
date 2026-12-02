@@ -1,13 +1,27 @@
-export default function FormMessage({ ok, message }: { ok: boolean; message?: string }) {
-  if (!message) return null;
-  return (
-    <p
-      role={ok ? "status" : "alert"}
-      className={`rounded-md border px-3 py-2 text-sm ${
-        ok ? "border-ok bg-ok-soft text-ok" : "border-danger bg-danger-soft text-danger"
-      }`}
-    >
-      {message}
-    </p>
-  );
+"use client";
+
+import { useEffect } from "react";
+import { useToast, type ToastTone } from "@/shared/components/ui/toaster";
+
+/**
+ * Ya no dibuja un mensaje suelto en el formulario: lo muestra como aviso flotante (toast).
+ * `signal` (normalmente el estado de la accion) hace que un mismo mensaje vuelva a avisar en un envio nuevo.
+ */
+export default function FormMessage({
+  ok,
+  message,
+  tone,
+  signal,
+}: {
+  ok: boolean;
+  message?: string;
+  tone?: ToastTone;
+  signal?: unknown;
+}) {
+  const { notify } = useToast();
+  useEffect(() => {
+    if (!message) return;
+    notify({ tone: tone ?? (ok ? "success" : "error"), message });
+  }, [message, ok, tone, signal, notify]);
+  return null;
 }

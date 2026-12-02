@@ -16,7 +16,7 @@ export default function SignInForm({ next }: { next?: string }) {
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage ok={state.ok} message={state.message} signal={state} />
       {next ? <input type="hidden" name="siguiente" value={next} /> : null}
       <Field
         name="email"

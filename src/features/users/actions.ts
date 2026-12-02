@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -117,59 +118,81 @@ export async function deleteUserAction(_p: FormState, formData: FormData): Promi
   redirect("/panel/usuarios?mensaje=usuario-eliminado");
 }
 
+/** Contrasena aleatoria de 16 caracteres, sin simbolos ambiguos (0/O, 1/l/I). */
+function generatePassword(): string {
+  const alphabet = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(16);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
 /**
- * Crea la cuenta de un corredor o administrador y le envia una invitacion por correo para elegir su contrasena.
+ * Crea la cuenta de un corredor o administrador, ya activa y con el correo confirmado (no hay correo de
+ * invitacion). La contrasena es la que escribe quien crea o una generada que se muestra una sola vez.
  * Es la unica forma de dar de alta usuarios: el registro publico esta deshabilitado.
  */
 export async function createUserAction(_p: FormState, formData: FormData): Promise<FormState> {
   await requirePermission("users.manage");
   const values = raw(formData);
+  // Nunca se devuelve la contrasena escrita para repoblar el formulario.
+  const { password: _omit, ...safeValues } = values;
+  void _omit;
   const parsed = createUserSchema.safeParse(values);
   if (!parsed.success) {
     return {
       ok: false,
+      message: "Revisa los datos del usuario.",
       fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
-      values,
+      values: safeValues,
     };
   }
-  const { firstName, lastName, email, roleId } = parsed.data;
+  const { firstName, lastName, email, phone, roleId, passwordMode } = parsed.data;
+  const password = passwordMode === "manual" ? (parsed.data.password ?? "") : generatePassword();
 
-  const { data, error } = await createAdminClient().auth.admin.inviteUserByEmail(email, {
-    data: { first_name: firstName, last_name: lastName },
+  const { data, error } = await createAdminClient().auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { first_name: firstName, last_name: lastName },
   });
   if (error || !data.user) {
     if (error?.code === "email_exists" || error?.status === 422) {
       return {
         ok: false,
+        message: "Ya existe una cuenta con ese correo.",
         fieldErrors: { email: ["Ya existe una cuenta con este correo"] },
-        values,
+        values: safeValues,
       };
     }
-    if (error?.status === 429 || error?.code === "over_email_send_rate_limit") {
+    if (error?.code === "weak_password") {
       return {
         ok: false,
-        message: "Se enviaron muchas invitaciones. Espera unos minutos.",
-        values,
+        message: "La contraseña es demasiado débil.",
+        fieldErrors: { password: ["Elige una contraseña más segura"] },
+        values: safeValues,
       };
     }
-    return { ok: false, message: GENERIC, values };
+    return { ok: false, message: GENERIC, values: safeValues };
   }
 
-  // El perfil nace pendiente y como corredor: quien invita decide el rol y lo deja activo.
-  // Se hace con la sesion de quien invita para que las reglas de la base sigan aplicando.
+  // El perfil nace pendiente y como corredor: quien crea decide el rol, el telefono publico y lo deja activo.
+  // Se hace con la sesion de quien crea para que las reglas de la base sigan aplicando.
   const supabase = await createClient();
   const { error: profileError } = await supabase
     .from("profiles")
-    .update({ role_id: roleId, status: "active" })
+    .update({ role_id: roleId, status: "active", phone })
     .eq("id", data.user.id);
   revalidatePath("/panel/usuarios");
   if (profileError) {
     return {
       ok: false,
-      message: `La invitación se envió a ${email}, pero no se pudo asignar el rol. Ábrelo en Usuarios y corrígelo.`,
+      message: `La cuenta de ${email} se creó, pero no se pudo asignar rol y teléfono. Ábrela en Usuarios y corrígela.`,
     };
   }
-  return { ok: true, message: `Cuenta creada. Enviamos una invitación a ${email}.` };
+  return {
+    ok: true,
+    message: `Cuenta creada para ${email}.`,
+    secret: passwordMode === "generate" ? password : undefined,
+  };
 }
 
 /**

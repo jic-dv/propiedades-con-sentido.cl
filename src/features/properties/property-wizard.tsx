@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   LuArrowLeft,
   LuArrowRight,
@@ -14,7 +14,7 @@ import {
 } from "react-icons/lu";
 import FormMessage from "@/features/auth/components/form-message";
 import { buttonClasses } from "@/shared/components/ui/button";
-import Toast, { type ToastData } from "@/shared/components/ui/toast";
+import { useToast } from "@/shared/components/ui/toaster";
 import type { FormState } from "@/shared/types/form-state";
 import { savePropertyAction } from "./actions";
 import { STEP_KEYS, validateStep, type PropertyPayload } from "./payload";
@@ -32,7 +32,6 @@ const STEPS = [
   { label: "Resumen", short: "Resumen", icon: LuCheck },
 ] as const;
 const LAST = STEPS.length - 1;
-const TOAST_MS = 5000;
 const BANNERS = [
   { title: "Cuéntanos qué vas a publicar", text: "Cliente, operación, tipo de inmueble y precio." },
   {
@@ -70,21 +69,14 @@ export default function PropertyWizard({
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [seen, setSeen] = useState(state);
   const top = useRef<HTMLDivElement>(null);
-  const [toast, setToast] = useState<ToastData | null>(null);
+  const { notify: toast } = useToast();
 
-  // Un solo aviso a la vez: si ya se muestra el mismo error, otro clic en "Siguiente" no lo repite.
+  // Un solo aviso por error: si ya se muestra el mismo, otro clic en "Siguiente" no lo repite.
   function notify(found: Record<string, string[]>) {
     const items = summarizeErrors(found);
     if (items.length === 0) return;
-    const key = items.join("|");
-    setToast((prev) => (prev?.key === key ? prev : { key, title: "Revisa estos datos", items }));
+    toast({ tone: "error", title: "Revisa estos datos", items, key: `wizard-${items.join("|")}` });
   }
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), TOAST_MS);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   function go(next: number) {
     setDirection(next > step ? 1 : -1);
@@ -203,7 +195,11 @@ export default function PropertyWizard({
         </div>
       </ol>
 
-      <FormMessage ok={state.ok} message={state.message} />
+      <FormMessage
+        ok={state.ok}
+        message={state.fieldErrors ? undefined : state.message}
+        signal={state}
+      />
 
       <motion.div
         key={`banner-${step}`}
@@ -317,7 +313,6 @@ export default function PropertyWizard({
           </div>
         )}
       </div>
-      <Toast toast={toast} onClose={() => setToast(null)} duration={TOAST_MS} />
     </form>
   );
 }
