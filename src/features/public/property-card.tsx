@@ -102,7 +102,7 @@ export default function PropertyCard({
           {/* Precio sobre la imagen: siempre visible, con la moneda explicita (CLP, UF o USD). */}
           <span className="bg-accent shadow-soft absolute top-4 right-4 inline-flex items-center gap-2 rounded-2xl py-1.5 pr-2 pl-3.5 text-white ring-2 ring-white/80">
             <span className="sr-only">Precio:</span>
-            <span className="font-display text-lg leading-none font-semibold tabular-nums sm:text-xl">
+            <span className="font-display text-base leading-none font-semibold tabular-nums sm:text-lg">
               {priceAmount(p.price, p.currency)}
             </span>
             <span className="rounded-lg bg-white/20 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wider">

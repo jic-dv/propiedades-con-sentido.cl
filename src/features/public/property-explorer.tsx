@@ -714,13 +714,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
               </button>
             </div>
           ) : (
-            <ul
-              className={
-                view === "list"
-                  ? "flex flex-col gap-6"
-                  : "grid gap-6 sm:grid-cols-2 2xl:grid-cols-3"
-              }
-            >
+            <ul className={view === "list" ? "flex flex-col gap-6" : "grid gap-6 sm:grid-cols-2"}>
               {results.slice(0, visible).map((p, i) => (
                 <PropertyCard key={p.id} property={p} layout={view} delay={(i % 2) * 0.08} />
               ))}
