@@ -1,0 +1,237 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { z } from "zod";
+import FormMessage from "@/features/auth/components/form-message";
+import {
+  CLIENT_STATUS_LABEL,
+  CLIENT_STATUS_TONE,
+  SOURCE_LABEL,
+  clientStatuses,
+} from "@/features/clients/constants";
+import { can, requireActiveUser } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
+import Badge from "@/shared/components/ui/badge";
+import { buttonClasses } from "@/shared/components/ui/button";
+import PageHeader from "@/shared/components/ui/page-header";
+import Pagination from "@/shared/components/ui/pagination";
+import ViewToggle from "@/shared/components/ui/view-toggle";
+import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
+
+export const metadata: Metadata = { title: "Clientes" };
+
+const BASE = "/panel/clientes";
+const selectClass = "border-muted min-h-11 rounded-lg border bg-white px-3";
+
+async function ClientList({
+  searchParams,
+}: {
+  searchParams: PageProps<"/panel/clientes">["searchParams"];
+}) {
+  const user = await requireActiveUser();
+  const all = can(user, "clients.manage_all");
+  if (!all && !can(user, "clients.manage_own")) {
+    return <FormMessage ok={false} message="No tienes acceso a clientes." />;
+  }
+
+  const raw = await searchParams;
+  const { q, vista, pagina } = listParamsSchema.parse({
+    q: firstParam(raw.q),
+    vista: firstParam(raw.vista),
+    pagina: firstParam(raw.pagina),
+  });
+  const estado = z.enum(clientStatuses).optional().catch(undefined).parse(firstParam(raw.estado));
+  const corredor = all
+    ? z.uuid().optional().catch(undefined).parse(firstParam(raw.corredor))
+    : undefined;
+
+  const supabase = await createClient();
+  let query = supabase
+    .from("clients")
+    .select(
+      "id, first_name, last_name, email, phone, status, source, created_at, owner:profiles!clients_owner_id_fkey(first_name, last_name)",
+      { count: "exact" },
+    )
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE - 1);
+  if (!all) query = query.eq("owner_id", user.id);
+  if (corredor) query = query.eq("owner_id", corredor);
+  if (estado) query = query.eq("status", estado);
+  if (q) query = query.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%`);
+  const { data: rows, count } = await query;
+
+  const brokers = all
+    ? ((
+        await supabase
+          .from("profiles")
+          .select("id, first_name, last_name")
+          .eq("status", "active")
+          .order("first_name")
+      ).data ?? [])
+    : [];
+
+  const href = (extra: Record<string, string | number | undefined>) =>
+    buildHref(BASE, { q, estado, corredor, vista, pagina, ...extra });
+  const fullName = (r: { first_name: string; last_name: string | null }) =>
+    `${r.first_name} ${r.last_name ?? ""}`.trim();
+  const ownerName = (r: NonNullable<typeof rows>[number]) => (r.owner ? fullName(r.owner) : "-");
+  const contact = (r: NonNullable<typeof rows>[number]) => r.email ?? r.phone ?? "-";
+
+  return (
+    <>
+      <form action={BASE} className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="vista" value={vista} />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="q" className="text-sm font-medium">
+            Buscar
+          </label>
+          <input
+            id="q"
+            name="q"
+            defaultValue={q}
+            placeholder="Nombre o correo"
+            className={selectClass}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="estado" className="text-sm font-medium">
+            Estado
+          </label>
+          <select id="estado" name="estado" defaultValue={estado ?? ""} className={selectClass}>
+            <option value="">Todos</option>
+            {clientStatuses.map((s) => (
+              <option key={s} value={s}>
+                {CLIENT_STATUS_LABEL[s]}
+              </option>
+            ))}
+          </select>
+        </div>
+        {all ? (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="corredor" className="text-sm font-medium">
+              Corredor
+            </label>
+            <select
+              id="corredor"
+              name="corredor"
+              defaultValue={corredor ?? ""}
+              className={selectClass}
+            >
+              <option value="">Todos</option>
+              {brokers.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.first_name} {b.last_name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        <button type="submit" className={buttonClasses("secondary")}>
+          Filtrar
+        </button>
+        <div className="ml-auto">
+          <ViewToggle current={vista} hrefFor={(v) => href({ vista: v, pagina: 1 })} />
+        </div>
+      </form>
+
+      {!rows?.length ? (
+        <p className="border-line text-muted rounded-lg border border-dashed p-8 text-center">
+          No hay clientes con estos filtros.
+        </p>
+      ) : vista === "tabla" ? (
+        <div className="border-line overflow-x-auto rounded-xl border bg-white">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Clientes</caption>
+            <thead className="bg-surface-2 text-muted">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Cliente
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Contacto
+                </th>
+                {all ? (
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Corredor
+                  </th>
+                ) : null}
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Estado
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Origen
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-line border-t">
+                  <td className="px-4 py-3">
+                    <Link href={`${BASE}/${r.id}`} className="font-medium underline">
+                      {fullName(r)}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">{contact(r)}</td>
+                  {all ? <td className="px-4 py-3">{ownerName(r)}</td> : null}
+                  <td className="px-4 py-3">
+                    <Badge tone={CLIENT_STATUS_TONE[r.status]}>
+                      {CLIENT_STATUS_LABEL[r.status]}
+                    </Badge>
+                  </td>
+                  <td className="text-muted px-4 py-3">{SOURCE_LABEL[r.source]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((r) => (
+            <li
+              key={r.id}
+              className="border-line shadow-card flex flex-col gap-1 rounded-xl border bg-white p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <Link href={`${BASE}/${r.id}`} className="font-medium underline">
+                  {fullName(r)}
+                </Link>
+                <Badge tone={CLIENT_STATUS_TONE[r.status]}>{CLIENT_STATUS_LABEL[r.status]}</Badge>
+              </div>
+              <p className="text-sm">{contact(r)}</p>
+              {all ? <p className="text-muted text-sm">{ownerName(r)}</p> : null}
+              <p className="text-muted text-sm">{SOURCE_LABEL[r.source]}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Pagination
+        page={pagina}
+        total={count ?? 0}
+        pageSize={PAGE_SIZE}
+        hrefFor={(p) => href({ pagina: p })}
+      />
+    </>
+  );
+}
+
+export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Clientes"
+        description="Contactos interesados en tus propiedades."
+        actions={
+          <Link href={`${BASE}/nuevo`} className={buttonClasses("primary")}>
+            Nuevo cliente
+          </Link>
+        }
+      />
+      <Suspense fallback={<p className="text-muted">Cargando clientes...</p>}>
+        <ClientList searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}

@@ -158,5 +158,22 @@ insert into public.property_images (property_id, storage_key, position)
   select '10000000-0000-0000-0000-000000000001', 'properties/p1/i' || g, g from generate_series(0, 59) g;
 select throws_ok($$insert into public.property_images (property_id, storage_key, position) values ('10000000-0000-0000-0000-000000000001', 'properties/p1/extra', 60)$$, 'P0001', null, 'maximo 60 imagenes por propiedad');
 
+-- 10. Clientes y actividad.
+select set_config('request.jwt.claims', '', true);
+insert into public.clients (id, owner_id, first_name, email) values
+  ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000b2', 'Cliente de Carla', 'carla-cliente@example.com');
+insert into public.activity_log (actor_id, action, entity_type) values
+  ('00000000-0000-0000-0000-0000000000b2', 'clients.insert', 'clients');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+select is((select count(*)::int from public.clients where owner_id = '00000000-0000-0000-0000-0000000000b2'), 0, 'BOLA: no ve clientes de otro corredor');
+select throws_ok($$insert into public.clients (owner_id, first_name, email) values ('00000000-0000-0000-0000-0000000000b2', 'Intruso', 'x@example.com')$$, '42501', null, 'no crea clientes a nombre de otro');
+select throws_ok($$insert into public.clients (owner_id, first_name) values ('00000000-0000-0000-0000-0000000000b1', 'Sin contacto')$$, '23514', null, 'cliente exige correo o telefono');
+select lives_ok($$update public.clients set deleted_at = now() where id = '20000000-0000-0000-0000-000000000001'$$, 'borrado logico de cliente propio');
+select is((select count(*)::int from public.activity_log where action = 'clients.update' and entity_id = '20000000-0000-0000-0000-000000000001'), 1, 'el borrado logico queda en la actividad');
+select is((select count(*)::int from public.activity_log where actor_id = '00000000-0000-0000-0000-0000000000b2'), 0, 'BOLA: no ve actividad de otros');
+reset role;
+
 select * from finish();
 rollback;

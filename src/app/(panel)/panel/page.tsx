@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
 import FormMessage from "@/features/auth/components/form-message";
-import { requireActiveUser } from "@/lib/auth/dal";
+import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
+import { STATUS_LABEL, propertyStatuses } from "@/features/properties/constants";
+import { can, requireActiveUser } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/shared/components/ui/page-header";
 
 export const metadata: Metadata = { title: "Resumen" };
@@ -12,24 +17,156 @@ async function Notice({ searchParams }: { searchParams: PageProps<"/panel">["sea
   return <FormMessage ok={false} message="No tienes permiso para acceder a esa sección." />;
 }
 
-async function Header() {
+function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
+  const body = (
+    <>
+      <span className="text-3xl font-semibold tabular-nums">{value.toLocaleString("es-CL")}</span>
+      <span className="text-muted text-sm">{label}</span>
+    </>
+  );
+  const cls = "border-line shadow-card flex flex-col gap-1 rounded-xl border bg-white p-4";
+  return href ? (
+    <Link href={href} className={`${cls} hover:bg-surface-2`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+async function Dashboard() {
   const user = await requireActiveUser();
+  const supabase = await createClient();
+  const global = can(user, "dashboard.read_all");
+  const seesProperties = can(user, "properties.create") || can(user, "properties.manage_all");
+  const seesClients = can(user, "clients.manage_own") || can(user, "clients.manage_all");
+  // Alcance de las cifras: globales solo con dashboard.read_all; si no, solo lo propio.
+  const scope = <T extends { eq: (c: string, v: string) => T }>(q: T) =>
+    global ? q : q.eq("owner_id", user.id);
+
+  const countProperties = async (status: (typeof propertyStatuses)[number]) => {
+    const base = supabase
+      .from("properties")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null)
+      .eq("status", status);
+    return (await scope(base)).count ?? 0;
+  };
+  const countClients = async (status: (typeof clientStatuses)[number]) => {
+    const base = supabase
+      .from("clients")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null)
+      .eq("status", status);
+    return (await scope(base)).count ?? 0;
+  };
+
+  const [propCounts, clientCounts, brokers, activity] = await Promise.all([
+    seesProperties ? Promise.all(propertyStatuses.map((s) => countProperties(s))) : null,
+    seesClients ? Promise.all(clientStatuses.map((s) => countClients(s))) : null,
+    global
+      ? supabase
+          .from("profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "active")
+      : null,
+    supabase
+      .from("activity_log")
+      .select(
+        "id, action, entity_type, entity_id, label, created_at, actor_id, actor:profiles(first_name, last_name)",
+      )
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(8),
+  ]);
+
   return (
-    <PageHeader
-      title={`Hola, ${user.firstName}`}
-      description="Aquí verás las estadísticas de tus propiedades y clientes."
-    />
+    <>
+      <PageHeader
+        title={`Hola, ${user.firstName}`}
+        description={
+          global
+            ? "Estadísticas de toda la plataforma."
+            : "Estadísticas de tus propiedades y clientes."
+        }
+      />
+      {propCounts ? (
+        <section aria-labelledby="props" className="flex flex-col gap-3">
+          <h2 id="props" className="text-lg font-semibold">
+            Propiedades
+          </h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <Stat
+              label="Total"
+              value={propCounts.reduce((a, b) => a + b, 0)}
+              href="/panel/propiedades"
+            />
+            {propertyStatuses.map((s, i) => (
+              <Stat
+                key={s}
+                label={STATUS_LABEL[s]}
+                value={propCounts[i] ?? 0}
+                href={`/panel/propiedades?estado=${s}`}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+      {clientCounts ? (
+        <section aria-labelledby="clients" className="flex flex-col gap-3">
+          <h2 id="clients" className="text-lg font-semibold">
+            Clientes
+          </h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <Stat
+              label="Total"
+              value={clientCounts.reduce((a, b) => a + b, 0)}
+              href="/panel/clientes"
+            />
+            {clientStatuses.map((s, i) => (
+              <Stat
+                key={s}
+                label={CLIENT_STATUS_LABEL[s]}
+                value={clientCounts[i] ?? 0}
+                href={`/panel/clientes?estado=${s}`}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+      {brokers ? (
+        <section aria-labelledby="team" className="flex flex-col gap-3">
+          <h2 id="team" className="text-lg font-semibold">
+            Equipo
+          </h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <Stat label="Usuarios activos" value={brokers.count ?? 0} href="/panel/usuarios" />
+          </div>
+        </section>
+      ) : null}
+      <section aria-labelledby="recent" className="flex max-w-3xl flex-col gap-3">
+        <div className="flex items-baseline justify-between">
+          <h2 id="recent" className="text-lg font-semibold">
+            Actividad reciente
+          </h2>
+          <Link href="/panel/actividad" className="text-sm underline">
+            Ver todo
+          </Link>
+        </div>
+        <ActivityList rows={(activity.data ?? []) as ActivityRow[]} currentUserId={user.id} />
+      </section>
+    </>
   );
 }
 
 export default function Page({ searchParams }: PageProps<"/panel">) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <Suspense>
         <Notice searchParams={searchParams} />
       </Suspense>
-      <Suspense fallback={<div className="h-14" aria-hidden />}>
-        <Header />
+      <Suspense fallback={<p className="text-muted">Cargando estadísticas...</p>}>
+        <Dashboard />
       </Suspense>
     </div>
   );

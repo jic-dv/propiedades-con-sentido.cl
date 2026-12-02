@@ -14,6 +14,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Propiedades",
     anyOf: ["properties.create", "properties.manage_all"],
   },
+  {
+    href: "/panel/clientes",
+    label: "Clientes",
+    anyOf: ["clients.manage_own", "clients.manage_all"],
+  },
+  { href: "/panel/actividad", label: "Actividad" },
   { href: "/panel/usuarios", label: "Usuarios", anyOf: ["users.read"] },
   { href: "/panel/roles", label: "Roles y permisos", anyOf: ["roles.manage"] },
   { href: "/panel/soporte", label: "Soporte", anyOf: ["support.create", "support.manage"] },

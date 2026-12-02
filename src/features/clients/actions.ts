@@ -1,0 +1,84 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { can, requireActiveUser } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
+import type { FormState } from "@/shared/types/form-state";
+import { clientSchema, readClientForm } from "./schema";
+
+const GENERIC = "No se pudo guardar. Inténtalo de nuevo.";
+
+async function requireClientAccess() {
+  const user = await requireActiveUser();
+  if (!can(user, "clients.manage_own") && !can(user, "clients.manage_all")) {
+    redirect("/panel?motivo=sin-permiso");
+  }
+  return user;
+}
+
+export async function createClientAction(_p: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireClientAccess();
+  const raw = readClientForm(formData);
+  const parsed = clientSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors, values: raw };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .insert({ ...parsed.data, owner_id: user.id, source: "manual" })
+    .select("id")
+    .single();
+  if (error || !data) {
+    return {
+      ok: false,
+      message: error?.code === "23503" ? "La propiedad indicada no existe." : GENERIC,
+      values: raw,
+    };
+  }
+  revalidatePath("/panel/clientes");
+  redirect(`/panel/clientes/${data.id}`);
+}
+
+export async function updateClientAction(_p: FormState, formData: FormData): Promise<FormState> {
+  await requireClientAccess();
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return { ok: false, message: GENERIC };
+  const raw = readClientForm(formData);
+  const parsed = clientSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors, values: raw };
+  }
+  const supabase = await createClient();
+  // La RLS limita a los clientes propios (o todos con clients.manage_all).
+  const { data, error } = await supabase
+    .from("clients")
+    .update(parsed.data)
+    .eq("id", id.data)
+    .is("deleted_at", null)
+    .select("id");
+  if (error) return { ok: false, message: GENERIC, values: raw };
+  if (!data?.length) return { ok: false, message: "Cliente no encontrado.", values: raw };
+  revalidatePath("/panel/clientes");
+  revalidatePath(`/panel/clientes/${id.data}`);
+  return { ok: true, message: "Cambios guardados.", values: raw };
+}
+
+export async function deleteClientAction(_p: FormState, formData: FormData): Promise<FormState> {
+  await requireClientAccess();
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return { ok: false, message: GENERIC };
+  const supabase = await createClient();
+  // Borrado logico: el dato personal deja de mostrarse; la eliminacion definitiva es un proceso aparte.
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id.data)
+    .is("deleted_at", null)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: GENERIC };
+  revalidatePath("/panel/clientes");
+  redirect("/panel/clientes");
+}

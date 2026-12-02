@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
+import { can, requireActiveUser } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
+import PageHeader from "@/shared/components/ui/page-header";
+import Pagination from "@/shared/components/ui/pagination";
+import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
+
+export const metadata: Metadata = { title: "Actividad" };
+
+async function Content({
+  searchParams,
+}: {
+  searchParams: PageProps<"/panel/actividad">["searchParams"];
+}) {
+  const user = await requireActiveUser();
+  const { pagina } = listParamsSchema.parse({ pagina: firstParam((await searchParams).pagina) });
+  const supabase = await createClient();
+  // La RLS entrega solo lo propio, o todo con activity.read_all.
+  const { data, count } = await supabase
+    .from("activity_log")
+    .select(
+      "id, action, entity_type, entity_id, label, created_at, actor_id, actor:profiles(first_name, last_name)",
+      {
+        count: "exact",
+      },
+    )
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE - 1);
+
+  return (
+    <>
+      <p className="text-muted text-sm">
+        {can(user, "activity.read_all")
+          ? "Actividad de todos los usuarios."
+          : "Tu actividad reciente."}
+      </p>
+      <ActivityList rows={(data ?? []) as ActivityRow[]} currentUserId={user.id} />
+      <Pagination
+        page={pagina}
+        total={count ?? 0}
+        pageSize={PAGE_SIZE}
+        hrefFor={(p) => buildHref("/panel/actividad", { pagina: p })}
+      />
+    </>
+  );
+}
+
+export default function Page({ searchParams }: PageProps<"/panel/actividad">) {
+  return (
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="Actividad"
+        description="Registro de cambios en propiedades, clientes y contenidos."
+      />
+      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+        <Content searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
