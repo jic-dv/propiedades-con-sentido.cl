@@ -1,4 +1,4 @@
-import "@/lib/env/client";
+import { clientEnv } from "@/lib/env/client";
 import "@/lib/env/server";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(clientEnv.NEXT_PUBLIC_SITE_URL),
   title: { default: "Propiedades con Sentido", template: "%s | Propiedades con Sentido" },
   description: "Propiedades con Sentido",
 };

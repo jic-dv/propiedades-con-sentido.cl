@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/dal";
@@ -41,6 +41,7 @@ export async function createPropertyAction(
   if (error || !data) return { ok: false, message: dbMessage(error ?? {}), values: raw };
 
   revalidatePath("/panel/propiedades");
+  updateTag("properties");
   // Tras crear se va al editor para subir las imagenes.
   redirect(`/panel/propiedades/${data.id}`);
 }
@@ -71,6 +72,7 @@ export async function updatePropertyAction(
   if (!data?.length) return { ok: false, message: "Propiedad no encontrada.", values: raw };
 
   revalidatePath("/panel/propiedades");
+  updateTag("properties");
   revalidatePath(`/panel/propiedades/${id.data}`);
   return { ok: true, message: "Cambios guardados.", values: raw };
 }
@@ -94,5 +96,6 @@ export async function deletePropertyAction(
   if (error || !data?.length) return { ok: false, message: GENERIC };
 
   revalidatePath("/panel/propiedades");
+  updateTag("properties");
   redirect("/panel/propiedades");
 }

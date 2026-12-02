@@ -10,6 +10,8 @@ create temp table _seed_props as select count(*)::int as n from public.propertie
 grant select on _seed_props to authenticated;
 create temp table _seed_clients as select count(*)::int as n from public.clients;
 grant select on _seed_clients to authenticated;
+create temp table _seed_pub as select (select count(*)::int from public.properties where status = 'publicada' and deleted_at is null) as props, (select count(*)::int from public.public_brokers) as brokers;
+grant select on _seed_pub to anon, authenticated;
 
 -- Usuarios sinteticos. El rol "superadmin" en metadata NO debe tener efecto.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -39,18 +41,18 @@ insert into public.clients (id, owner_id, first_name, email) values
 
 -- 2. Anonimo: solo lo publicado; nada privado.
 set local role anon;
-select is((select count(*)::int from public.properties), 2, 'anon ve solo propiedades publicadas');
+select is((select count(*)::int from public.properties), 2 + (select props from _seed_pub), 'anon ve solo propiedades publicadas');
 select throws_ok('select * from public.profiles', '42501', null, 'anon sin acceso a profiles');
 select throws_ok('select * from public.clients', '42501', null, 'anon sin acceso a clients');
 select throws_ok('select * from public.activity_log', '42501', null, 'anon sin acceso a actividad');
-select is((select count(*)::int from public.public_brokers), 2, 'anon ve corredores con propiedades publicadas');
+select is((select count(*)::int from public.public_brokers), 2 + (select brokers from _seed_pub), 'anon ve corredores con propiedades publicadas');
 reset role;
 
 -- 3. Corredor Bruno.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 select is((select count(*)::int from public.properties where owner_id = '00000000-0000-0000-0000-0000000000b2' and status <> 'publicada'), 0, 'BOLA: no ve borradores ajenos');
-select is((select count(*)::int from public.properties), 3, 've propias (2) + publicada ajena (1)');
+select is((select count(*)::int from public.properties), 3 + (select props from _seed_pub), 've propias (2) + publicada ajena (1)');
 select is((select count(*)::int from public.clients), 1, 've sus clientes');
 select lives_ok($$update public.properties set title = 'Casa de Bruno renovada' where id = '10000000-0000-0000-0000-000000000002'$$, 'edita su propiedad');
 select lives_ok($$update public.properties set title = 'hackeada por Bruno' where id = '10000000-0000-0000-0000-000000000003'$$, 'update ajeno no falla pero no afecta filas');
@@ -199,6 +201,16 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select is((select count(*)::int from public.cms_sections where page_key = 'test'), 2, 'superadmin ve tambien las ocultas');
 select lives_ok($$insert into public.cms_sections (page_key, section_key, content) values ('test', 'admin', '{"a":"b"}') on conflict (page_key, section_key, locale) do update set content = excluded.content$$, 'superadmin guarda contenido');
 select throws_ok($$insert into public.cms_sections (page_key, section_key, content) values ('test', 'malo', '[1,2]')$$, '23514', null, 'el contenido debe ser un objeto');
+reset role;
+
+-- 12. Formulario publico: inserta con service_role (clave de servicio), nunca con anon.
+select set_config('request.jwt.claims', '', true);
+set local role service_role;
+select lives_ok($$insert into public.clients (owner_id, first_name, email, source, consent_at, consent_version) values ('00000000-0000-0000-0000-0000000000b1', 'Web con consentimiento', 'web1@example.com', 'web', now(), 'v-test')$$, 'service_role inserta cliente web con consentimiento');
+select throws_ok($$insert into public.clients (owner_id, first_name, email, source) values ('00000000-0000-0000-0000-0000000000b1', 'Web sin consentimiento', 'web2@example.com', 'web')$$, '23514', null, 'un cliente web exige consentimiento');
+reset role;
+set local role anon;
+select throws_ok($$insert into public.clients (owner_id, first_name, email, source, consent_at, consent_version) values ('00000000-0000-0000-0000-0000000000b1', 'Anon', 'anon@example.com', 'web', now(), 'v-test')$$, '42501', null, 'anon no inserta clientes directamente');
 reset role;
 
 select * from finish();

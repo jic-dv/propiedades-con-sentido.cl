@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
@@ -42,6 +42,7 @@ export async function saveSectionAction(_p: FormState, formData: FormData): Prom
   if (error) return { ok: false, message: "No se pudo guardar. Inténtalo de nuevo.", values: raw };
 
   revalidatePath("/panel/contenidos");
-  revalidatePath("/", "layout");
+  // Invalida el cache de la web publica: el cambio se ve de inmediato.
+  updateTag("cms");
   return { ok: true, message: "Contenido guardado.", values: raw };
 }

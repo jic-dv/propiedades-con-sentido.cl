@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -165,6 +165,7 @@ export async function confirmImageUploadsAction(input: unknown): Promise<Confirm
   }
 
   revalidatePath(`/panel/propiedades/${propertyId}`);
+  updateTag("properties");
   return { ok: true, saved: valid.length };
 }
 
@@ -187,6 +188,7 @@ export async function reorderImagesAction(
   });
   if (error) return { ok: false, message: "No se pudo reordenar. Recarga la página." };
   revalidatePath(`/panel/propiedades/${parsed.data.propertyId}`);
+  updateTag("properties");
   return { ok: true };
 }
 
@@ -214,5 +216,6 @@ export async function deleteImageAction(
   const prefix = data[0]!.storage_key;
   await deleteObjects(IMAGE_VARIANTS.map((v) => variantKey(prefix, v)));
   revalidatePath(`/panel/propiedades/${propertyId}`);
+  updateTag("properties");
   return { ok: true };
 }
