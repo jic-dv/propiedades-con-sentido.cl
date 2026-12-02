@@ -33,7 +33,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <Suspense>
         <FlashToast />
       </Suspense>
-      <AutoRefresh />
+      <AutoRefresh pending={newRequests} />
       <MobileNav items={items} name={name} role={user.role.name} initials={initials} />
       <aside className="bg-accent hidden flex-col gap-6 p-5 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:overflow-y-auto print:hidden">
         <div

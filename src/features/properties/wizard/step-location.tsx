@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { LuLocateFixed, LuLock, LuMapPin } from "react-icons/lu";
+import type { GeocodeCandidate } from "../geocode-action";
 import { Grid, Group, SelectField, TextField } from "./ui";
 import { errorOf, type Catalogs, type StepProps } from "./types";
 
@@ -24,14 +25,19 @@ export default function StepLocation({
   const communeName = communes.find((c) => c.id === v.communeId)?.name;
   const visibleCommunes = communes.filter((c) => c.regionId === v.regionId);
 
-  // Texto que consulta el mapa: solo cuando ya hay comuna para no ubicar cualquier calle de Chile.
-  const query = useMemo(() => {
-    if (!communeName) return "";
+  // Lugares que consulta el mapa, del mas especifico al mas amplio: asi el punto aparece apenas se elige la region.
+  const candidates = useMemo<GeocodeCandidate[]>(() => {
     const street = [v.street, [v.number, v.letter].filter(Boolean).join("")]
       .filter(Boolean)
       .join(" ");
-    return [street, communeName, regionName, "Chile"].filter(Boolean).join(", ");
-  }, [v.street, v.number, v.letter, communeName, regionName]);
+    const area = [communeName, regionName, "Chile"].filter(Boolean).join(", ");
+    const list: GeocodeCandidate[] = [];
+    if (communeName && street) list.push({ q: `${street}, ${area}`, zoom: 17 });
+    if (communeName && v.reference) list.push({ q: `${v.reference}, ${area}`, zoom: 16 });
+    if (communeName) list.push({ q: area, zoom: 13 });
+    if (regionName) list.push({ q: `${regionName}, Chile`, zoom: 8 });
+    return list;
+  }, [v.street, v.number, v.letter, v.reference, communeName, regionName]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,7 +45,7 @@ export default function StepLocation({
         title="Dirección"
         icon={LuMapPin}
         tone="blue"
-        description="Elige país, región y comuna; el mapa se mueve con lo que escribes."
+        description="Elige país, región y comuna; el mapa pone el punto apenas eliges y se ajusta con lo que escribes."
       >
         <Grid cols={3}>
           <SelectField
@@ -114,7 +120,7 @@ export default function StepLocation({
 
       <Group title="Punto en el mapa" icon={LuLocateFixed} tone="green">
         <MapPicker
-          query={query}
+          candidates={candidates}
           value={
             v.latitude !== null && v.longitude !== null
               ? { lat: v.latitude, lng: v.longitude }

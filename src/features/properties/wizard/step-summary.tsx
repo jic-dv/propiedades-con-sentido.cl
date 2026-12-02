@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  LuCircleCheck,
   LuClipboardCheck,
   LuClipboardList,
   LuFlag,
@@ -10,6 +11,7 @@ import {
 } from "react-icons/lu";
 import {
   OPERATION_LABEL,
+  STATUS_HELP,
   STATUS_LABEL,
   TYPE_LABEL,
   formatPrice,
@@ -18,7 +20,7 @@ import {
 import { FEATURE_LABEL, formatArea, type FeatureKey } from "../features";
 import { optionLabel } from "../options";
 import type { PropertyPayload } from "../payload";
-import { Group, SelectField } from "./ui";
+import { Group } from "./ui";
 import type { Catalogs } from "./types";
 
 type Row = [label: string, value: string | null | undefined];
@@ -195,19 +197,47 @@ export default function StepSummary({
 
       <Group title="Estado de la propiedad" icon={LuFlag} tone="pink">
         {canPublish ? (
-          <SelectField
-            id="status"
-            label="Estado"
-            required
-            value={p.status}
-            options={propertyStatuses.map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
-            onChange={(s) => s && onStatus(s as PropertyPayload["status"])}
-            hint="Solo las propiedades publicadas se ven en la web."
-          />
+          <fieldset className="flex flex-col gap-3">
+            <legend className="text-muted mb-1 text-sm">
+              Las propiedades activas se muestran en la web. Puedes cambiar el estado cuando
+              quieras.
+            </legend>
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {propertyStatuses.map((s) => {
+                const on = p.status === s;
+                return (
+                  <label
+                    key={s}
+                    className={`flex cursor-pointer flex-col gap-1 rounded-2xl border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${
+                      on
+                        ? "border-accent bg-accent-soft"
+                        : "border-line hover:bg-surface-2 bg-white"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="status"
+                      value={s}
+                      checked={on}
+                      onChange={() => onStatus(s)}
+                      className="sr-only"
+                    />
+                    <span className="flex items-center justify-between gap-2 text-sm font-semibold">
+                      {STATUS_LABEL[s]}
+                      {on ? (
+                        <LuCircleCheck aria-hidden="true" className="text-accent size-4" />
+                      ) : null}
+                    </span>
+                    <span className="text-muted text-xs leading-snug">{STATUS_HELP[s]}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
         ) : (
           <p className="text-muted text-sm">
             La propiedad queda como {STATUS_LABEL[p.status].toLowerCase()}. Un administrador la
-            publica cuando esté lista.
+            activa cuando esté lista.
           </p>
         )}
       </Group>

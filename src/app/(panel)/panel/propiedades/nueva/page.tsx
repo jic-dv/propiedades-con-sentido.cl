@@ -11,11 +11,12 @@ export const metadata: Metadata = { title: "Nueva propiedad" };
 async function Content() {
   const user = await requirePermission("properties.create");
   const [locations, customers] = await Promise.all([loadLocations(), loadCustomers()]);
+  const canPublish = can(user, "properties.publish") || can(user, "properties.manage_all");
   return (
     <PropertyWizard
-      initialPayload={emptyPayload()}
+      initialPayload={emptyPayload(canPublish)}
       catalogs={{ ...locations, customers }}
-      canPublish={can(user, "properties.publish") || can(user, "properties.manage_all")}
+      canPublish={canPublish}
     />
   );
 }

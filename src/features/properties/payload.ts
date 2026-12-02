@@ -1,3 +1,4 @@
+import "@/shared/lib/zod-es";
 import { z } from "zod";
 import { operations, propertyStatuses, propertyTypes, storedCurrencies } from "./constants";
 import { FEATURE_KEYS, type Attribute } from "./features";
@@ -17,7 +18,17 @@ const values = <T extends readonly { value: string }[]>(list: T) =>
   list.map((o) => o.value) as [T[number]["value"], ...T[number]["value"][]];
 
 const int = (min: number, max: number) =>
-  z.number().int("Debe ser un número entero").min(min).max(max);
+  z
+    .number("Ingresa un número válido")
+    .int("Escribe un número entero, sin decimales")
+    .min(min, `El valor mínimo es ${min}`)
+    .max(max, `El valor máximo es ${max.toLocaleString("es-CL")}`);
+const area = (max: number) =>
+  z
+    .number("Ingresa un número válido")
+    .positive("Debe ser mayor que 0")
+    .max(max, `El máximo es ${max.toLocaleString("es-CL")} m²`)
+    .nullable();
 const text = (max: number) =>
   z
     .string()
@@ -70,15 +81,15 @@ export const mainSchema = z
 
 /** Paso 2: caracteristicas y amenidades. */
 export const characteristicsSchema = z.object({
-  builtAreaM2: z.number().positive("Debe ser mayor que 0").max(1_000_000).nullable(),
-  landAreaM2: z.number().positive("Debe ser mayor que 0").max(100_000_000).nullable(),
+  builtAreaM2: area(1_000_000),
+  landAreaM2: area(100_000_000),
   bedrooms: int(0, 50).nullable(),
   bathrooms: int(0, 50).nullable(),
   parkingSpots: int(0, 50).nullable(),
   parkingCoverage: z.enum(values(PARKING_COVERAGE)).nullable(),
   storageUnits: int(0, 50).nullable(),
   terraces: int(0, 50).nullable(),
-  terraceM2: z.number().positive("Debe ser mayor que 0").max(100_000).nullable(),
+  terraceM2: area(100_000),
   floors: int(1, 200).nullable(),
   floorNumber: int(0, 200).nullable(),
   unitsPerFloor: int(1, 200).nullable(),
@@ -111,8 +122,8 @@ export const locationSchema = z
     number: text(20),
     letter: text(10),
     reference: text(200),
-    latitude: z.number().min(-90).max(90).nullable(),
-    longitude: z.number().min(-180).max(180).nullable(),
+    latitude: z.number("Ingresa un número válido").min(-90).max(90).nullable(),
+    longitude: z.number("Ingresa un número válido").min(-180).max(180).nullable(),
   })
   .superRefine((v, ctx) => {
     if (v.regionId === null) {
@@ -147,9 +158,10 @@ export type PropertyPayloadParsed = z.output<typeof propertyPayloadSchema>;
 export const STEP_KEYS = ["main", "characteristics", "location"] as const;
 export type StepKey = (typeof STEP_KEYS)[number];
 
-export function emptyPayload(): PropertyPayload {
+/** Una propiedad nueva nace activa si quien la crea puede publicar; si no, como borrador. */
+export function emptyPayload(canPublish = false): PropertyPayload {
   return {
-    status: "borrador",
+    status: canPublish ? "publicada" : "borrador",
     main: {
       customerId: null,
       operation: "venta",

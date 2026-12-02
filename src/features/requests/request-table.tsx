@@ -96,7 +96,7 @@ export default function RequestTable({
                     {r.property.title}
                   </Link>
                 ) : (
-                  "-"
+                  <span className="text-muted">Consulta general</span>
                 )}
               </td>
               {showBroker ? (

@@ -3,9 +3,12 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { LuLoaderCircle, LuLocateFixed } from "react-icons/lu";
-import { geocodeAction } from "../geocode-action";
+import { geocodeAction, type GeocodeCandidate } from "../geocode-action";
 
 type Point = { lat: number; lng: number };
+
+const PIN_HTML =
+  '<svg class="pin" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C20 51 3 31.5 3 19.5 3 10 10.6 2.5 20 2.5S37 10 37 19.5C37 31.5 20 51 20 51Z" fill="#1d2b6b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="19.5" r="6.5" fill="#fff"/></svg>';
 
 const CHILE_CENTER: Point = { lat: -33.45, lng: -70.65 };
 
@@ -15,12 +18,12 @@ const CHILE_CENTER: Point = { lat: -33.45, lng: -70.65 };
  * ve el equipo en el CRM; la web publica muestra una zona aproximada.
  */
 export default function MapPicker({
-  query,
+  candidates,
   value,
   onChange,
 }: {
-  /** Texto a buscar (calle, numero, comuna, region). Vacio = sin busqueda. */
-  query: string;
+  /** Lugares a buscar, del mas especifico al mas amplio (direccion, referencia, comuna, region). Vacio = sin busqueda. */
+  candidates: GeocodeCandidate[];
   value: Point | null;
   onChange: (point: Point | null) => void;
 }) {
@@ -33,6 +36,12 @@ export default function MapPicker({
   const [busy, setBusy] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const lastQuery = useRef("");
+  const zoomRef = useRef(16);
+  const key = candidates.map((c) => c.q).join("|");
+  const candidatesRef = useRef(candidates);
+  useEffect(() => {
+    candidatesRef.current = candidates;
+  });
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -88,8 +97,9 @@ export default function MapPicker({
         keyboard: false,
         icon: L.divIcon({
           className: "pcs-picker-pin",
-          html: '<span class="pulse"></span><span class="pin"></span>',
-          iconSize: [0, 0],
+          html: PIN_HTML,
+          iconSize: [40, 52],
+          iconAnchor: [20, 52],
         }),
       }).addTo(map);
       marker.on("dragend", () => {
@@ -99,26 +109,27 @@ export default function MapPicker({
       markerRef.current = marker;
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const zoom = Math.max(map.getZoom(), 16);
+    const zoom = zoomRef.current;
     if (reduce) map.setView(latlng, zoom, { animate: false });
     else map.flyTo(latlng, zoom, { duration: 0.9 });
   }, [ready, value]);
 
-  // Busca la direccion al escribir (con pausa para no consultar en cada tecla).
+  // Busca el lugar al elegir region o comuna o al escribir la direccion (con pausa para no consultar en cada tecla).
   useEffect(() => {
-    const q = query.trim();
-    if (!ready || q.length < 3 || q === lastQuery.current) return;
+    if (!ready || !key || key === lastQuery.current) return;
     const t = setTimeout(async () => {
-      lastQuery.current = q;
+      lastQuery.current = key;
       setBusy(true);
       setNotFound(false);
-      const found = await geocodeAction(q).catch(() => null);
+      const found = await geocodeAction(candidatesRef.current).catch(() => null);
       setBusy(false);
-      if (found) onChangeRef.current(found);
-      else setNotFound(true);
-    }, 900);
+      if (found) {
+        zoomRef.current = found.zoom;
+        onChangeRef.current({ lat: found.lat, lng: found.lng });
+      } else setNotFound(true);
+    }, 700);
     return () => clearTimeout(t);
-  }, [query, ready]);
+  }, [key, ready]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -129,20 +140,25 @@ export default function MapPicker({
           aria-label="Mapa para ubicar la propiedad"
           className="bg-surface-2 h-72 w-full sm:h-96"
         />
+        {!value && !busy ? (
+          <p className="pointer-events-none absolute inset-x-3 bottom-3 z-[500] rounded-xl bg-white/95 px-3 py-2 text-center text-xs font-medium shadow-md">
+            Elige región y comuna, o toca el mapa para poner el punto.
+          </p>
+        ) : null}
         {busy ? (
           <p
             role="status"
             className="shadow-card absolute top-3 left-3 z-[500] inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium"
           >
             <LuLoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
-            Buscando dirección
+            Ubicando en el mapa
           </p>
         ) : null}
       </div>
       <p className="text-muted flex items-start gap-2 text-xs leading-relaxed">
         <LuLocateFixed aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
         {notFound
-          ? "No encontramos esa dirección. Toca el mapa o arrastra el punto para ubicarla."
+          ? "No pudimos ubicar ese lugar. Toca el mapa para poner el punto."
           : "Arrastra el punto o toca el mapa para afinar. La ubicación exacta es privada: en la web solo se muestra la zona."}
       </p>
     </div>

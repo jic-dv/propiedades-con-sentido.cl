@@ -64,11 +64,19 @@ export const LAND_TYPES: ReadonlySet<string> = new Set([
 
 export const STATUS_LABEL: Record<PropertyStatus, string> = {
   borrador: "Borrador",
-  publicada: "Publicada",
+  publicada: "Activa",
   pausada: "Pausada",
   vendida: "Vendida",
   arrendada: "Arrendada",
   archivada: "Archivada",
+};
+export const STATUS_HELP: Record<PropertyStatus, string> = {
+  publicada: "Visible en la web y recibe solicitudes.",
+  borrador: "Solo la ve el equipo. Útil mientras la preparas.",
+  pausada: "Se oculta de la web por un tiempo.",
+  vendida: "Se vendió: sale de la web y queda en el historial.",
+  arrendada: "Se arrendó: sale de la web y queda en el historial.",
+  archivada: "Fuera de uso. No se muestra en la web.",
 };
 export const STATUS_TONE: Record<PropertyStatus, "ok" | "warn" | "neutral" | "danger"> = {
   borrador: "neutral",

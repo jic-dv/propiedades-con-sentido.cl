@@ -8,6 +8,7 @@ import { requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/shared/lib/slug";
 import type { FormState } from "@/shared/types/form-state";
+import { STATUS_LABEL, propertyStatuses } from "./constants";
 import { toRow } from "./mapping";
 import { issuesByPath, propertyPayloadSchema } from "./payload";
 
@@ -137,4 +138,36 @@ export async function deletePropertyAction(
   revalidatePath("/panel/propiedades");
   updateTag("properties");
   redirect("/panel/propiedades?mensaje=propiedad-eliminada");
+}
+
+const statusSchema = z.object({ id: z.uuid(), status: z.enum(propertyStatuses) });
+
+/** Cambia solo el estado de una propiedad (desde la tabla). La RLS limita quien puede hacerlo. */
+export async function updatePropertyStatusAction(
+  input: unknown,
+): Promise<{ ok: boolean; message: string }> {
+  await requirePermission("properties.create");
+  const parsed = statusSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: GENERIC };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("properties")
+    .update({ status: parsed.data.status })
+    .eq("id", parsed.data.id)
+    .is("deleted_at", null)
+    .select("id, commune_id");
+  if (error) {
+    return {
+      ok: false,
+      message:
+        error.code === "23514"
+          ? "Para activarla, la propiedad necesita una comuna. Edítala y complétala."
+          : dbMessage(error),
+    };
+  }
+  if (!data?.length) return { ok: false, message: "No tienes permiso para cambiar este estado." };
+  revalidatePath("/panel/propiedades");
+  revalidatePath(`/panel/propiedades/${parsed.data.id}`);
+  updateTag("properties");
+  return { ok: true, message: `Estado: ${STATUS_LABEL[parsed.data.status]}.` };
 }

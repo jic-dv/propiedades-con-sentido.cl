@@ -137,7 +137,7 @@ export default function Page({ searchParams }: PageProps<"/panel/solicitudes">) 
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Solicitudes"
-        description="Consultas que los visitantes envían desde la ficha de cada propiedad."
+        description="Consultas que los visitantes envían desde la web. Cada una llega a su corredor y el administrador ve todas."
         actions={<RefreshRequests />}
       />
       <Suspense fallback={<p className="text-muted">Cargando solicitudes...</p>}>

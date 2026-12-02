@@ -8,17 +8,16 @@ import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
 import {
   STATUS_LABEL,
-  STATUS_TONE,
   TYPE_LABEL,
   OPERATION_LABEL,
   formatPrice,
   propertyStatuses,
 } from "@/features/properties/constants";
+import StatusEditor from "@/features/properties/status-editor";
 import PropertyRowActions, { type OwnerInfo } from "@/features/properties/property-row-actions";
 import PropertyImage from "@/features/properties/property-image";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
@@ -47,6 +46,7 @@ async function PropertyList({
     pagina: firstParam(raw.pagina),
   });
   const estado = z.enum(propertyStatuses).optional().catch(undefined).parse(firstParam(raw.estado));
+  const canEditStatus = all || can(user, "properties.publish");
   const corredor = all
     ? z.uuid().optional().catch(undefined).parse(firstParam(raw.corredor))
     : undefined;
@@ -202,7 +202,12 @@ async function PropertyList({
                     {all ? <td className="px-4 py-3">{ownerName(r)}</td> : null}
                     <td className="px-4 py-3">{formatPrice(r.price, r.currency)}</td>
                     <td className="px-4 py-3">
-                      <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                      <StatusEditor
+                        id={r.id}
+                        title={r.title}
+                        status={r.status}
+                        editable={canEditStatus}
+                      />
                     </td>
                     <td className="px-4 py-3">
                       <PropertyRowActions id={r.id} title={r.title} owner={ownerInfo(r)} />
@@ -241,7 +246,12 @@ async function PropertyList({
                     <Link href={`${BASE}/${r.id}`} className="font-medium underline">
                       {r.title}
                     </Link>
-                    <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                    <StatusEditor
+                      id={r.id}
+                      title={r.title}
+                      status={r.status}
+                      editable={canEditStatus}
+                    />
                   </div>
                   <p className="text-sm">{formatPrice(r.price, r.currency)}</p>
                   {all ? <p className="text-muted text-sm">{ownerName(r)}</p> : null}

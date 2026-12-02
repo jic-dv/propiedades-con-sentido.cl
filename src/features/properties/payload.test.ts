@@ -88,3 +88,30 @@ describe("mapping", () => {
     expect(back.location.regionId).toBe(7);
   });
 });
+
+describe("mensajes de campos numericos", () => {
+  it("estan en espanol y son claros", () => {
+    const p = emptyPayload();
+    const found = validateStep("characteristics", {
+      ...p,
+      characteristics: {
+        ...p.characteristics,
+        bedrooms: 99,
+        yearBuilt: 1700,
+        builtAreaM2: NaN,
+        floors: 2.5,
+      },
+    });
+    const all = Object.values(found ?? {}).flat();
+    expect(all).toContain("El valor máximo es 50");
+    expect(all).toContain("El valor mínimo es 1800");
+    expect(all).toContain("Ingresa un número válido");
+    expect(all).toContain("Escribe un número entero, sin decimales");
+    expect(all.some((m) => /expected|Invalid|Too (small|big)/i.test(m))).toBe(false);
+  });
+
+  it("una propiedad nueva nace activa solo si quien la crea puede publicar", () => {
+    expect(emptyPayload(true).status).toBe("publicada");
+    expect(emptyPayload().status).toBe("borrador");
+  });
+});

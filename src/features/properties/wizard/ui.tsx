@@ -63,10 +63,10 @@ export function Group({
   const t = TONES[tone];
   return (
     <section
-      className={`border-line shadow-card hover:shadow-soft overflow-hidden rounded-3xl border border-l-4 bg-white transition-shadow duration-300 ${t.bar}`}
+      className={`border-line shadow-card hover:shadow-soft rounded-3xl border border-l-4 bg-white transition-shadow duration-300 ${t.bar}`}
     >
       <header
-        className={`flex items-center gap-3 bg-gradient-to-r ${t.wash} to-transparent px-5 py-4 sm:px-7`}
+        className={`flex items-center gap-3 rounded-t-[1.4rem] bg-gradient-to-r ${t.wash} to-transparent px-5 py-4 sm:px-7`}
       >
         {Icon ? (
           <span
