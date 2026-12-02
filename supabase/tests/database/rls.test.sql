@@ -8,6 +8,8 @@ grant select on _seed_profiles to authenticated;
 -- Propiedades que ya existen en la base de desarrollo (no deben alterar los conteos).
 create temp table _seed_props as select count(*)::int as n from public.properties;
 grant select on _seed_props to authenticated;
+create temp table _seed_clients as select count(*)::int as n from public.clients;
+grant select on _seed_clients to authenticated;
 
 -- Usuarios sinteticos. El rol "superadmin" en metadata NO debe tener efecto.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -80,7 +82,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 select is((select count(*)::int from public.properties), 3 + (select n from _seed_props), 'superadmin ve todas las propiedades');
-select is((select count(*)::int from public.clients), 1, 'superadmin ve todos los clientes');
+select is((select count(*)::int from public.clients), 1 + (select n from _seed_clients), 'superadmin ve todos los clientes');
 select is((select count(*)::int from public.profiles), (select n + 4 from _seed_profiles), 'superadmin ve todos los perfiles');
 select lives_ok($$update public.profiles set status = 'disabled' where id = '00000000-0000-0000-0000-0000000000b2'$$, 'superadmin deshabilita usuario');
 select throws_ok($$update public.profiles set status = 'disabled' where id = '00000000-0000-0000-0000-0000000000a1'$$, 'P0001', null, 'no se puede deshabilitar al ultimo superadmin');
@@ -173,6 +175,30 @@ select throws_ok($$insert into public.clients (owner_id, first_name) values ('00
 select lives_ok($$update public.clients set deleted_at = now() where id = '20000000-0000-0000-0000-000000000001'$$, 'borrado logico de cliente propio');
 select is((select count(*)::int from public.activity_log where action = 'clients.update' and entity_id = '20000000-0000-0000-0000-000000000001'), 1, 'el borrado logico queda en la actividad');
 select is((select count(*)::int from public.activity_log where actor_id = '00000000-0000-0000-0000-0000000000b2'), 0, 'BOLA: no ve actividad de otros');
+reset role;
+
+-- 11. CMS.
+select set_config('request.jwt.claims', '', true);
+insert into public.cms_sections (page_key, section_key, content, is_published) values
+  ('test', 'visible', '{"title":"Hola"}', true),
+  ('test', 'oculta', '{"title":"Borrador"}', false);
+
+set local role anon;
+select is((select count(*)::int from public.cms_sections where page_key = 'test'), 1, 'anon ve solo secciones publicadas');
+select throws_ok($$insert into public.cms_sections (page_key, section_key) values ('test', 'anon')$$, '42501', null, 'anon no escribe contenidos');
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+select is((select count(*)::int from public.cms_sections where page_key = 'test'), 1, 'corredor sin cms.manage no ve ocultas');
+select throws_ok($$insert into public.cms_sections (page_key, section_key) values ('test', 'corredor')$$, '42501', null, 'corredor no escribe contenidos');
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select is((select count(*)::int from public.cms_sections where page_key = 'test'), 2, 'superadmin ve tambien las ocultas');
+select lives_ok($$insert into public.cms_sections (page_key, section_key, content) values ('test', 'admin', '{"a":"b"}') on conflict (page_key, section_key, locale) do update set content = excluded.content$$, 'superadmin guarda contenido');
+select throws_ok($$insert into public.cms_sections (page_key, section_key, content) values ('test', 'malo', '[1,2]')$$, '23514', null, 'el contenido debe ser un objeto');
 reset role;
 
 select * from finish();
