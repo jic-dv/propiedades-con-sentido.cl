@@ -179,7 +179,7 @@ export default function SiteHeader({ home }: { home: boolean }) {
                             : `bg-surface-2 ${tint} group-hover:bg-white`
                         }`}
                       >
-                        <Icon aria-hidden="true" className="size-4" />
+                        <Icon aria-hidden="true" className="icon-hover size-4" />
                       </span>
                       {label}
                     </Link>
@@ -256,7 +256,7 @@ export default function SiteHeader({ home }: { home: boolean }) {
                         <span
                           className={`bg-surface-2 flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-105 group-active:scale-95 ${tint}`}
                         >
-                          <Icon aria-hidden="true" className="size-5" />
+                          <Icon aria-hidden="true" className="icon-hover size-5" />
                         </span>
                         <span className="flex flex-1 flex-col leading-tight">
                           <span className="font-display text-ink text-[1.45rem]">{label}</span>

@@ -42,17 +42,17 @@ export default function BrandLogo({ size = "sm" }: { size?: "sm" | "lg" }) {
       <BrandMark className={lg ? "size-20 sm:size-24" : "size-10"} />
       <span className="flex flex-col leading-none">
         <span
-          className={`text-ink font-semibold tracking-wide uppercase ${lg ? "text-2xl sm:text-4xl" : "text-sm"}`}
+          className={`text-ink leading-[0.95] font-semibold tracking-wide uppercase ${lg ? "text-2xl sm:text-4xl" : "text-sm"}`}
         >
           Propiedades
         </span>
         <span
-          className={`text-brand-blue-text font-extrabold tracking-wide uppercase ${lg ? "mt-1 text-3xl sm:text-5xl" : "text-base"}`}
+          className={`text-brand-blue-text leading-[0.95] font-extrabold tracking-wide uppercase ${lg ? "mt-0.5 text-3xl sm:text-5xl" : "-mt-px text-base"}`}
         >
           con sentido
         </span>
         <span
-          className={`text-ink font-medium uppercase ${lg ? "mt-2 text-xs tracking-[0.35em] sm:text-sm" : "mt-0.5 hidden text-[0.6rem] tracking-[0.3em] sm:block"}`}
+          className={`text-ink leading-none font-medium uppercase ${lg ? "mt-1.5 text-xs tracking-[0.35em] sm:text-sm" : "mt-1 hidden text-[0.6rem] tracking-[0.3em] sm:block"}`}
         >
           Gestión inmobiliaria
         </span>
