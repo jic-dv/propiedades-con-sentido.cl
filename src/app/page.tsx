@@ -182,12 +182,13 @@ export default async function Page() {
                 {[
                   { label: "Venta", href: "/propiedades?operacion=venta" },
                   { label: "Arriendo", href: "/propiedades?operacion=arriendo" },
+                  { label: "Administración", href: "/#servicios" },
                   { label: "Inversión", href: "/#servicios" },
                 ].map((o) => (
                   <li key={o.label} className="flex-1 text-center">
                     <Link
                       href={o.href}
-                      className="text-ink hover:text-brand-blue-text inline-flex min-h-14 w-full items-center justify-center text-sm font-medium tracking-[0.3em] uppercase transition-colors sm:text-base"
+                      className="text-ink hover:text-brand-blue-text inline-flex min-h-14 w-full items-center justify-center text-[0.65rem] font-medium tracking-[0.1em] uppercase transition-colors sm:text-base sm:tracking-[0.3em]"
                     >
                       {o.label}
                     </Link>
