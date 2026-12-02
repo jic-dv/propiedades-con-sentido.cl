@@ -127,6 +127,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"contact_attempts": {
+                  Row: {
+                    "created_at": string,"id": number,"key_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"key_hash": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"key_hash"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"permissions": {
                   Row: {
                     "description": string,"key": string
@@ -347,6 +361,9 @@ isOneToOne: false
           Functions: {
             "create_support_ticket":
 { Args: { "p_body": string,"p_subject": string }; Returns: string
+                           },
+"register_contact_attempt":
+{ Args: { "p_key_hash": string,"p_limit": number,"p_window": string }; Returns: boolean
                            },
 "reorder_property_images":
 { Args: { "p_ids": (string)[],"p_property_id": string }; Returns: undefined

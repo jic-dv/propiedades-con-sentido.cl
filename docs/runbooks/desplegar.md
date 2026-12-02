@@ -65,7 +65,7 @@ Las variables `NEXT_PUBLIC_*` se incrustan al compilar: cambiarlas exige redeplo
 
 ## Pendientes conocidos
 
-- Limite de tasa por IP en el formulario de contacto (hoy solo captcha, campo trampa y deduplicacion de 10 min).
+- Limite del formulario de contacto: 8 envios por hora por IP (tabla `contact_attempts`, solo hash del IP, se borra a las 24 h). Depende de `x-forwarded-for` que fija la plataforma: verificar en Vercel que no sea falsificable por el cliente (por verificar). Sin cabecera (local) no limita. Mencionar este tratamiento del IP en la politica de privacidad al revisarla con el abogado.
 - Politica CSP sin definir (hay cabeceras de seguridad basicas en `next.config.ts`).
 - Un slug inexistente responde 200 con `noindex` (limite de Cache Components); revisar "soft 404" en Search Console.
 - Catalogo oficial de regiones y comunas.

@@ -215,6 +215,17 @@ set local role anon;
 select throws_ok($$insert into public.clients (owner_id, first_name, email, source, consent_at, consent_version) values ('00000000-0000-0000-0000-0000000000b1', 'Anon', 'anon@example.com', 'web', now(), 'v-test')$$, '42501', null, 'anon no inserta clientes directamente');
 reset role;
 
+-- 12b. Limite de envios del formulario publico.
+set local role anon;
+select throws_ok($$select public.register_contact_attempt('k-test', 2, interval '1 hour')$$, '42501', null, 'anon no registra intentos');
+reset role;
+set local role service_role;
+select is(public.register_contact_attempt('k-test', 2, interval '1 hour'), true, 'primer intento permitido');
+select is(public.register_contact_attempt('k-test', 2, interval '1 hour'), true, 'segundo intento permitido');
+select is(public.register_contact_attempt('k-test', 2, interval '1 hour'), false, 'el tercero supera el limite');
+select is(public.register_contact_attempt('otro', 2, interval '1 hour'), true, 'otro origen no se ve afectado');
+reset role;
+
 -- 13. Aceptacion de terminos en el registro.
 select set_config('request.jwt.claims', '', true);
 insert into auth.users (id, email, raw_user_meta_data) values

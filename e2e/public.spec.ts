@@ -70,3 +70,26 @@ test.describe("web publica", () => {
     await expect(page.getByRole("status")).toContainText("Gracias");
   });
 });
+
+test.describe("limite de envios del formulario de contacto", () => {
+  // Un origen simulado propio de esta corrida (rango de documentacion TEST-NET-3), para no afectar otras pruebas.
+  const fakeIp = `203.0.113.${1 + Math.floor(Math.random() * 250)}`;
+  test.use({ extraHTTPHeaders: { "x-forwarded-for": fakeIp } });
+
+  test("bloquea el noveno envio desde el mismo origen", async ({ page }) => {
+    test.setTimeout(240_000);
+    const email = `e2e-limite+${Date.now()}@example.com`;
+    for (let i = 1; i <= 9; i++) {
+      await page.goto("/");
+      const form = page.locator("#contacto form");
+      await form.getByLabel("Nombre").fill("Prueba de limite");
+      await form.getByLabel("Correo").fill(email);
+      await form.getByLabel("Mensaje").fill("Mensaje de prueba del limite.");
+      await form.getByRole("checkbox").check();
+      await waitForCaptcha(page, "#contacto form");
+      await form.getByRole("button", { name: "Enviar mensaje" }).click();
+      if (i < 9) await expect(page.getByRole("status")).toContainText("Gracias");
+      else await expect(page.getByText("Recibimos muchos mensajes")).toBeVisible();
+    }
+  });
+});

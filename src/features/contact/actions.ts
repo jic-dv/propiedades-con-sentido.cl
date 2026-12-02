@@ -5,6 +5,7 @@ import { serverEnv } from "@/lib/env/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/shared/types/form-state";
 import { CONSENT_VERSION } from "./consent";
+import { contactAllowed } from "./rate-limit";
 import { contactSchema, readContactForm } from "./schema";
 
 const GENERIC = "No pudimos enviar tu mensaje. Inténtalo de nuevo en unos minutos.";
@@ -40,6 +41,13 @@ export async function submitContactAction(_p: FormState, formData: FormData): Pr
       ok: false,
       fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
       values: { ...raw, consent: "" },
+    };
+  }
+  if (!(await contactAllowed())) {
+    return {
+      ok: false,
+      message: "Recibimos muchos mensajes desde tu conexión. Inténtalo de nuevo más tarde.",
+      values: raw,
     };
   }
   if (!(await verifyCaptcha(String(formData.get("captchaToken") ?? "")))) {
