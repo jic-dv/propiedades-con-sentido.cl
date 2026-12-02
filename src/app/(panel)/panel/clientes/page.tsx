@@ -295,7 +295,7 @@ export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Clientes"
-        description="Tus clientes y las solicitudes que llegan desde la web, cada una con la propiedad que consultan."
+        description="Tus clientes y las solicitudes que llegan por el formulario web, con la propiedad desde la que te contactaron."
         actions={
           <Link href={`${BASE}/nuevo`} className={buttonClasses("primary")}>
             <LuPlus aria-hidden="true" className="size-4" />

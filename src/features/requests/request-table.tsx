@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CLIENT_STATUS_LABEL, CLIENT_STATUS_TONE } from "@/features/clients/constants";
-import { LuBuilding2 } from "react-icons/lu";
+import { LuBuilding2, LuMessageSquareText } from "react-icons/lu";
 import { OPERATION_LABEL, TYPE_LABEL, formatPrice } from "@/features/properties/constants";
 import PropertyImage from "@/features/properties/property-image";
 import Badge from "@/shared/components/ui/badge";
@@ -37,7 +37,7 @@ function PropertyCell({ p }: { p: PropertyInfo }) {
   return (
     <Link
       href={`/panel/propiedades/${p.id}`}
-      className="border-line hover:border-accent/40 hover:bg-accent-soft/50 flex min-w-60 items-center gap-3 rounded-xl border p-2 transition-colors"
+      className="border-line hover:border-accent/40 hover:bg-accent-soft/50 flex min-w-64 items-center gap-3 rounded-full border py-1.5 pr-4 pl-1.5 transition-colors"
     >
       {cover ? (
         <PropertyImage
@@ -45,11 +45,11 @@ function PropertyCell({ p }: { p: PropertyInfo }) {
           variant="thumb"
           alt=""
           width={112}
-          height={84}
-          className="h-14 w-[4.5rem] shrink-0 rounded-lg object-cover"
+          height={112}
+          className="size-14 shrink-0 rounded-full object-cover ring-2 ring-white"
         />
       ) : (
-        <span className="bg-surface-2 text-muted grid h-14 w-[4.5rem] shrink-0 place-items-center rounded-lg">
+        <span className="bg-surface-2 text-muted grid size-14 shrink-0 place-items-center rounded-full">
           <LuBuilding2 aria-hidden="true" className="size-5" />
         </span>
       )}
@@ -149,7 +149,10 @@ export default function RequestTable({
                 {r.property ? (
                   <PropertyCell p={r.property} />
                 ) : (
-                  <span className="text-muted">-</span>
+                  <span className="text-muted flex items-center gap-2 text-xs">
+                    <LuMessageSquareText aria-hidden="true" className="size-4" />
+                    Contacto general, sin propiedad
+                  </span>
                 )}
               </td>
               {showBroker ? (
