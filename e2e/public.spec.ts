@@ -209,11 +209,14 @@ test.describe("web publica", () => {
 
   test("el formulario de contacto exige consentimiento y luego envia", async ({ page }) => {
     await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
-    const form = page.locator("aside form");
+    await expect(page.locator("main form")).toHaveCount(0);
+    await page.getByRole("button", { name: "Contactar corredor/a" }).click();
+    const dialog = page.getByRole("dialog", { name: "Consulta por esta propiedad" });
+    const form = dialog.locator("form");
     await form.getByLabel("Nombre").fill("Persona de Prueba");
     await form.getByLabel("Correo").fill(`e2e+${Date.now()}@example.com`);
     await form.getByLabel("Mensaje").fill("Quisiera coordinar una visita, gracias.");
-    await waitForCaptcha(page, "aside form");
+    await waitForCaptcha(page, "[role=dialog] form");
 
     // En una consulta por una propiedad el telefono es obligatorio: llega a la bandeja del corredor.
     await form.getByRole("button", { name: "Enviar mensaje" }).click();
@@ -223,9 +226,9 @@ test.describe("web publica", () => {
 
     // Tras un error el formulario se reinicia; se vuelve a completar la parte que no se conserva.
     await form.getByRole("checkbox").check();
-    await waitForCaptcha(page, "aside form");
+    await waitForCaptcha(page, "[role=dialog] form");
     await form.getByRole("button", { name: "Enviar mensaje" }).click();
-    await expect(page.locator("aside").getByRole("status")).toContainText("Gracias");
+    await expect(dialog.getByRole("status")).toContainText("Gracias");
   });
 });
 
@@ -261,6 +264,8 @@ test.describe("politica de seguridad de contenido (CSP)", () => {
       });
       const res = await page.goto(path);
       expect(res?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+      if (path.startsWith("/propiedades/"))
+        await page.getByRole("button", { name: "Contactar corredor/a" }).click();
       await page.locator("input[name=captchaToken]").first().waitFor({ state: "attached" });
       await waitForCaptcha(page, "form");
       expect(violations).toEqual([]);

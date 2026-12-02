@@ -1,4 +1,4 @@
-import ContactForm from "@/features/contact/contact-form";
+import ContactDialog from "@/features/contact/contact-dialog";
 import {
   LAND_TYPES,
   OPERATION_LABEL,
@@ -38,7 +38,6 @@ import {
   LuListChecks,
   LuMapPin,
   LuMaximize,
-  LuPhone,
   LuTag,
   LuWarehouse,
   LuWashingMachine,
@@ -269,31 +268,21 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
             ))}
           </dl>
 
-          {whatsapp || phoneDigits ? (
-            <div className="grid gap-2.5">
-              {whatsapp ? (
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-5 text-sm font-semibold text-white shadow-md transition-[filter] hover:brightness-110"
-                  style={{ backgroundColor: "oklch(0.52 0.14 150)" }}
-                >
-                  <FaWhatsapp aria-hidden="true" className="icon-hover size-5" />
-                  Consultar por WhatsApp
-                </a>
-              ) : null}
-              {phoneDigits ? (
-                <a
-                  href={`tel:+${phoneDigits}`}
-                  className="border-line text-ink hover:border-brand-blue/40 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border bg-white px-5 text-sm font-semibold transition-colors"
-                >
-                  <LuPhone aria-hidden="true" className="icon-hover size-4" />
-                  Llamar
-                </a>
-              ) : null}
-            </div>
-          ) : null}
+          <div className="grid gap-2.5">
+            {whatsapp ? (
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-5 text-sm font-semibold text-white shadow-md transition-[filter] hover:brightness-110"
+                style={{ backgroundColor: "oklch(0.52 0.14 150)" }}
+              >
+                <FaWhatsapp aria-hidden="true" className="icon-hover size-5" />
+                Consultar por WhatsApp
+              </a>
+            ) : null}
+            <ContactDialog propertyId={p.id} broker={p.broker} />
+          </div>
         </div>
       </section>
     </Reveal>
@@ -605,17 +594,6 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
             <Indicators p={p} phone={brokerPhone} />
           </Suspense>
           <Characteristics p={p} />
-          <Reveal>
-            <aside
-              aria-labelledby="consulta"
-              className="border-line shadow-soft rounded-[2rem] border bg-white p-6"
-            >
-              <h2 id="consulta" className="font-display text-ink mb-4 text-2xl font-medium">
-                Consulta por esta propiedad
-              </h2>
-              <ContactForm propertyId={p.id} />
-            </aside>
-          </Reveal>
         </div>
       </div>
     </>
