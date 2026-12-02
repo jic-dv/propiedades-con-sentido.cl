@@ -222,7 +222,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
         {err("consent") ? <p className="text-danger text-sm">{err("consent")?.[0]}</p> : null}
       </div>
       <Turnstile resetSignal={state} />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
         <Submit />
       </div>
     </form>
