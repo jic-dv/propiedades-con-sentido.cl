@@ -104,7 +104,7 @@ export const CMS_PAGES: PageDef[] = [
         key: "hero",
         label: "Portada",
         description:
-          "Lo primero que se ve al entrar. La coma del título separa la parte en cursiva.",
+          "Lo primero que se ve al entrar. La barra | del título separa la segunda línea, en cursiva y subrayada.",
         fields: [
           { key: "title", label: "Título", type: "text", max: 120 },
           { key: "subtitle", label: "Subtítulo", type: "textarea", max: 300 },
@@ -120,7 +120,7 @@ export const CMS_PAGES: PageDef[] = [
           { key: "secondary_href", label: "Botón secundario: destino", type: "url", max: 200 },
         ],
         defaults: {
-          title: "Tu próxima decisión inmobiliaria merece sentido",
+          title: "Tu próxima decisión inmobiliaria | merece sentido.",
           subtitle: "Te acompañamos con claridad, experiencia y compromiso\nen cada etapa.",
           cta_label: "Conversemos sobre tu propiedad",
           cta_href: "/#contacto",

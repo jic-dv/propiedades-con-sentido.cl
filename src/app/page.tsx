@@ -63,21 +63,24 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** El titulo se parte en la primera coma: la segunda parte va en cursiva con subrayado de color. */
+/** El titulo se parte en "|" (o en la primera coma): la segunda parte va en otra linea, en cursiva y con trazo de color. */
 function HeroTitle({ text }: { text: string }) {
-  const i = text.indexOf(", ");
+  const bar = text.indexOf("|");
+  const i = bar !== -1 ? bar : text.indexOf(", ");
   if (i === -1) return <>{text}</>;
+  const head = bar !== -1 ? text.slice(0, i).trim() : text.slice(0, i + 1);
+  const tail = bar !== -1 ? text.slice(i + 1).trim() : text.slice(i + 2);
   return (
     <>
-      {text.slice(0, i + 1)}{" "}
+      {head} {bar !== -1 ? <br /> : null}
       <em className="text-ink relative inline-block font-normal italic">
-        {text.slice(i + 2)}
+        {tail}
         {/* Trazo a mano alzada: fino en las puntas, mas grueso al centro, como en la pieza de marca. */}
         <svg
           aria-hidden="true"
           viewBox="0 0 320 22"
           preserveAspectRatio="none"
-          className="absolute -bottom-3 left-[8%] h-[0.32em] w-[96%] overflow-visible"
+          className="absolute -bottom-3 left-0 h-[0.32em] w-[88%] overflow-visible"
         >
           <defs>
             <linearGradient id="hero-swoosh" x1="0" x2="1" y1="0" y2="0">
@@ -183,11 +186,11 @@ export default async function Page() {
                       </p>
                     </Reveal>
                   ) : null}
-                  <Reveal className="flex flex-wrap gap-3 pt-1" delay={0.3}>
+                  <Reveal className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap" delay={0.3}>
                     {hero.content.cta_label && hero.content.cta_href ? (
                       <Link
                         href={hero.content.cta_href}
-                        className="bg-accent shadow-soft group inline-flex min-h-13 items-center gap-3 rounded-full py-2 pr-2 pl-7 text-base font-medium text-white transition-all hover:brightness-125"
+                        className="bg-accent shadow-soft group inline-flex min-h-13 w-full items-center justify-between gap-3 rounded-full py-2 pr-2 pl-7 text-base font-medium text-white transition-all hover:brightness-125 sm:w-auto sm:justify-start"
                       >
                         {hero.content.cta_label}
                         <span className="text-accent flex size-9 items-center justify-center rounded-full bg-white transition-transform group-hover:translate-x-0.5">
@@ -198,7 +201,7 @@ export default async function Page() {
                     {hero.content.secondary_label && hero.content.secondary_href ? (
                       <Link
                         href={hero.content.secondary_href}
-                        className="border-brand-blue/25 text-accent hover:border-brand-blue/45 inline-flex min-h-13 items-center gap-2 rounded-full border bg-white/80 px-7 text-base font-medium shadow-[0_6px_20px_-12px_oklch(0.27_0.08_265/0.35)] backdrop-blur transition-all hover:bg-white"
+                        className="border-brand-blue/25 text-accent hover:border-brand-blue/45 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border bg-white/80 px-7 text-base font-medium shadow-[0_6px_20px_-12px_oklch(0.27_0.08_265/0.35)] backdrop-blur transition-all hover:bg-white sm:w-auto"
                       >
                         {hero.content.secondary_label}
                         <LuArrowRight aria-hidden="true" className="size-4" />
