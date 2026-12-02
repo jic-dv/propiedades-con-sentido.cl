@@ -124,6 +124,8 @@ export default function StepSummary({
             ["Estacionamientos", num(c.parkingSpots)],
             ["Cobertura", optionLabel.parking(c.parkingCoverage)],
             ["Bodegas", num(c.storageUnits)],
+            ["Terrazas", num(c.terraces)],
+            ["Superficie de terraza", c.terraceM2 === null ? null : formatArea(c.terraceM2)],
             ["Orientación", optionLabel.orientation(c.orientation)],
             ["Tipo de cocina", optionLabel.kitchen(c.kitchenType)],
             ["Tipo de calefacción", optionLabel.heating(c.heatingType)],

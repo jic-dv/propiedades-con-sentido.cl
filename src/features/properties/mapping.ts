@@ -10,6 +10,8 @@ export function toRow(p: PropertyPayloadParsed): Omit<PropertyInsert, "slug" | "
   const { main, characteristics: c, location: l } = p;
   const characteristics: Record<string, Json> = {};
   if (c.parkingCoverage) characteristics.parking_coverage = c.parkingCoverage;
+  if (c.terraces !== null) characteristics.terraces = c.terraces;
+  if (c.terraceM2 !== null) characteristics.terrace_m2 = c.terraceM2;
   if (c.floorNumber !== null) characteristics.floor_number = c.floorNumber;
   if (c.unitsPerFloor !== null) characteristics.units_per_floor = c.unitsPerFloor;
   if (c.kitchenType) characteristics.kitchen_type = c.kitchenType;
@@ -124,6 +126,8 @@ export function fromRow(row: PropertyRowWithRegion): PropertyPayload {
       parkingCoverage: str(
         ch.parking_coverage,
       ) as PropertyPayload["characteristics"]["parkingCoverage"],
+      terraces: typeof ch.terraces === "number" ? ch.terraces : null,
+      terraceM2: typeof ch.terrace_m2 === "number" ? ch.terrace_m2 : null,
       floorNumber: typeof ch.floor_number === "number" ? ch.floor_number : null,
       unitsPerFloor: typeof ch.units_per_floor === "number" ? ch.units_per_floor : null,
       kitchenType: str(ch.kitchen_type) as PropertyPayload["characteristics"]["kitchenType"],

@@ -1,7 +1,6 @@
 "use client";
 
 import { LuPlus, LuX } from "react-icons/lu";
-import { LAND_TYPES } from "../constants";
 import { FEATURE_GROUPS, type FeatureKey } from "../features";
 import {
   BEDROOM_OPTIONS,
@@ -14,7 +13,6 @@ import {
   PARKING_COVERAGE,
   SECURITY_TYPES,
 } from "../options";
-import type { PropertyPayload } from "../payload";
 import Switch from "@/shared/components/ui/switch";
 import { inputClass } from "@/shared/components/ui/input-class";
 import { Grid, Group, IntField, NumField, SelectField, TextField } from "./ui";
@@ -27,11 +25,8 @@ export default function StepCharacteristics({
   value: v,
   errors,
   patch,
-  type,
-}: StepProps<"characteristics"> & { type: PropertyPayload["main"]["type"] }) {
+}: StepProps<"characteristics">) {
   const err = (k: string) => errorOf(errors, `characteristics.${k}`);
-  const land = LAND_TYPES.has(type);
-  const building = type === "departamento" || type === "oficina" || type === "local_comercial";
   const toggle = <T extends string>(list: readonly T[], item: T): T[] =>
     list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
@@ -58,76 +53,89 @@ export default function StepCharacteristics({
             error={err("landAreaM2")}
           />
         </Grid>
-        {!land ? (
-          <Grid cols={3}>
-            <SelectField
-              id="bedrooms"
-              label="Dormitorios"
-              value={str(v.bedrooms)}
-              options={BEDROOM_OPTIONS}
-              onChange={(n) => patch({ bedrooms: toInt(n) })}
-              error={err("bedrooms")}
-            />
-            <SelectField
-              id="bathrooms"
-              label="Baños"
-              value={str(v.bathrooms)}
-              options={COUNT_OPTIONS}
-              onChange={(n) => patch({ bathrooms: toInt(n) })}
-              error={err("bathrooms")}
-            />
-            <SelectField
-              id="floors"
-              label="Número de pisos"
-              value={str(v.floors)}
-              options={FLOOR_COUNT_OPTIONS}
-              onChange={(n) => patch({ floors: toInt(n) })}
-              error={err("floors")}
-            />
-            <SelectField
-              id="parking"
-              label="Estacionamientos"
-              value={str(v.parkingSpots)}
-              options={COUNT_OPTIONS}
-              onChange={(n) => patch({ parkingSpots: toInt(n) })}
-              error={err("parkingSpots")}
-            />
-            <SelectField
-              id="parkingCoverage"
-              label="Cobertura del estacionamiento"
-              value={v.parkingCoverage}
-              options={PARKING_COVERAGE}
-              onChange={(c) => patch({ parkingCoverage: c as typeof v.parkingCoverage })}
-              error={err("parkingCoverage")}
-            />
-            <SelectField
-              id="storage"
-              label="Bodegas"
-              value={str(v.storageUnits)}
-              options={COUNT_OPTIONS}
-              onChange={(n) => patch({ storageUnits: toInt(n) })}
-              error={err("storageUnits")}
-            />
-          </Grid>
-        ) : null}
-        {building ? (
-          <Grid>
-            <IntField
-              id="floorNumber"
-              label="Piso de la unidad"
-              value={v.floorNumber}
-              onChange={(floorNumber) => patch({ floorNumber })}
-              error={err("floorNumber")}
-            />
-            <IntField
-              id="unitsPerFloor"
-              label="Departamentos por piso"
-              value={v.unitsPerFloor}
-              onChange={(unitsPerFloor) => patch({ unitsPerFloor })}
-              error={err("unitsPerFloor")}
-            />
-          </Grid>
-        ) : null}
+        <Grid cols={3}>
+          <SelectField
+            id="bedrooms"
+            label="Dormitorios"
+            value={str(v.bedrooms)}
+            options={BEDROOM_OPTIONS}
+            onChange={(n) => patch({ bedrooms: toInt(n) })}
+            error={err("bedrooms")}
+          />
+          <SelectField
+            id="bathrooms"
+            label="Baños"
+            value={str(v.bathrooms)}
+            options={COUNT_OPTIONS}
+            onChange={(n) => patch({ bathrooms: toInt(n) })}
+            error={err("bathrooms")}
+          />
+          <SelectField
+            id="floors"
+            label="Número de pisos"
+            value={str(v.floors)}
+            options={FLOOR_COUNT_OPTIONS}
+            onChange={(n) => patch({ floors: toInt(n) })}
+            error={err("floors")}
+          />
+          <SelectField
+            id="parking"
+            label="Estacionamientos"
+            value={str(v.parkingSpots)}
+            options={COUNT_OPTIONS}
+            onChange={(n) => patch({ parkingSpots: toInt(n) })}
+            error={err("parkingSpots")}
+          />
+          <SelectField
+            id="parkingCoverage"
+            label="Cobertura del estacionamiento"
+            value={v.parkingCoverage}
+            options={PARKING_COVERAGE}
+            onChange={(c) => patch({ parkingCoverage: c as typeof v.parkingCoverage })}
+            error={err("parkingCoverage")}
+          />
+          <SelectField
+            id="storage"
+            label="Bodegas"
+            value={str(v.storageUnits)}
+            options={COUNT_OPTIONS}
+            onChange={(n) => patch({ storageUnits: toInt(n) })}
+            error={err("storageUnits")}
+          />
+          <SelectField
+            id="terraces"
+            label="Terrazas"
+            value={str(v.terraces)}
+            options={COUNT_OPTIONS}
+            onChange={(n) => patch({ terraces: toInt(n) })}
+            error={err("terraces")}
+          />
+        </Grid>
+        <Grid>
+          <IntField
+            id="floorNumber"
+            label="Piso de la unidad"
+            value={v.floorNumber}
+            onChange={(floorNumber) => patch({ floorNumber })}
+            error={err("floorNumber")}
+          />
+          <IntField
+            id="unitsPerFloor"
+            label="Departamentos por piso"
+            value={v.unitsPerFloor}
+            onChange={(unitsPerFloor) => patch({ unitsPerFloor })}
+            error={err("unitsPerFloor")}
+          />
+          <NumField
+            id="terraceM2"
+            label="Superficie de terraza"
+            suffix="m²"
+            decimals={2}
+            value={v.terraceM2}
+            onChange={(terraceM2) => patch({ terraceM2 })}
+            error={err("terraceM2")}
+          />
+        </Grid>
       </Group>
 
       <Group title="Detalles de la propiedad">
@@ -140,36 +148,30 @@ export default function StepCharacteristics({
             onChange={(o) => patch({ orientation: o as typeof v.orientation })}
             error={err("orientation")}
           />
-          {!land ? (
-            <SelectField
-              id="kitchen"
-              label="Tipo de cocina"
-              value={v.kitchenType}
-              options={KITCHEN_TYPES}
-              onChange={(k) => patch({ kitchenType: k as typeof v.kitchenType })}
-              error={err("kitchenType")}
-            />
-          ) : null}
-          {!land ? (
-            <SelectField
-              id="heating"
-              label="Tipo de calefacción"
-              value={v.heatingType}
-              options={HEATING_TYPES}
-              onChange={(h) => patch({ heatingType: h as typeof v.heatingType })}
-              error={err("heatingType")}
-            />
-          ) : null}
-          {type === "casa" ? (
-            <SelectField
-              id="houseType"
-              label="Tipo de casa"
-              value={v.houseType}
-              options={HOUSE_TYPES}
-              onChange={(h) => patch({ houseType: h as typeof v.houseType })}
-              error={err("houseType")}
-            />
-          ) : null}
+          <SelectField
+            id="kitchen"
+            label="Tipo de cocina"
+            value={v.kitchenType}
+            options={KITCHEN_TYPES}
+            onChange={(k) => patch({ kitchenType: k as typeof v.kitchenType })}
+            error={err("kitchenType")}
+          />
+          <SelectField
+            id="heating"
+            label="Tipo de calefacción"
+            value={v.heatingType}
+            options={HEATING_TYPES}
+            onChange={(h) => patch({ heatingType: h as typeof v.heatingType })}
+            error={err("heatingType")}
+          />
+          <SelectField
+            id="houseType"
+            label="Tipo de casa"
+            value={v.houseType}
+            options={HOUSE_TYPES}
+            onChange={(h) => patch({ houseType: h as typeof v.houseType })}
+            error={err("houseType")}
+          />
           <IntField
             id="yearBuilt"
             label="Año de construcción"
@@ -197,31 +199,29 @@ export default function StepCharacteristics({
             error={err("cadastralRoll")}
           />
         </Grid>
-        {!land ? (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-ink mb-1 text-sm font-medium">Tipo de seguridad</legend>
-            <div className="flex flex-wrap gap-2">
-              {SECURITY_TYPES.map((o) => {
-                const on = v.securityTypes.includes(o.value);
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => patch({ securityTypes: toggle(v.securityTypes, o.value) })}
-                    className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors duration-200 ${
-                      on
-                        ? "border-accent bg-accent text-white"
-                        : "border-line text-ink hover:border-brand-blue/40 bg-white"
-                    }`}
-                  >
-                    {o.label}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        ) : null}
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-ink mb-1 text-sm font-medium">Tipo de seguridad</legend>
+          <div className="flex flex-wrap gap-2">
+            {SECURITY_TYPES.map((o) => {
+              const on = v.securityTypes.includes(o.value);
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => patch({ securityTypes: toggle(v.securityTypes, o.value) })}
+                  className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors duration-200 ${
+                    on
+                      ? "border-accent bg-accent text-white"
+                      : "border-line text-ink hover:border-brand-blue/40 bg-white"
+                  }`}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       </Group>
 
       <Group

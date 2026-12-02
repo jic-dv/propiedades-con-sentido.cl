@@ -198,7 +198,6 @@ export default function PropertyWizard({
                 value={payload.characteristics}
                 errors={errors}
                 patch={(x) => patch("characteristics", x)}
-                type={payload.main.type}
               />
             ) : step === 2 ? (
               <StepLocation
