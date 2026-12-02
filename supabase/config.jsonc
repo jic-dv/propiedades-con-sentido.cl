@@ -136,14 +136,14 @@
     "file_size_limit": "50MiB",
 
     // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Bucket local que imita al de Cloudflare R2 en produccion (misma API S3).
+    "buckets": {
+      "propiedades": {
+        "public": true,
+        "file_size_limit": "1MiB",
+        "allowed_mime_types": ["image/webp"]
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {

@@ -1,0 +1,97 @@
+import { z } from "zod";
+import { currencies, operations, propertyStatuses, propertyTypes } from "./constants";
+
+// Un campo numerico opcional llega como "" desde el formulario.
+const optionalInt = (max: number) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v)))
+    .pipe(z.number().int("Debe ser un número entero").min(0).max(max).nullable());
+
+const optionalDecimal = (max: number) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v.replace(",", "."))))
+    .pipe(z.number("Número no válido").positive("Debe ser mayor que 0").max(max).nullable());
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Máximo ${max} caracteres`)
+    .transform((v) => (v === "" ? null : v));
+
+export const propertySchema = z
+  .object({
+    title: z.string().trim().min(5, "Mínimo 5 caracteres").max(140, "Máximo 140 caracteres"),
+    description: z.string().trim().max(10000, "Máximo 10.000 caracteres"),
+    operation: z.enum(operations),
+    type: z.enum(propertyTypes),
+    status: z.enum(propertyStatuses),
+    currency: z.enum(currencies),
+    price: z
+      .string()
+      .trim()
+      .transform((v) => Number(v.replace(",", ".")))
+      .pipe(z.number("Ingresa un precio").min(0, "No puede ser negativo").max(99_999_999_999)),
+    common_expenses_clp: optionalInt(1_000_000_000),
+    bedrooms: optionalInt(50),
+    bathrooms: optionalInt(50),
+    parking_spots: optionalInt(50),
+    built_area_m2: optionalDecimal(1_000_000),
+    land_area_m2: optionalDecimal(100_000_000),
+    commune_id: z
+      .string()
+      .trim()
+      .transform((v) => (v === "" ? null : Number(v)))
+      .pipe(z.number().int().positive().nullable()),
+    address: optionalText(200),
+  })
+  .superRefine((value, ctx) => {
+    if (value.currency === "CLP" && !Number.isInteger(value.price)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["price"],
+        message: "En pesos no se admiten decimales",
+      });
+    }
+    if (value.status === "publicada" && value.commune_id === null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["commune_id"],
+        message: "Para publicar, elige la comuna",
+      });
+    }
+  });
+
+export type PropertyInput = z.output<typeof propertySchema>;
+
+export const PROPERTY_FIELDS = [
+  "title",
+  "description",
+  "operation",
+  "type",
+  "status",
+  "currency",
+  "price",
+  "common_expenses_clp",
+  "bedrooms",
+  "bathrooms",
+  "parking_spots",
+  "built_area_m2",
+  "land_area_m2",
+  "commune_id",
+  "address",
+] as const;
+
+// Lee solo los campos esperados de un FormData; lo demas se ignora.
+export function readPropertyForm(formData: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of PROPERTY_FIELDS) {
+    const v = formData.get(key);
+    out[key] = typeof v === "string" ? v : "";
+  }
+  return out;
+}

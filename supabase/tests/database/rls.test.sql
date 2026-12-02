@@ -5,6 +5,9 @@ select * from no_plan();
 -- Perfiles que ya existen por el seed (el total visible para superadmin depende de ellos).
 create temp table _seed_profiles as select count(*)::int as n from public.profiles;
 grant select on _seed_profiles to authenticated;
+-- Propiedades que ya existen en la base de desarrollo (no deben alterar los conteos).
+create temp table _seed_props as select count(*)::int as n from public.properties;
+grant select on _seed_props to authenticated;
 
 -- Usuarios sinteticos. El rol "superadmin" en metadata NO debe tener efecto.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -76,7 +79,7 @@ reset role;
 -- 6. Superadmin.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
-select is((select count(*)::int from public.properties), 3, 'superadmin ve todas las propiedades');
+select is((select count(*)::int from public.properties), 3 + (select n from _seed_props), 'superadmin ve todas las propiedades');
 select is((select count(*)::int from public.clients), 1, 'superadmin ve todos los clientes');
 select is((select count(*)::int from public.profiles), (select n + 4 from _seed_profiles), 'superadmin ve todos los perfiles');
 select lives_ok($$update public.profiles set status = 'disabled' where id = '00000000-0000-0000-0000-0000000000b2'$$, 'superadmin deshabilita usuario');
@@ -126,6 +129,34 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price, currency) values ('00000000-0000-0000-0000-0000000000b1', 'clp-decimal', 'CLP con decimales', 'venta', 'casa', 100.5, 'CLP')$$, '23514', null, 'CLP no admite decimales');
 select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price, status) values ('00000000-0000-0000-0000-0000000000b1', 'sin-comuna', 'Publicada sin comuna', 'venta', 'casa', 1, 'publicada')$$, '23514', null, 'publicada exige comuna');
+
+-- 9. Imagenes: orden, propiedad ajena y limite.
+select set_config('request.jwt.claims', '', true);
+-- La seccion 6b dejo al rol corredor sin permisos de propiedades: se restauran para esta seccion.
+insert into public.role_permissions (role_id, permission_key)
+  select id, 'properties.create' from public.roles where key = 'corredor'
+  on conflict do nothing;
+insert into public.property_images (id, property_id, storage_key, position) values
+  ('30000000-0000-4000-8000-000000000001', '10000000-0000-0000-0000-000000000002', 'properties/p2/i1', 0),
+  ('30000000-0000-4000-8000-000000000002', '10000000-0000-0000-0000-000000000002', 'properties/p2/i2', 1),
+  ('30000000-0000-4000-8000-000000000003', '10000000-0000-0000-0000-000000000002', 'properties/p2/i3', 2),
+  ('30000000-0000-4000-8000-000000000009', '10000000-0000-0000-0000-000000000003', 'properties/p3/i9', 0);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+select lives_ok($$select public.reorder_property_images('10000000-0000-0000-0000-000000000002', array['30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000002']::uuid[])$$, 'dueno reordena sus imagenes');
+select is((select id::text from public.property_images where property_id = '10000000-0000-0000-0000-000000000002' and position = 0), '30000000-0000-4000-8000-000000000003', 'la nueva portada queda en posicion 0');
+select throws_ok($$select public.reorder_property_images('10000000-0000-0000-0000-000000000002', array['30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000001']::uuid[])$$, 'P0001', null, 'lista incompleta se rechaza');
+select throws_ok($$select public.reorder_property_images('10000000-0000-0000-0000-000000000002', array['30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000001']::uuid[])$$, 'P0001', null, 'ids repetidos se rechazan');
+select throws_ok($$select public.reorder_property_images('10000000-0000-0000-0000-000000000003', array['30000000-0000-4000-8000-000000000009']::uuid[])$$, '42501', null, 'BOLA: no reordena imagenes de otro corredor');
+select throws_ok($$insert into public.property_images (property_id, storage_key, position) values ('10000000-0000-0000-0000-000000000003', 'properties/p3/hack', 5)$$, '42501', null, 'BOLA: no agrega imagenes a propiedad ajena');
+select lives_ok($$delete from public.property_images where id = '30000000-0000-4000-8000-000000000009'$$, 'delete ajeno no falla pero no afecta filas');
+reset role;
+select is((select count(*)::int from public.property_images where id = '30000000-0000-4000-8000-000000000009'), 1, 'BOLA: imagen ajena intacta');
+
+insert into public.property_images (property_id, storage_key, position)
+  select '10000000-0000-0000-0000-000000000001', 'properties/p1/i' || g, g from generate_series(0, 59) g;
+select throws_ok($$insert into public.property_images (property_id, storage_key, position) values ('10000000-0000-0000-0000-000000000001', 'properties/p1/extra', 60)$$, 'P0001', null, 'maximo 60 imagenes por propiedad');
 
 select * from finish();
 rollback;

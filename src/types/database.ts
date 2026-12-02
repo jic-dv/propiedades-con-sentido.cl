@@ -1,3 +1,4 @@
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -346,6 +347,9 @@ isOneToOne: false
           Functions: {
             "create_support_ticket":
 { Args: { "p_body": string,"p_subject": string }; Returns: string
+                           },
+"reorder_property_images":
+{ Args: { "p_ids": (string)[],"p_property_id": string }; Returns: undefined
                            },
 "set_role_permissions":
 { Args: { "p_keys": (string)[],"p_role_id": string }; Returns: undefined
