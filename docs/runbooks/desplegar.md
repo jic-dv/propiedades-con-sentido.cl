@@ -66,6 +66,6 @@ Las variables `NEXT_PUBLIC_*` se incrustan al compilar: cambiarlas exige redeplo
 ## Pendientes conocidos
 
 - Limite del formulario de contacto: 8 envios por hora por IP (tabla `contact_attempts`, solo hash del IP, se borra a las 24 h). Depende de `x-forwarded-for` que fija la plataforma: verificar en Vercel que no sea falsificable por el cliente (por verificar). Sin cabecera (local) no limita. Mencionar este tratamiento del IP en la politica de privacidad al revisarla con el abogado.
-- Politica CSP sin definir (hay cabeceras de seguridad basicas en `next.config.ts`).
+- CSP definida en `next.config.ts` sin nonces (los nonces obligan a render dinamico y rompen Cache Components), por lo que permite scripts y estilos en linea; el resto de origenes esta cerrado. Los origenes de R2 salen de `NEXT_PUBLIC_IMAGES_BASE_URL` y `STORAGE_ENDPOINT`: deben estar definidos al construir. Verificada en local solo para la web publica y el login (E2E sin violaciones); la subida de imagenes del panel con R2 real queda por verificar. `CSP_REPORT_ONLY=1` la pasa a modo solo reporte sin tocar codigo. Si se agrega un servicio externo (analitica, mapas, fuentes), hay que sumar su origen.
 - Un slug inexistente responde 200 con `noindex` (limite de Cache Components); revisar "soft 404" en Search Console.
 - Catalogo oficial de regiones y comunas.

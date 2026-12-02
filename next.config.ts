@@ -1,5 +1,41 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+const origin = (value: string | undefined) => {
+  try {
+    return value ? new URL(value).origin : null;
+  } catch {
+    return null;
+  }
+};
+const TURNSTILE = "https://challenges.cloudflare.com";
+// Origenes externos: imagenes publicas (R2) y el endpoint al que el navegador sube con URL firmada.
+const imagesOrigin = origin(process.env.NEXT_PUBLIC_IMAGES_BASE_URL);
+const storageOrigin = origin(process.env.STORAGE_ENDPOINT);
+const httpsSite = process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false;
+
+// CSP sin nonces: los nonces obligan a renderizar todo de forma dinamica y son incompatibles con Cache Components
+// y el prerender de la web publica. Por eso scripts y estilos en linea se permiten ('unsafe-inline'); el resto
+// (origenes, formularios, iframes, objetos, base) queda cerrado. CSP_REPORT_ONLY=1 la deja solo en modo reporte.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: ${imagesOrigin ?? ""}`.trim(),
+  "font-src 'self'",
+  `connect-src 'self' ${TURNSTILE} ${storageOrigin ?? ""}${isDev ? " ws: http://localhost:*" : ""}`.trim(),
+  `frame-src ${TURNSTILE}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(httpsSite && !isDev ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+const cspHeader =
+  process.env.CSP_REPORT_ONLY === "1"
+    ? "Content-Security-Policy-Report-Only"
+    : "Content-Security-Policy";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -9,6 +45,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          { key: cspHeader, value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

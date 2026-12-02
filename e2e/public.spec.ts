@@ -93,3 +93,19 @@ test.describe("limite de envios del formulario de contacto", () => {
     }
   });
 });
+
+test.describe("politica de seguridad de contenido (CSP)", () => {
+  for (const path of ["/", `/propiedades/${SEED_PROPERTY_SLUG}`, "/ingresar"]) {
+    test(`sin violaciones de CSP en ${path}`, async ({ page }) => {
+      const violations: string[] = [];
+      page.on("console", (m) => {
+        if (/content security policy|refused to/i.test(m.text())) violations.push(m.text());
+      });
+      const res = await page.goto(path);
+      expect(res?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+      await page.locator("input[name=captchaToken]").first().waitFor({ state: "attached" });
+      await waitForCaptcha(page, "form");
+      expect(violations).toEqual([]);
+    });
+  }
+});
