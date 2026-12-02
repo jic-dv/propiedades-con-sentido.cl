@@ -155,9 +155,8 @@ export default function SiteHeader({ home }: { home: boolean }) {
             href="/"
             onClick={() => setOpen(false)}
             className="inline-flex min-h-11 items-center"
-            aria-label={home ? "Propiedades con Sentido, inicio" : undefined}
           >
-            {home ? <BrandMark className="size-10" /> : <BrandLogo />}
+            <BrandLogo />
           </Link>
 
           <nav aria-label="Principal" className="hidden md:block">
