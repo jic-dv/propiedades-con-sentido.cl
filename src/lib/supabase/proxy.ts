@@ -7,7 +7,6 @@ import type { Database } from "@/types/database";
 // Rutas que requieren sesion. Es un filtro grueso: la autorizacion real vive en
 // el DAL (src/lib/auth/dal.ts), que se invoca en cada pagina y accion protegida.
 const PROTECTED_PREFIXES = ["/panel"];
-const GUEST_ONLY_PATHS = ["/ingresar", "/registro", "/recuperar-contrasena"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -47,9 +46,9 @@ export async function updateSession(request: NextRequest) {
   if (!isAuthenticated && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
     return redirectTo("/ingresar", `?siguiente=${encodeURIComponent(pathname)}`);
   }
-  if (isAuthenticated && GUEST_ONLY_PATHS.includes(pathname)) {
-    return redirectTo("/panel");
-  }
+  // Las paginas solo para invitados (ingresar, registro...) redirigen al panel desde
+  // el propio componente, tras verificar al usuario contra el servidor: un JWT valido
+  // de un usuario eliminado provocaria un bucle de redirecciones aqui.
 
   return response;
 }

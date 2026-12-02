@@ -1,0 +1,49 @@
+"use client";
+
+import { useActionState } from "react";
+import Field from "@/features/auth/components/field";
+import FormMessage from "@/features/auth/components/form-message";
+import SubmitButton from "@/features/auth/components/submit-button";
+import type { FormState } from "@/shared/types/form-state";
+import { createTicketAction } from "./actions";
+
+const initial: FormState = { ok: false };
+
+export default function NewTicketForm() {
+  const [state, action] = useActionState(createTicketAction, initial);
+  return (
+    <form action={action} className="flex flex-col gap-4" noValidate>
+      <FormMessage ok={state.ok} message={state.message} />
+      <Field
+        name="subject"
+        label="Asunto"
+        required
+        maxLength={140}
+        errors={state.fieldErrors?.subject}
+      />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="body" className="text-sm font-medium">
+          Describe tu consulta
+        </label>
+        <textarea
+          id="body"
+          name="body"
+          required
+          rows={6}
+          maxLength={5000}
+          aria-invalid={state.fieldErrors?.body ? true : undefined}
+          aria-describedby={state.fieldErrors?.body ? "body-error" : undefined}
+          className="border-muted aria-[invalid=true]:border-danger rounded-lg border bg-white p-3"
+        />
+        {state.fieldErrors?.body ? (
+          <p id="body-error" className="text-danger text-sm">
+            {state.fieldErrors.body[0]}
+          </p>
+        ) : null}
+      </div>
+      <div>
+        <SubmitButton pendingLabel="Enviando...">Enviar solicitud</SubmitButton>
+      </div>
+    </form>
+  );
+}

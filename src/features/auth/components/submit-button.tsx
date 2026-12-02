@@ -1,22 +1,20 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { buttonClasses } from "@/shared/components/ui/button";
 
 export default function SubmitButton({
   children,
   pendingLabel,
+  variant = "primary",
 }: {
   children: string;
   pendingLabel: string;
+  variant?: "primary" | "danger" | "secondary";
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      aria-busy={pending}
-      className="min-h-11 rounded-md bg-neutral-900 px-4 text-base font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60"
-    >
+    <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses(variant)}>
       {pending ? pendingLabel : children}
     </button>
   );

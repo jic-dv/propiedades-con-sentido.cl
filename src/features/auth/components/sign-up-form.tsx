@@ -85,7 +85,7 @@ export default function SignUpForm() {
           </span>
         </label>
         {state.fieldErrors?.acceptTerms ? (
-          <p id="acceptTerms-error" className="text-sm text-red-700">
+          <p id="acceptTerms-error" className="text-danger text-sm">
             {state.fieldErrors.acceptTerms[0]}
           </p>
         ) : null}

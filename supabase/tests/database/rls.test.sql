@@ -2,21 +2,27 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select * from no_plan();
 
+-- Perfiles que ya existen por el seed (el total visible para superadmin depende de ellos).
+create temp table _seed_profiles as select count(*)::int as n from public.profiles;
+grant select on _seed_profiles to authenticated;
+
 -- Usuarios sinteticos. El rol "superadmin" en metadata NO debe tener efecto.
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000000a1', 'admin@example.com',  '{"first_name":"Ada","last_name":"Admin","role":"superadmin"}'),
+  ('00000000-0000-0000-0000-0000000000a1', 'ada.test@example.com',  '{"first_name":"Ada","last_name":"Admin","role":"superadmin"}'),
   ('00000000-0000-0000-0000-0000000000b1', 'bruno@example.com',  '{"first_name":"Bruno","last_name":"Uno"}'),
   ('00000000-0000-0000-0000-0000000000b2', 'carla@example.com',  '{"first_name":"Carla","last_name":"Dos"}'),
   ('00000000-0000-0000-0000-0000000000b3', 'pedro@example.com',  '{"first_name":"Pedro","last_name":"Pendiente"}');
 
 -- 1. Registro: perfil pendiente, rol corredor, sin escalada via metadata.
-select is((select status::text from public.profiles where email = 'admin@example.com'), 'pending', 'registro queda pendiente');
-select is((select r.key from public.profiles p join public.roles r on r.id = p.role_id where p.email = 'admin@example.com'), 'corredor', 'metadata no puede asignar rol');
+select is((select status::text from public.profiles where email = 'ada.test@example.com'), 'pending', 'registro queda pendiente');
+select is((select r.key from public.profiles p join public.roles r on r.id = p.role_id where p.email = 'ada.test@example.com'), 'corredor', 'metadata no puede asignar rol');
 
 -- Activar usuarios (backend de confianza).
 update public.profiles set role_id = (select id from public.roles where key = 'superadmin'), status = 'active'
-  where email = 'admin@example.com';
+  where email = 'ada.test@example.com';
 update public.profiles set status = 'active' where email in ('bruno@example.com', 'carla@example.com');
+-- El superadmin de seed se desactiva para que Ada sea el unico superadmin activo.
+update public.profiles set status = 'disabled' where email = 'admin@example.com';
 
 -- Propiedades de prueba (backend de confianza).
 insert into public.properties (id, owner_id, slug, title, operation, type, status, price, currency, commune_id) values
@@ -72,12 +78,42 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 select is((select count(*)::int from public.properties), 3, 'superadmin ve todas las propiedades');
 select is((select count(*)::int from public.clients), 1, 'superadmin ve todos los clientes');
-select is((select count(*)::int from public.profiles), 4, 'superadmin ve todos los perfiles');
+select is((select count(*)::int from public.profiles), (select n + 4 from _seed_profiles), 'superadmin ve todos los perfiles');
 select lives_ok($$update public.profiles set status = 'disabled' where id = '00000000-0000-0000-0000-0000000000b2'$$, 'superadmin deshabilita usuario');
 select throws_ok($$update public.profiles set status = 'disabled' where id = '00000000-0000-0000-0000-0000000000a1'$$, 'P0001', null, 'no se puede deshabilitar al ultimo superadmin');
 select throws_ok($$delete from public.roles where key = 'superadmin'$$, 'P0001', null, 'rol de sistema no se elimina');
 select throws_ok($$insert into public.role_permissions (role_id, permission_key) select id, 'users.read' from public.roles where key = 'superadmin'$$, 'P0001', null, 'superadmin no se edita');
 reset role;
+
+-- 6b. set_role_permissions: atomico y sujeto a roles.manage.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select lives_ok($$select public.set_role_permissions((select id from public.roles where key = 'corredor'), array['clients.manage_own','support.create'])$$, 'superadmin reemplaza permisos de un rol');
+select is((select count(*)::int from public.role_permissions rp join public.roles r on r.id = rp.role_id where r.key = 'corredor'), 2, 'permisos reemplazados');
+select throws_ok($$select public.set_role_permissions((select id from public.roles where key = 'corredor'), array['permiso.inexistente'])$$, '23503', null, 'clave de permiso inexistente falla');
+select is((select count(*)::int from public.role_permissions rp join public.roles r on r.id = rp.role_id where r.key = 'corredor'), 2, 'fallo es atomico: permisos previos intactos');
+select throws_ok($$select public.set_role_permissions((select id from public.roles where key = 'superadmin'), array['users.read'])$$, 'P0001', null, 'no se editan permisos de superadmin');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+select is((select count(*)::int from (select public.set_role_permissions((select id from public.roles where key = 'corredor'), array[]::text[])) x), 1, 'corredor ejecuta la funcion pero RLS no borra nada');
+reset role;
+select is((select count(*)::int from public.role_permissions rp join public.roles r on r.id = rp.role_id where r.key = 'corredor'), 2, 'corredor no pudo vaciar permisos');
+
+-- 6c. create_support_ticket: atomico y sujeto a RLS.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+select lives_ok($$select public.create_support_ticket('Consulta de prueba', 'Mensaje inicial')$$, 'corredor crea ticket');
+select is((select count(*)::int from public.support_messages), 1, 'ticket creado con su primer mensaje');
+select throws_ok($$select public.create_support_ticket('ab', 'mensaje')$$, '23514', null, 'asunto demasiado corto falla');
+select is((select count(*)::int from public.support_tickets), 1, 'fallo atomico: no queda ticket huerfano');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b3","role":"authenticated"}', true);
+select throws_ok($$select public.create_support_ticket('Pendiente intenta', 'mensaje')$$, '42501', null, 'usuario pendiente no crea tickets');
+select is((select count(*)::int from public.support_tickets), 0, 'pendiente no ve tickets ajenos');
+reset role;
+select set_config('request.jwt.claims', '', true);
 
 -- 7. Usuario deshabilitado pierde el acceso.
 set local role authenticated;

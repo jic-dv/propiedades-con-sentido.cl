@@ -1,21 +1,36 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import FormMessage from "@/features/auth/components/form-message";
 import { requireActiveUser } from "@/lib/auth/dal";
+import PageHeader from "@/shared/components/ui/page-header";
 
-export const metadata: Metadata = { title: "Panel" };
+export const metadata: Metadata = { title: "Resumen" };
 
-async function Greeting() {
-  const user = await requireActiveUser();
-  return <h1 className="text-2xl font-semibold">Hola, {user.firstName}</h1>;
+async function Notice({ searchParams }: { searchParams: PageProps<"/panel">["searchParams"] }) {
+  const { motivo } = await searchParams;
+  if (motivo !== "sin-permiso") return null;
+  return <FormMessage ok={false} message="No tienes permiso para acceder a esa sección." />;
 }
 
-export default function Page() {
+async function Header() {
+  const user = await requireActiveUser();
   return (
-    <main className="flex-1 px-4 py-8">
-      <Suspense fallback={<div className="h-8" aria-hidden />}>
-        <Greeting />
+    <PageHeader
+      title={`Hola, ${user.firstName}`}
+      description="Aquí verás las estadísticas de tus propiedades y clientes."
+    />
+  );
+}
+
+export default function Page({ searchParams }: PageProps<"/panel">) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Suspense>
+        <Notice searchParams={searchParams} />
       </Suspense>
-      <p className="mt-2 text-neutral-700">El panel se construye en los siguientes pasos.</p>
-    </main>
+      <Suspense fallback={<div className="h-14" aria-hidden />}>
+        <Header />
+      </Suspense>
+    </div>
   );
 }

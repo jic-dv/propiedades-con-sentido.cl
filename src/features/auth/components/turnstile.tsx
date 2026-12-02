@@ -71,7 +71,7 @@ export default function Turnstile({ resetSignal }: { resetSignal: unknown }) {
       <div ref={containerRef} className="min-h-[65px]" />
       <input type="hidden" name="captchaToken" value={token} />
       {failed ? (
-        <p id={errorId} role="alert" className="text-sm text-red-700">
+        <p id={errorId} role="alert" className="text-danger text-sm">
           No se pudo cargar la verificación. Recarga la página e inténtalo de nuevo.
         </p>
       ) : null}

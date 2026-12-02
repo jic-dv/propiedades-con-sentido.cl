@@ -1,0 +1,15 @@
+export type NavItem = {
+  href: string;
+  label: string;
+  /** Basta con tener uno de estos permisos. Sin permisos: visible para todo usuario activo. */
+  anyOf?: string[];
+};
+
+// Solo se listan paginas que existen. El menu es comodidad de UI: cada pagina y
+// accion vuelve a verificar el permiso en el servidor.
+export const NAV_ITEMS: NavItem[] = [
+  { href: "/panel", label: "Resumen" },
+  { href: "/panel/usuarios", label: "Usuarios", anyOf: ["users.read"] },
+  { href: "/panel/roles", label: "Roles y permisos", anyOf: ["roles.manage"] },
+  { href: "/panel/soporte", label: "Soporte", anyOf: ["support.create", "support.manage"] },
+];

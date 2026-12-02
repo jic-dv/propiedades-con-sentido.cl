@@ -11,14 +11,9 @@ import {
   verifyLinkSchema,
 } from "@/lib/auth/schemas";
 import { createClient } from "@/lib/supabase/server";
+import type { FormState } from "@/shared/types/form-state";
 
-export type FormState = {
-  ok: boolean;
-  message?: string;
-  fieldErrors?: Record<string, string[]>;
-  // Valores no sensibles para repoblar el formulario tras un error.
-  values?: Record<string, string>;
-};
+export type { FormState };
 
 function readForm(formData: FormData): Record<string, string> {
   const out: Record<string, string> = {};

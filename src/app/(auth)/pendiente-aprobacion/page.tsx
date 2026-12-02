@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutAction } from "@/features/auth/actions";
 import { getAuthUser } from "@/lib/auth/dal";
+import { buttonClasses } from "@/shared/components/ui/button";
 
 export const metadata: Metadata = { title: "Cuenta pendiente de aprobación" };
 
@@ -16,13 +17,11 @@ async function Status() {
     <>
       <p>
         Hola, {user.firstName}. Tu correo está confirmado. Un administrador debe aprobar tu cuenta
-        antes de que puedas usar el panel. Te avisaremos cuando esté lista.
+        antes de que puedas usar el panel. Vuelve a ingresar más tarde: cuando esté aprobada,
+        entrarás directo al panel.
       </p>
       <form action={signOutAction}>
-        <button
-          type="submit"
-          className="min-h-11 rounded-md border border-neutral-900 px-4 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-        >
+        <button type="submit" className={buttonClasses("secondary")}>
           Cerrar sesión
         </button>
       </form>

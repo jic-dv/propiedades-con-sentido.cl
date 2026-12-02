@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import RedirectIfSignedIn from "@/features/auth/components/redirect-if-signed-in";
 import FormMessage from "@/features/auth/components/form-message";
 import SignInForm from "@/features/auth/components/sign-in-form";
 import { safeNextPath } from "@/lib/auth/safe-redirect";
@@ -34,6 +35,9 @@ export default function Page({ searchParams }: PageProps<"/ingresar">) {
   return (
     <>
       <h1 className="text-2xl font-semibold">Ingresar al panel</h1>
+      <Suspense>
+        <RedirectIfSignedIn />
+      </Suspense>
       <Suspense>
         <SignIn searchParams={searchParams} />
       </Suspense>

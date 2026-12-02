@@ -24,16 +24,16 @@ export default function Field({ name, label, hint, errors, className, ...input }
         name={name}
         aria-invalid={errors?.length ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className={`min-h-11 rounded-md border border-neutral-400 bg-white px-3 text-base text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 aria-[invalid=true]:border-red-700 ${className ?? ""}`}
+        className={`border-muted text-ink aria-[invalid=true]:border-danger min-h-11 rounded-lg border bg-white px-3 text-base ${className ?? ""}`}
         {...input}
       />
       {hint ? (
-        <p id={hintId} className="text-sm text-neutral-600">
+        <p id={hintId} className="text-muted text-sm">
           {hint}
         </p>
       ) : null}
       {errors?.length ? (
-        <p id={errorId} className="text-sm text-red-700">
+        <p id={errorId} className="text-danger text-sm">
           {errors[0]}
         </p>
       ) : null}

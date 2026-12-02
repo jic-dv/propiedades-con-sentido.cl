@@ -344,7 +344,12 @@ isOneToOne: false
                 }
           }
           Functions: {
-            [_ in never]: never
+            "create_support_ticket":
+{ Args: { "p_body": string,"p_subject": string }; Returns: string
+                           },
+"set_role_permissions":
+{ Args: { "p_keys": (string)[],"p_role_id": string }; Returns: undefined
+                           }
           }
           Enums: {
             "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"oficina"|"local"|"bodega"|"estacionamiento","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado"
