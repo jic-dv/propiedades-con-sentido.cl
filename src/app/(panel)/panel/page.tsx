@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { LuArrowUpRight } from "react-icons/lu";
 import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
@@ -23,13 +24,27 @@ async function Notice({ searchParams }: { searchParams: PageProps<"/panel">["sea
 function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
   const body = (
     <>
-      <span className="text-3xl font-semibold tabular-nums">{value.toLocaleString("es-CL")}</span>
-      <span className="text-muted text-sm">{label}</span>
+      <span className="font-display text-ink text-4xl tabular-nums">
+        {value.toLocaleString("es-CL")}
+      </span>
+      <span className="text-muted flex items-center gap-1.5 text-sm">
+        {label}
+        {href ? (
+          <LuArrowUpRight
+            aria-hidden="true"
+            className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100"
+          />
+        ) : null}
+      </span>
     </>
   );
-  const cls = "border-line shadow-card flex flex-col gap-1 rounded-xl border bg-white p-4";
+  const cls =
+    "border-line shadow-card group flex flex-col gap-1 rounded-2xl border bg-white p-5 transition-[transform,box-shadow,border-color] duration-300";
   return href ? (
-    <Link href={href} className={`${cls} hover:bg-surface-2`}>
+    <Link
+      href={href}
+      className={`${cls} hover:border-brand-blue/40 hover:shadow-soft hover:-translate-y-0.5`}
+    >
       {body}
     </Link>
   ) : (
@@ -98,7 +113,7 @@ async function Dashboard() {
       />
       {propCounts ? (
         <section aria-labelledby="props" className="flex flex-col gap-3">
-          <h2 id="props" className="text-lg font-semibold">
+          <h2 id="props" className="font-display text-ink text-xl">
             Propiedades
           </h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -121,7 +136,7 @@ async function Dashboard() {
       {latestRequests ? (
         <section aria-labelledby="requests" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="requests" className="flex items-center gap-2 text-lg font-semibold">
+            <h2 id="requests" className="font-display text-ink flex items-center gap-2 text-xl">
               Solicitudes de propiedades
               {newRequests ? (
                 <span className="bg-accent rounded-full px-2.5 py-0.5 text-xs font-medium text-white">
@@ -139,7 +154,7 @@ async function Dashboard() {
           {latestRequests.rows.length ? (
             <RequestTable rows={latestRequests.rows} showBroker={global} />
           ) : (
-            <p className="border-line text-muted rounded-lg border border-dashed p-6 text-center text-sm">
+            <p className="border-line text-muted rounded-2xl border border-dashed p-6 text-center text-sm">
               Aún no hay solicitudes. Cuando alguien consulte por una propiedad, aparecerá aquí.
             </p>
           )}
@@ -147,7 +162,7 @@ async function Dashboard() {
       ) : null}
       {clientCounts ? (
         <section aria-labelledby="clients" className="flex flex-col gap-3">
-          <h2 id="clients" className="text-lg font-semibold">
+          <h2 id="clients" className="font-display text-ink text-xl">
             Clientes
           </h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -169,7 +184,7 @@ async function Dashboard() {
       ) : null}
       {brokers ? (
         <section aria-labelledby="team" className="flex flex-col gap-3">
-          <h2 id="team" className="text-lg font-semibold">
+          <h2 id="team" className="font-display text-ink text-xl">
             Equipo
           </h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -179,7 +194,7 @@ async function Dashboard() {
       ) : null}
       <section aria-labelledby="recent" className="flex max-w-3xl flex-col gap-3">
         <div className="flex items-baseline justify-between">
-          <h2 id="recent" className="text-lg font-semibold">
+          <h2 id="recent" className="font-display text-ink text-xl">
             Actividad reciente
           </h2>
           <Link href="/panel/actividad" className="text-sm underline">

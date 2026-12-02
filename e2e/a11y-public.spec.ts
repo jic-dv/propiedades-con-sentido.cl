@@ -10,7 +10,6 @@ const PAGES = [
   "/terminos",
   "/privacidad",
   "/ingresar",
-  "/recuperar-contrasena",
 ];
 
 for (const path of PAGES) {

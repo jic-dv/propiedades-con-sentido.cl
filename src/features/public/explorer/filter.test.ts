@@ -45,7 +45,7 @@ const list = [
   }),
   prop({
     slug: "campo",
-    type: "campo",
+    type: "agricola",
     title: "Campo frente al canal",
     land_area_m2: 127_500,
     features: ["vista_al_mar", "agua"],

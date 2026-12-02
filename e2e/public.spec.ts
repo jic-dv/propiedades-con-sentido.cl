@@ -27,7 +27,7 @@ test.describe("web publica", () => {
     await expect(casa).toBeVisible();
 
     // Operacion, caracteristica y superficie en hectareas.
-    await section.getByRole("button", { name: /^Arriendo/ }).click();
+    await section.getByRole("button", { name: /^Arriendo \d/ }).click();
     await expect(casa).toHaveCount(0);
     await section.getByRole("button", { name: /^Todas/ }).click();
     await section.getByRole("button", { name: /^Ver \d+ más$/ }).click();

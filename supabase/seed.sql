@@ -88,7 +88,7 @@ insert into public.properties (
 (
   '00000000-0000-4000-8000-00000000c001', 'campo-demo-seed',
   'Campo de demostración con frente de playa en Chiloé',
-  'Propiedad de prueba para desarrollo. No es un aviso real.', 'venta', 'campo', 'publicada',
+  'Propiedad de prueba para desarrollo. No es un aviso real.', 'venta', 'agricola', 'publicada',
   540000000, 'CLP', null, null, null, null, 127500, 10204,
   '{"agua": true, "vista_al_mar": true, "frente_playa": true, "bosque_nativo": true}',
   '[{"label": "Frente de playa", "value": "250 metros"}, {"label": "Castro", "value": "30 minutos"}]'
@@ -116,7 +116,7 @@ insert into public.properties (
   E'Casa ficticia de prueba para desarrollo. No es un aviso real.\n\nAmplios espacios luminosos, living con ventanales hacia el lago, cocina equipada y terraza de madera para disfrutar los atardeceres. Rodeada de jardín y con acceso pavimentado.\n\nIdeal para vivir todo el año o como segunda vivienda. Cercana a servicios y a la costanera.',
   'venta', 'casa', 'publicada', 185000000, 'CLP',
   null, 4, 3, 2, 180, 1200,
-  1, 2, 2018, 'Norte', '1234-56',
+  1, 2, 2018, 'N', '1234-56',
   10201, 'Calle Ficticia 123', -42.4720, -73.7640,
   '{"agua": true, "electricidad": true, "gas": true, "internet": true, "living": true, "comedor": true, "cocina_equipada": true, "closets": true, "logia": true, "calefaccion": true, "jardin": true, "terraza": true, "quincho": true, "bodega": true, "vista_al_mar": true, "orilla_lago": true, "acceso_pavimentado": true, "apto_credito": true}',
   '[{"label": "Distancia a Castro centro", "value": "5 minutos"}, {"label": "Tipo de calefacción", "value": "Estufa a pellet"}, {"label": "Pavimento", "value": "Piso flotante"}]'

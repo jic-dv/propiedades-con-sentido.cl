@@ -32,25 +32,32 @@ import {
   LuWaves,
   LuWifi,
   LuZap,
+  LuCheck,
   LuArmchair,
   LuSailboat,
 } from "react-icons/lu";
 import type { PropertyType } from "@/features/properties/constants";
 import type { FeatureKey } from "@/features/properties/features";
 
-export const TYPE_ICON: Record<PropertyType, IconType> = {
+/** Incluye `local` y `campo`: valores antiguos del enum que ya no se ofrecen pero pueden existir en datos viejos. */
+export const TYPE_ICON: Record<PropertyType | "local" | "campo", IconType> = {
+  local: LuStore,
+  campo: LuTractor,
   casa: LuHouse,
   departamento: LuBuilding2,
   terreno: LuLandPlot,
   parcela: LuTrees,
-  campo: LuTractor,
+  agricola: LuTractor,
+  sitio: LuLandPlot,
+  sepultura: LuFlower2,
   oficina: LuBriefcaseBusiness,
-  local: LuStore,
+  local_comercial: LuStore,
   bodega: LuWarehouse,
   estacionamiento: LuCar,
 };
 
-export const FEATURE_ICON: Record<FeatureKey, IconType> = {
+/** Iconos de las caracteristicas mas conocidas; el resto usa `FEATURE_FALLBACK_ICON`. */
+export const FEATURE_ICON: Partial<Record<FeatureKey, IconType>> = {
   agua: LuDroplet,
   electricidad: LuZap,
   gas: LuFlame,
@@ -79,3 +86,5 @@ export const FEATURE_ICON: Record<FeatureKey, IconType> = {
   acepta_mascotas: LuPawPrint,
   apto_credito: LuHandCoins,
 };
+
+export const FEATURE_FALLBACK_ICON: IconType = LuCheck;

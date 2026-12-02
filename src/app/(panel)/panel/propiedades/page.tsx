@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { inputClass } from "@/shared/components/ui/input-class";
+import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
@@ -90,50 +92,36 @@ async function PropertyList({
           <label htmlFor="q" className="text-sm font-medium">
             Buscar
           </label>
-          <input
-            id="q"
-            name="q"
-            defaultValue={q}
-            placeholder="Título"
-            className="border-muted min-h-11 rounded-lg border bg-white px-3"
-          />
+          <input id="q" name="q" defaultValue={q} placeholder="Título" className={inputClass} />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="estado" className="text-sm font-medium">
             Estado
           </label>
-          <select
+          <SelectInput
             id="estado"
             name="estado"
             defaultValue={estado ?? ""}
-            className="border-muted min-h-11 rounded-lg border bg-white px-3"
-          >
-            <option value="">Todos</option>
-            {propertyStatuses.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Todos" },
+              ...propertyStatuses.map((s) => ({ value: s, label: `${STATUS_LABEL[s]}` })),
+            ]}
+          />
         </div>
         {all ? (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="corredor" className="text-sm font-medium">
               Corredor
             </label>
-            <select
+            <SelectInput
               id="corredor"
               name="corredor"
               defaultValue={corredor ?? ""}
-              className="border-muted min-h-11 rounded-lg border bg-white px-3"
-            >
-              <option value="">Todos</option>
-              {brokers.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.first_name} {b.last_name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Todos" },
+                ...brokers.map((b) => ({ value: b.id, label: `${b.first_name} ${b.last_name}` })),
+              ]}
+            />
           </div>
         ) : null}
         <button type="submit" className={buttonClasses("secondary")}>
@@ -145,11 +133,11 @@ async function PropertyList({
       </form>
 
       {!rows?.length ? (
-        <p className="border-line text-muted rounded-lg border border-dashed p-8 text-center">
+        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
           No hay propiedades con estos filtros.
         </p>
       ) : vista === "tabla" ? (
-        <div className="border-line overflow-x-auto rounded-xl border bg-white">
+        <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Propiedades</caption>
             <thead className="bg-surface-2 text-muted">
@@ -217,7 +205,7 @@ async function PropertyList({
             return (
               <li
                 key={r.id}
-                className="border-line shadow-card overflow-hidden rounded-xl border bg-white"
+                className="border-line shadow-card shadow-card overflow-hidden rounded-2xl border bg-white"
               >
                 {cover ? (
                   <PropertyImage

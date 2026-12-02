@@ -1,5 +1,7 @@
 "use client";
 
+import { inputClass } from "@/shared/components/ui/input-class";
+import SelectInput from "@/shared/components/ui/select-input";
 import { useActionState } from "react";
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
@@ -35,7 +37,7 @@ function TextArea({
         maxLength={max}
         defaultValue={value}
         aria-invalid={errors?.length ? true : undefined}
-        className="border-muted rounded-lg border bg-white p-3 text-base"
+        className={`${inputClass} py-2.5`}
       />
       {errors?.length ? <p className="text-danger text-sm">{errors[0]}</p> : null}
     </div>
@@ -58,7 +60,6 @@ export default function ClientForm({
   const [state, formAction] = useActionState(action, initial);
   const v = (k: string) => state.values?.[k] ?? values[k] ?? "";
   const err = (k: string) => state.fieldErrors?.[k];
-  const selectClass = "border-muted min-h-11 rounded-lg border bg-white px-3 text-base";
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
@@ -103,36 +104,28 @@ export default function ClientForm({
           <label htmlFor="status" className="text-sm font-medium">
             Estado
           </label>
-          <select
+          <SelectInput
             id="status"
             name="status"
             defaultValue={v("status") || "nuevo"}
-            className={selectClass}
-          >
-            {clientStatuses.map((s) => (
-              <option key={s} value={s}>
-                {CLIENT_STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
+            options={[
+              ...clientStatuses.map((s) => ({ value: s, label: `${CLIENT_STATUS_LABEL[s]}` })),
+            ]}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="property_id" className="text-sm font-medium">
             Propiedad de interés
           </label>
-          <select
+          <SelectInput
             id="property_id"
             name="property_id"
             defaultValue={v("property_id")}
-            className={selectClass}
-          >
-            <option value="">Ninguna</option>
-            {properties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Ninguna" },
+              ...properties.map((p) => ({ value: p.id, label: `${p.title}` })),
+            ]}
+          />
         </div>
       </div>
       <TextArea

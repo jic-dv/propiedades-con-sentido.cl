@@ -24,7 +24,7 @@ export default function RequestTable({
   showBroker: boolean;
 }) {
   return (
-    <div className="border-line overflow-x-auto rounded-xl border bg-white">
+    <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Solicitudes de propiedades</caption>
         <thead className="bg-surface-2 text-muted">

@@ -11,7 +11,7 @@ export async function waitForCaptcha(page: Page, scope = "form") {
 export async function login(page: Page, email: string, password: string) {
   await page.goto("/ingresar");
   await page.getByLabel("Correo electrónico").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await waitForCaptcha(page);
   await page.getByRole("button", { name: "Ingresar" }).click();
 }

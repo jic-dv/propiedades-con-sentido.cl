@@ -1,14 +1,16 @@
-export const operations = ["venta", "arriendo"] as const;
+export const operations = ["venta", "arriendo", "arriendo_temporal"] as const;
 export const propertyTypes = [
   "casa",
   "departamento",
-  "terreno",
   "parcela",
-  "campo",
   "oficina",
-  "local",
-  "bodega",
+  "terreno",
+  "local_comercial",
+  "sepultura",
+  "sitio",
+  "agricola",
   "estacionamiento",
+  "bodega",
 ] as const;
 export const propertyStatuses = [
   "borrador",
@@ -18,25 +20,48 @@ export const propertyStatuses = [
   "arrendada",
   "archivada",
 ] as const;
-export const currencies = ["CLP", "UF", "USD"] as const;
+// En la creacion solo se ofrecen pesos y UF; USD se conserva para propiedades ya guardadas.
+export const currencies = ["CLP", "UF"] as const;
+export const storedCurrencies = ["CLP", "UF", "USD"] as const;
 
 export type Operation = (typeof operations)[number];
 export type PropertyType = (typeof propertyTypes)[number];
 export type PropertyStatus = (typeof propertyStatuses)[number];
-export type Currency = (typeof currencies)[number];
+export type Currency = (typeof storedCurrencies)[number];
 
-export const OPERATION_LABEL: Record<Operation, string> = { venta: "Venta", arriendo: "Arriendo" };
-export const TYPE_LABEL: Record<PropertyType, string> = {
+export const OPERATION_LABEL: Record<Operation, string> = {
+  venta: "Venta",
+  arriendo: "Arriendo",
+  arriendo_temporal: "Arriendo temporal",
+};
+
+// Incluye "local" y "campo" (valores antiguos del enum) por si queda alguna fila sin migrar.
+export const TYPE_LABEL: Record<PropertyType | "local" | "campo", string> = {
   casa: "Casa",
   departamento: "Departamento",
-  terreno: "Terreno",
   parcela: "Parcela",
-  campo: "Campo",
   oficina: "Oficina",
-  local: "Local",
-  bodega: "Bodega",
+  terreno: "Terreno",
+  local_comercial: "Local comercial",
+  sepultura: "Sepultura",
+  sitio: "Sitio",
+  agricola: "Agrícola",
   estacionamiento: "Estacionamiento",
+  bodega: "Bodega",
+  local: "Local",
+  campo: "Campo",
 };
+
+/** Tipos que se venden por superficie de terreno y no por superficie construida. */
+export const LAND_TYPES: ReadonlySet<string> = new Set([
+  "terreno",
+  "parcela",
+  "sitio",
+  "agricola",
+  "campo",
+  "sepultura",
+]);
+
 export const STATUS_LABEL: Record<PropertyStatus, string> = {
   borrador: "Borrador",
   publicada: "Publicada",

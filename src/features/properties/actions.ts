@@ -8,9 +8,11 @@ import { requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/shared/lib/slug";
 import type { FormState } from "@/shared/types/form-state";
-import { propertySchema, readPropertyForm } from "./schema";
+import { toRow } from "./mapping";
+import { issuesByPath, propertyPayloadSchema } from "./payload";
 
 const GENERIC = "No se pudo guardar. Inténtalo de nuevo.";
+const REVIEW = "Revisa los datos marcados en rojo.";
 
 function dbMessage(error: { code?: string }): string {
   if (error.code === "42501")
@@ -19,62 +21,97 @@ function dbMessage(error: { code?: string }): string {
   return GENERIC;
 }
 
-export async function createPropertyAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+/**
+ * Crea o actualiza una propiedad a partir del payload agrupado por pasos (campo `payload`, JSON).
+ * `intent`: "save" guarda y "photos" guarda y lleva a subir las fotos de la propiedad.
+ * Las imagenes se suben despues, ya con el id de la propiedad.
+ */
+export async function savePropertyAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requirePermission("properties.create");
-  const raw = readPropertyForm(formData);
-  const parsed = propertySchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors, values: raw };
-  }
 
-  // El sufijo aleatorio evita colisiones entre titulos iguales sin consultar antes (sin carrera).
-  const slug = `${slugify(parsed.data.title) || "propiedad"}-${randomBytes(3).toString("hex")}`;
+  let json: unknown;
+  try {
+    json = JSON.parse(String(formData.get("payload") ?? ""));
+  } catch {
+    return { ok: false, message: GENERIC };
+  }
+  const parsed = propertyPayloadSchema.safeParse(json);
+  if (!parsed.success) {
+    return { ok: false, message: REVIEW, fieldErrors: issuesByPath(parsed.error) };
+  }
+  const payload = parsed.data;
+  const rawId = formData.get("id");
+  const id = rawId ? z.uuid().safeParse(rawId) : null;
+  if (id && !id.success) return { ok: false, message: GENERIC };
+  const intent = formData.get("intent") === "photos" ? "photos" : "save";
+
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("properties")
-    .insert({ ...parsed.data, slug, owner_id: user.id })
+
+  // La comuna debe pertenecer a la region elegida.
+  const { data: commune } = await supabase
+    .from("communes")
     .select("id")
-    .single();
-  if (error || !data) return { ok: false, message: dbMessage(error ?? {}), values: raw };
-
-  revalidatePath("/panel/propiedades");
-  updateTag("properties");
-  // Tras crear se va al editor para subir las imagenes.
-  redirect(`/panel/propiedades/${data.id}`);
-}
-
-export async function updatePropertyAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  await requirePermission("properties.create");
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) return { ok: false, message: GENERIC };
-
-  const raw = readPropertyForm(formData);
-  const parsed = propertySchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors, values: raw };
+    .eq("id", payload.location.communeId ?? -1)
+    .eq("region_id", payload.location.regionId ?? -1)
+    .maybeSingle();
+  if (!commune) {
+    return {
+      ok: false,
+      message: REVIEW,
+      fieldErrors: { "location.communeId": ["Elige una comuna de la región"] },
+    };
   }
 
-  const supabase = await createClient();
-  // La RLS limita la actualizacion al dueno (o a quien gestiona todas). Sin filas afectadas = sin acceso.
-  const { data, error } = await supabase
-    .from("properties")
-    .update(parsed.data)
-    .eq("id", id.data)
-    .is("deleted_at", null)
-    .select("id");
-  if (error) return { ok: false, message: dbMessage(error), values: raw };
-  if (!data?.length) return { ok: false, message: "Propiedad no encontrada.", values: raw };
+  // El cliente vinculado debe ser uno al que el usuario tiene acceso (la RLS filtra el resto).
+  if (payload.main.customerId) {
+    const { data: customer } = await supabase
+      .from("clients")
+      .select("id")
+      .eq("id", payload.main.customerId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (!customer) {
+      return {
+        ok: false,
+        message: REVIEW,
+        fieldErrors: { "main.customerId": ["Elige un cliente de tu cartera"] },
+      };
+    }
+  }
+
+  const row = toRow(payload);
+  let propertyId: string;
+
+  if (id?.success) {
+    // La RLS limita la actualizacion al dueno (o a quien gestiona todas). Sin filas = sin acceso.
+    const { data, error } = await supabase
+      .from("properties")
+      .update(row)
+      .eq("id", id.data)
+      .is("deleted_at", null)
+      .select("id");
+    if (error) return { ok: false, message: dbMessage(error) };
+    if (!data?.length) return { ok: false, message: "Propiedad no encontrada." };
+    propertyId = id.data;
+  } else {
+    // El sufijo aleatorio evita colisiones entre titulos iguales sin consultar antes (sin carrera).
+    const slug = `${slugify(payload.main.title) || "propiedad"}-${randomBytes(3).toString("hex")}`;
+    const { data, error } = await supabase
+      .from("properties")
+      .insert({ ...row, slug, owner_id: user.id })
+      .select("id")
+      .single();
+    if (error || !data) return { ok: false, message: dbMessage(error ?? {}) };
+    propertyId = data.id;
+  }
 
   revalidatePath("/panel/propiedades");
+  revalidatePath(`/panel/propiedades/${propertyId}`);
   updateTag("properties");
-  revalidatePath(`/panel/propiedades/${id.data}`);
-  return { ok: true, message: "Cambios guardados.", values: raw };
+
+  if (intent === "photos") redirect(`/panel/propiedades/${propertyId}?tab=fotos`);
+  if (!id) redirect(`/panel/propiedades/${propertyId}`);
+  return { ok: true, message: "Cambios guardados." };
 }
 
 export async function deletePropertyAction(

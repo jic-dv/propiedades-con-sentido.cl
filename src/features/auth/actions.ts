@@ -3,12 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeNextPath } from "@/lib/auth/safe-redirect";
-import {
-  requestResetSchema,
-  signInSchema,
-  updatePasswordSchema,
-  verifyLinkSchema,
-} from "@/lib/auth/schemas";
+import { signInSchema, updatePasswordSchema, verifyLinkSchema } from "@/lib/auth/schemas";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
 
@@ -85,32 +80,6 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   if (profile.status === "pending") redirect("/pendiente-aprobacion");
 
   redirect(safeNextPath(raw.siguiente));
-}
-
-export async function requestPasswordResetAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const raw = readForm(formData);
-  const parsed = requestResetSchema.safeParse(raw);
-  if (!parsed.success) return invalid(parsed.error, raw);
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    captchaToken: captchaToken(raw),
-  });
-
-  if (error?.code === "captcha_failed") return { ok: false, message: CAPTCHA_ERROR };
-  if (error?.status === 429 || error?.code === "over_request_rate_limit") {
-    return { ok: false, message: RATE_LIMIT_ERROR };
-  }
-
-  // Misma respuesta exista o no la cuenta, y tambien ante errores internos.
-  return {
-    ok: true,
-    message:
-      "Si el correo está registrado, te enviamos las instrucciones para restablecer tu contraseña.",
-  };
 }
 
 export async function verifyLinkAction(_prev: FormState, formData: FormData): Promise<FormState> {

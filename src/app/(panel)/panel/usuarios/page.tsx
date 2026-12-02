@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { inputClass } from "@/shared/components/ui/input-class";
+import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -62,31 +64,21 @@ async function UsersList({
           <label htmlFor="q" className="text-sm font-medium">
             Buscar por nombre o correo
           </label>
-          <input
-            id="q"
-            name="q"
-            defaultValue={q}
-            maxLength={80}
-            className="border-muted min-h-11 w-64 rounded-lg border bg-white px-3"
-          />
+          <input id="q" name="q" defaultValue={q} maxLength={80} className={`${inputClass} w-64`} />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="estado" className="text-sm font-medium">
             Estado
           </label>
-          <select
+          <SelectInput
             id="estado"
             name="estado"
             defaultValue={estado ?? ""}
-            className="border-muted min-h-11 rounded-lg border bg-white px-3"
-          >
-            <option value="">Todos</option>
-            {statusFilterValues.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Todos" },
+              ...statusFilterValues.map((s) => ({ value: s, label: `${STATUS_LABEL[s]}` })),
+            ]}
+          />
         </div>
         <button type="submit" className={buttonClasses("secondary")}>
           Filtrar
@@ -99,11 +91,11 @@ async function UsersList({
       {error ? <FormMessage ok={false} message="No se pudo cargar la lista." /> : null}
 
       {!users?.length ? (
-        <p className="border-line text-muted rounded-lg border border-dashed p-8 text-center">
+        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
           No hay usuarios que coincidan con el filtro.
         </p>
       ) : vista === "tabla" ? (
-        <div className="border-line overflow-x-auto rounded-xl border bg-white">
+        <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Usuarios registrados</caption>
             <thead className="bg-surface-2 text-muted">
@@ -149,7 +141,10 @@ async function UsersList({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {users.map((u) => (
-            <li key={u.id} className="border-line shadow-card rounded-xl border bg-white p-4">
+            <li
+              key={u.id}
+              className="border-line shadow-card shadow-card rounded-2xl border bg-white p-4"
+            >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <Link href={`${BASE}/${u.id}`} className="font-medium underline">
                   {u.first_name} {u.last_name}

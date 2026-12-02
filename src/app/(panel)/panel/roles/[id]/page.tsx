@@ -39,14 +39,17 @@ async function RoleEditor({ params }: { params: PageProps<"/panel/roles/[id]">["
       />
 
       {isSuperadmin ? (
-        <p className="border-line rounded-xl border bg-white p-5">
+        <p className="border-line shadow-card rounded-2xl border bg-white p-5">
           El superadministrador tiene todos los permisos de forma implícita y no se puede editar.
         </p>
       ) : (
         <ActionForm action={updateRolePermissionsAction} className="flex flex-col gap-5">
           <input type="hidden" name="roleId" value={role.id} />
           {groups.map((g) => (
-            <fieldset key={g.prefix} className="border-line rounded-xl border bg-white p-5">
+            <fieldset
+              key={g.prefix}
+              className="border-line shadow-card rounded-2xl border bg-white p-5"
+            >
               <legend className="px-1 text-base font-semibold">{g.label}</legend>
               <div className="mt-2 flex flex-col gap-3">
                 {g.items.map((p) => (
@@ -71,7 +74,7 @@ async function RoleEditor({ params }: { params: PageProps<"/panel/roles/[id]">["
       )}
 
       {!role.is_system ? (
-        <section className="border-line rounded-xl border bg-white p-5">
+        <section className="border-line shadow-card rounded-2xl border bg-white p-5">
           <ActionForm action={deleteRoleAction}>
             <h2 className="text-danger font-medium">Eliminar rol</h2>
             <p className="text-muted text-sm">Solo es posible si ningún usuario tiene este rol.</p>

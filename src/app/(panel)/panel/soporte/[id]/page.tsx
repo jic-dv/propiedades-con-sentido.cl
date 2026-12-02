@@ -1,4 +1,6 @@
+import { inputClass } from "@/shared/components/ui/input-class";
 import type { Metadata } from "next";
+import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -78,7 +80,7 @@ async function Thread({ params }: { params: PageProps<"/panel/soporte/[id]">["pa
             required
             rows={4}
             maxLength={5000}
-            className="border-muted rounded-lg border bg-white p-3"
+            className={`${inputClass} py-2.5`}
           />
           <div>
             <SubmitButton pendingLabel="Enviando...">Enviar respuesta</SubmitButton>
@@ -95,18 +97,14 @@ async function Thread({ params }: { params: PageProps<"/panel/soporte/[id]">["pa
             <label htmlFor="status" className="text-sm font-medium">
               Estado
             </label>
-            <select
+            <SelectInput
               id="status"
               name="status"
               defaultValue={ticket.status}
-              className="border-muted min-h-11 rounded-lg border bg-white px-3"
-            >
-              {ticketStatuses.map((s) => (
-                <option key={s} value={s}>
-                  {TICKET_STATUS_LABEL[s]}
-                </option>
-              ))}
-            </select>
+              options={[
+                ...ticketStatuses.map((s) => ({ value: s, label: `${TICKET_STATUS_LABEL[s]}` })),
+              ]}
+            />
           </div>
           <SubmitButton variant="secondary" pendingLabel="Guardando...">
             Cambiar estado

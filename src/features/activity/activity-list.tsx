@@ -21,13 +21,13 @@ export default function ActivityList({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="border-line text-muted rounded-lg border border-dashed p-6 text-center">
+      <p className="border-line text-muted rounded-2xl border border-dashed p-6 text-center">
         Aún no hay actividad.
       </p>
     );
   }
   return (
-    <ol className="border-line divide-line divide-y rounded-xl border bg-white">
+    <ol className="border-line divide-line shadow-card divide-y rounded-2xl border bg-white">
       {rows.map((r) => {
         const who =
           r.actor_id === currentUserId

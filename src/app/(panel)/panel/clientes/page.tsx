@@ -1,4 +1,6 @@
+import { inputClass } from "@/shared/components/ui/input-class";
 import type { Metadata } from "next";
+import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
@@ -22,7 +24,6 @@ import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib
 export const metadata: Metadata = { title: "Clientes" };
 
 const BASE = "/panel/clientes";
-const selectClass = "border-muted min-h-11 rounded-lg border bg-white px-3";
 
 async function ClientList({
   searchParams,
@@ -93,40 +94,37 @@ async function ClientList({
             name="q"
             defaultValue={q}
             placeholder="Nombre o correo"
-            className={selectClass}
+            className={inputClass}
           />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="estado" className="text-sm font-medium">
             Estado
           </label>
-          <select id="estado" name="estado" defaultValue={estado ?? ""} className={selectClass}>
-            <option value="">Todos</option>
-            {clientStatuses.map((s) => (
-              <option key={s} value={s}>
-                {CLIENT_STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
+          <SelectInput
+            id="estado"
+            name="estado"
+            defaultValue={estado ?? ""}
+            options={[
+              { value: "", label: "Todos" },
+              ...clientStatuses.map((s) => ({ value: s, label: `${CLIENT_STATUS_LABEL[s]}` })),
+            ]}
+          />
         </div>
         {all ? (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="corredor" className="text-sm font-medium">
               Corredor
             </label>
-            <select
+            <SelectInput
               id="corredor"
               name="corredor"
               defaultValue={corredor ?? ""}
-              className={selectClass}
-            >
-              <option value="">Todos</option>
-              {brokers.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.first_name} {b.last_name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Todos" },
+                ...brokers.map((b) => ({ value: b.id, label: `${b.first_name} ${b.last_name}` })),
+              ]}
+            />
           </div>
         ) : null}
         <button type="submit" className={buttonClasses("secondary")}>
@@ -138,11 +136,11 @@ async function ClientList({
       </form>
 
       {!rows?.length ? (
-        <p className="border-line text-muted rounded-lg border border-dashed p-8 text-center">
+        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
           No hay clientes con estos filtros.
         </p>
       ) : vista === "tabla" ? (
-        <div className="border-line overflow-x-auto rounded-xl border bg-white">
+        <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Clientes</caption>
             <thead className="bg-surface-2 text-muted">
@@ -192,7 +190,7 @@ async function ClientList({
           {rows.map((r) => (
             <li
               key={r.id}
-              className="border-line shadow-card flex flex-col gap-1 rounded-xl border bg-white p-4"
+              className="border-line shadow-card flex flex-col gap-1 rounded-2xl border bg-white p-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <Link href={`${BASE}/${r.id}`} className="font-medium underline">

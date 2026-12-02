@@ -8,6 +8,8 @@ type FieldProps = Omit<ComponentProps<"input">, "id" | "name"> & {
   errors?: string[];
   /** Icono decorativo dentro del campo, a la izquierda. */
   icon?: ReactNode;
+  /** Control a la derecha dentro del campo (por ejemplo, mostrar la contrasena). */
+  trailing?: ReactNode;
 };
 
 export default function Field({
@@ -16,6 +18,7 @@ export default function Field({
   hint,
   errors,
   icon,
+  trailing,
   className,
   ...input
 }: FieldProps) {
@@ -44,9 +47,12 @@ export default function Field({
           name={name}
           aria-invalid={errors?.length ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={`${inputClass} ${icon ? "pl-10" : ""} ${className ?? ""}`}
+          className={`${inputClass} ${icon ? "pl-10" : ""} ${trailing ? "pr-12" : ""} ${className ?? ""}`}
           {...input}
         />
+        {trailing ? (
+          <span className="absolute top-1/2 right-1 -translate-y-1/2">{trailing}</span>
+        ) : null}
       </div>
       {hint ? (
         <p id={hintId} className="text-muted text-sm">

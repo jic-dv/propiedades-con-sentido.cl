@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -48,7 +49,10 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
         actions={<Badge tone={STATUS_TONE[user.status]}>{STATUS_LABEL[user.status]}</Badge>}
       />
 
-      <section aria-labelledby="perfil" className="border-line rounded-xl border bg-white p-5">
+      <section
+        aria-labelledby="perfil"
+        className="border-line shadow-card rounded-2xl border bg-white p-5"
+      >
         <h2 id="perfil" className="mb-3 text-lg font-semibold">
           Perfil
         </h2>
@@ -77,7 +81,7 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
       {manage ? (
         <section
           aria-labelledby="gestion"
-          className="border-line flex flex-col gap-5 rounded-xl border bg-white p-5"
+          className="border-line shadow-card flex flex-col gap-5 rounded-2xl border bg-white p-5"
         >
           <h2 id="gestion" className="text-lg font-semibold">
             Gestión
@@ -113,18 +117,12 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
               <label htmlFor="roleId" className="text-sm font-medium">
                 Rol
               </label>
-              <select
+              <SelectInput
                 id="roleId"
                 name="roleId"
                 defaultValue={user.role_id}
-                className="border-muted min-h-11 max-w-xs rounded-lg border bg-white px-3"
-              >
-                {roles?.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
+                options={[...(roles ?? []).map((r) => ({ value: r.id, label: `${r.name}` }))]}
+              />
               <div>
                 <SubmitButton variant="secondary" pendingLabel="Guardando...">
                   Cambiar rol

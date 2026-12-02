@@ -1,5 +1,6 @@
 "use client";
 
+import { inputClass } from "@/shared/components/ui/input-class";
 import { useActionState } from "react";
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
@@ -33,7 +34,7 @@ export default function NewTicketForm() {
           maxLength={5000}
           aria-invalid={state.fieldErrors?.body ? true : undefined}
           aria-describedby={state.fieldErrors?.body ? "body-error" : undefined}
-          className="border-muted aria-[invalid=true]:border-danger rounded-lg border bg-white p-3"
+          className={`${inputClass} py-2.5`}
         />
         {state.fieldErrors?.body ? (
           <p id="body-error" className="text-danger text-sm">

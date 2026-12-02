@@ -173,7 +173,7 @@ export default function ImageManager({
       ) : null}
 
       {shown.length === 0 ? (
-        <p className="border-line text-muted rounded-lg border border-dashed p-8 text-center">
+        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
           Aún no hay imágenes.
         </p>
       ) : (

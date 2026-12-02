@@ -25,6 +25,14 @@ type Props = {
   className?: string;
   /** Hacia donde se abre la lista respecto del boton. */
   align?: "left" | "right";
+  /** "field": estilo de campo de formulario (la etiqueta va fuera). */
+  variant?: "pill" | "field";
+  /** Con `name` se envia el valor en un campo oculto, como un select nativo. */
+  name?: string;
+  id?: string;
+  invalid?: boolean;
+  /** Texto cuando el valor no coincide con ninguna opcion (variant "field"). */
+  placeholder?: string;
 };
 
 /**
@@ -39,6 +47,11 @@ export default function Listbox({
   icon: Icon,
   className = "",
   align = "left",
+  variant = "pill",
+  name,
+  id,
+  invalid,
+  placeholder,
 }: Props) {
   const uid = useId();
   const [open, setOpen] = useState(false);
@@ -47,11 +60,10 @@ export default function Listbox({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((o) => o.value === value),
-  );
-  const selected = options[selectedIndex];
+  const found = options.findIndex((o) => o.value === value);
+  const selectedIndex = Math.max(0, found);
+  const selected = found >= 0 ? options[found] : undefined;
+  const field = variant === "field";
 
   // Al abrir, el foco pasa a la lista para poder navegarla con el teclado.
   useEffect(() => {
@@ -128,8 +140,10 @@ export default function Listbox({
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
+      {name ? <input type="hidden" name={name} value={value} /> : null}
       <button
         ref={buttonRef}
+        id={id}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -141,8 +155,18 @@ export default function Listbox({
             openList();
           }
         }}
-        className={`group/sel flex min-h-12 w-full items-center gap-2.5 rounded-full border bg-white py-1 pr-3.5 pl-1.5 text-left transition-colors ${
-          open ? "border-accent" : "border-line hover:border-brand-blue/40"
+        className={`group/sel flex w-full items-center gap-2.5 border bg-white text-left transition-[border-color,box-shadow] duration-200 ${
+          field
+            ? "min-h-11 rounded-xl px-3.5 shadow-[0_1px_2px_oklch(0.27_0.08_265/0.05)]"
+            : "min-h-12 rounded-full py-1 pr-3.5 pl-1.5"
+        } ${
+          invalid
+            ? "border-danger"
+            : open
+              ? field
+                ? "border-brand-blue/60 shadow-[0_0_0_4px_oklch(0.6_0.15_250/0.14)]"
+                : "border-accent"
+              : "border-line hover:border-brand-blue/40"
         }`}
       >
         {Icon ? (
@@ -150,12 +174,20 @@ export default function Listbox({
             <Icon aria-hidden="true" className="icon-hover size-4" />
           </span>
         ) : null}
-        <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="text-muted text-[0.7rem]">{label}</span>
-          <span className="text-ink truncate text-sm font-semibold">
-            {selected?.short ?? selected?.label}
+        {field ? (
+          <span
+            className={`min-w-0 flex-1 truncate text-base ${selected ? "text-ink" : "text-muted"}`}
+          >
+            {selected ? (selected.short ?? selected.label) : (placeholder ?? "Selecciona")}
           </span>
-        </span>
+        ) : (
+          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="text-muted text-[0.7rem]">{label}</span>
+            <span className="text-ink truncate text-sm font-semibold">
+              {selected?.short ?? selected?.label}
+            </span>
+          </span>
+        )}
         <LuChevronDown
           aria-hidden="true"
           className={`text-muted size-4 shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`}

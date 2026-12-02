@@ -68,16 +68,38 @@ test.describe("corredor", () => {
     const title = `Propiedad E2E ${Date.now()}`;
     await page.goto("/panel/propiedades/nueva");
 
-    // Validacion
+    // Paso 1: validacion
     await page.getByLabel("Título").fill("abc");
-    await page.getByRole("button", { name: "Crear propiedad" }).click();
+    await page.getByRole("button", { name: "Siguiente" }).click();
     await expect(page.getByText("Mínimo 5 caracteres")).toBeVisible();
     await expect(page.getByText("Ingresa un precio")).toBeVisible();
 
-    // Alta
+    // Paso 1: datos principales
     await page.getByLabel("Título").fill(title);
     await page.getByLabel("Precio").fill("95000000");
-    await page.getByRole("button", { name: "Crear propiedad" }).click();
+    await page.getByRole("button", { name: "Siguiente" }).click();
+
+    // Paso 2: caracteristicas y amenidades
+    await expect(page.getByRole("heading", { name: "Amenidades" })).toBeVisible();
+    await page.getByRole("switch", { name: "Piscina" }).click();
+    await expect(page.getByRole("switch", { name: "Piscina" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await page.getByRole("button", { name: "Siguiente" }).click();
+
+    // Paso 3: la ubicacion exige region y comuna
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await expect(page.getByText("Elige la región").first()).toBeVisible();
+    await page.getByRole("button", { name: "Región" }).click();
+    await page.getByRole("option").first().click();
+    await page.getByRole("button", { name: "Comuna" }).click();
+    await page.getByRole("option").first().click();
+    await page.getByRole("button", { name: "Siguiente" }).click();
+
+    // Resumen y alta
+    await expect(page.getByText(title)).toBeVisible();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(/\/panel\/propiedades\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
@@ -119,7 +141,8 @@ test.describe("superadmin", () => {
     await page.getByLabel("Nombre", { exact: true }).fill("Invitada");
     await page.getByLabel("Apellido").fill("De Prueba");
     await page.getByLabel("Correo", { exact: true }).fill(email);
-    await page.getByLabel("Rol").selectOption({ label: "Corredor" });
+    await page.getByRole("button", { name: "Rol" }).click();
+    await page.getByRole("option", { name: "Corredor" }).click();
     await page.getByRole("button", { name: "Crear usuario e invitar" }).click();
     await expect(page.getByText(`Enviamos una invitación a ${email}`)).toBeVisible();
 

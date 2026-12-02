@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { inputClass } from "@/shared/components/ui/input-class";
 import Link from "next/link";
 import { Suspense } from "react";
 import SubmitButton from "@/features/auth/components/submit-button";
@@ -37,7 +38,7 @@ async function RolesList({
         <ViewToggle current={vista} hrefFor={(v) => buildHref("/panel/roles", { vista: v })} />
       </div>
       {vista === "tabla" ? (
-        <div className="border-line overflow-x-auto rounded-xl border bg-white">
+        <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Roles</caption>
             <thead className="bg-surface-2 text-muted">
@@ -73,7 +74,10 @@ async function RolesList({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {roles?.map((r) => (
-            <li key={r.id} className="border-line shadow-card rounded-xl border bg-white p-4">
+            <li
+              key={r.id}
+              className="border-line shadow-card shadow-card rounded-2xl border bg-white p-4"
+            >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <Link href={`/panel/roles/${r.id}`} className="font-medium underline">
                   {r.name}
@@ -88,7 +92,7 @@ async function RolesList({
 
       <section
         aria-labelledby="nuevo-rol"
-        className="border-line max-w-md rounded-xl border bg-white p-5"
+        className="border-line shadow-card max-w-md rounded-2xl border bg-white p-5"
       >
         <h2 id="nuevo-rol" className="mb-3 text-lg font-semibold">
           Crear rol
@@ -103,7 +107,7 @@ async function RolesList({
             required
             minLength={2}
             maxLength={60}
-            className="border-muted min-h-11 rounded-lg border bg-white px-3"
+            className={inputClass}
           />
           <div>
             <SubmitButton pendingLabel="Creando...">Crear rol</SubmitButton>

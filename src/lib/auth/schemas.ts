@@ -18,8 +18,6 @@ export const signInSchema = z.object({
   password: z.string().min(1, "Ingresa tu contraseña").max(72),
 });
 
-export const requestResetSchema = z.object({ email });
-
 export const updatePasswordSchema = z
   .object({ password: newPassword, confirmPassword: z.string() })
   .refine((v) => v.password === v.confirmPassword, {

@@ -1,4 +1,9 @@
-import { OPERATION_LABEL, TYPE_LABEL, type Currency } from "@/features/properties/constants";
+import {
+  LAND_TYPES,
+  OPERATION_LABEL,
+  TYPE_LABEL,
+  type Currency,
+} from "@/features/properties/constants";
 import { formatArea } from "@/features/properties/features";
 import Link from "next/link";
 import {
@@ -21,8 +26,6 @@ function priceAmount(price: number, currency: Currency): string {
   const n = price.toLocaleString("es-CL", { maximumFractionDigits: currency === "CLP" ? 0 : 2 });
   return currency === "CLP" ? `$ ${n}` : currency === "USD" ? `US$ ${n}` : n;
 }
-
-const LAND_TYPES = new Set(["terreno", "parcela", "campo"]);
 
 function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (

@@ -43,7 +43,7 @@ import {
   type Filters,
   type Sort,
 } from "./explorer/filter";
-import { FEATURE_ICON, TYPE_ICON } from "./explorer/icons";
+import { FEATURE_FALLBACK_ICON, FEATURE_ICON, TYPE_ICON } from "./explorer/icons";
 import NumberField from "@/shared/components/ui/number-field";
 import { inputClass } from "@/shared/components/ui/input-class";
 import Listbox from "@/shared/components/ui/listbox";
@@ -81,8 +81,10 @@ function Chip({
       className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all ${
         active
           ? "bg-accent border-accent text-white shadow-md"
-          : "border-line text-ink hover:border-brand-blue/40 bg-white"
-      } ${count === 0 && !active ? "opacity-55" : ""}`}
+          : count === 0
+            ? "border-line text-muted hover:border-brand-blue/40 bg-white"
+            : "border-line text-ink hover:border-brand-blue/40 bg-white"
+      }`}
     >
       {Icon ? (
         <Icon
@@ -618,7 +620,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 <Group icon={LuTrees} title="Características" open>
                   <ul className="flex flex-col gap-0.5">
                     {featuresShown.map((k) => {
-                      const Icon = FEATURE_ICON[k];
+                      const Icon = FEATURE_ICON[k] ?? FEATURE_FALLBACK_ICON;
                       const n = featureCounts.get(k) ?? 0;
                       return (
                         <li key={k}>

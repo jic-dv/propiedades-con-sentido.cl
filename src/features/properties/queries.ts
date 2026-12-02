@@ -1,12 +1,38 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { CommuneOption } from "./property-form";
 
-export async function loadCommunes(): Promise<CommuneOption[]> {
+export type RegionOption = { id: number; name: string };
+export type CommuneOption = { id: number; name: string; regionId: number };
+export type CustomerOption = { id: string; name: string; email: string | null };
+
+/** Regiones y comunas de Chile para los selectores encadenados de la ubicacion. */
+export async function loadLocations(): Promise<{
+  regions: RegionOption[];
+  communes: CommuneOption[];
+}> {
+  const supabase = await createClient();
+  const [regions, communes] = await Promise.all([
+    supabase.from("regions").select("id, name").order("id"),
+    supabase.from("communes").select("id, name, region_id").order("name"),
+  ]);
+  return {
+    regions: regions.data ?? [],
+    communes: (communes.data ?? []).map((c) => ({ id: c.id, name: c.name, regionId: c.region_id })),
+  };
+}
+
+/** Clientes que el usuario puede ver (la RLS limita a los propios, salvo quien gestiona todos). */
+export async function loadCustomers(): Promise<CustomerOption[]> {
   const supabase = await createClient();
   const { data } = await supabase
-    .from("communes")
-    .select("id, name, region:regions(name)")
-    .order("name");
-  return (data ?? []).map((c) => ({ id: c.id, name: c.name, region: c.region?.name ?? "Otras" }));
+    .from("clients")
+    .select("id, first_name, last_name, email")
+    .is("deleted_at", null)
+    .order("first_name")
+    .limit(500);
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    name: `${c.first_name} ${c.last_name ?? ""}`.trim(),
+    email: c.email,
+  }));
 }

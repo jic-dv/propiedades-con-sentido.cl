@@ -1,5 +1,6 @@
 "use client";
 
+import { inputClass } from "@/shared/components/ui/input-class";
 import { useActionState } from "react";
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
@@ -45,7 +46,7 @@ export default function SectionForm({
               maxLength={f.max}
               defaultValue={v(f.key)}
               aria-invalid={state.fieldErrors?.[f.key] ? true : undefined}
-              className="border-muted rounded-lg border bg-white p-3 text-base"
+              className={`${inputClass} py-2.5`}
             />
             {f.hint ? <p className="text-muted text-sm">{f.hint}</p> : null}
             {state.fieldErrors?.[f.key] ? (

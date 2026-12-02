@@ -31,7 +31,7 @@ async function Content() {
               return (
                 <li
                   key={s.key}
-                  className="border-line shadow-card flex flex-col gap-2 rounded-xl border bg-white p-4"
+                  className="border-line shadow-card shadow-card flex flex-col gap-2 rounded-2xl border bg-white p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <Link

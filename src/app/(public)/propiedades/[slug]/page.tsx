@@ -1,5 +1,6 @@
 import ContactForm from "@/features/contact/contact-form";
 import {
+  LAND_TYPES,
   OPERATION_LABEL,
   TYPE_LABEL,
   formatPrice,
@@ -7,7 +8,7 @@ import {
 } from "@/features/properties/constants";
 import { convertPrice } from "@/features/properties/conversion";
 import { FEATURE_GROUPS, formatArea } from "@/features/properties/features";
-import { FEATURE_ICON, TYPE_ICON } from "@/features/public/explorer/icons";
+import { FEATURE_FALLBACK_ICON, FEATURE_ICON, TYPE_ICON } from "@/features/public/explorer/icons";
 import PropertyGallery from "@/features/public/gallery/property-gallery";
 import { getIndicators } from "@/features/public/indicators";
 import JsonLd from "@/features/public/json-ld";
@@ -45,7 +46,6 @@ import {
 } from "react-icons/lu";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const LAND_TYPES = new Set(["terreno", "parcela", "campo"]);
 
 async function load(params: PageProps<"/propiedades/[slug]">["params"]) {
   const { slug } = await params;
@@ -319,7 +319,7 @@ async function Indicators({
 
 function Characteristics({ p }: { p: PublicPropertyDetail }) {
   const rows: [string, string | null][] = [
-    ["Dirección", p.address],
+    ["Comuna", p.commune],
     ["Rol", p.cadastral_roll],
     ["Superficie construida", p.built_area_m2 !== null ? formatArea(p.built_area_m2) : null],
     ["Superficie de terreno", p.land_area_m2 !== null ? formatArea(p.land_area_m2) : null],
@@ -367,9 +367,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
   const hasMap = p.latitude !== null && p.longitude !== null;
   const mapLink = hasMap
     ? `https://www.google.com/maps/search/?api=1&query=${p.latitude},${p.longitude}`
-    : p.address
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.address}, ${place}`)}`
-      : null;
+    : null;
   const pin = priceParts(p.price, p.currency);
   const landOnly = LAND_TYPES.has(p.type);
 
@@ -465,10 +463,10 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
           <h1 className="font-display text-ink max-w-3xl text-4xl leading-tight font-medium text-balance sm:text-5xl">
             {p.title}
           </h1>
-          {place || p.address ? (
+          {place ? (
             <p className="text-muted flex items-center gap-2 text-lg">
               <LuMapPin aria-hidden="true" className="size-5 shrink-0" />
-              {[p.address, place].filter(Boolean).join(", ")}
+              {place}
             </p>
           ) : null}
           {p.published_at ? (
@@ -531,7 +529,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                   </h3>
                   <ul className="grid gap-2.5 sm:grid-cols-2">
                     {g.items.map(([k, label]) => {
-                      const Icon = FEATURE_ICON[k];
+                      const Icon = FEATURE_ICON[k] ?? FEATURE_FALLBACK_ICON;
                       return (
                         <li
                           key={k}
@@ -566,7 +564,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
             </SectionCard>
           ) : null}
 
-          {hasMap || p.address ? (
+          {hasMap ? (
             <SectionCard
               id="ubicacion"
               icon={LuMapPin}
@@ -585,7 +583,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                 ) : null
               }
             >
-              <p className="text-muted text-sm">{[p.address, place].filter(Boolean).join(", ")}</p>
+              <p className="text-muted text-sm">{place}</p>
               {hasMap && p.latitude !== null && p.longitude !== null ? (
                 <>
                   <PropertyMap
@@ -593,7 +591,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                     lng={p.longitude}
                     card={{
                       title: p.title,
-                      place: place || p.address || "",
+                      place,
                       operation: OPERATION_LABEL[p.operation],
                       amount: pin.amount,
                       currency: pin.currency,

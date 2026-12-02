@@ -15,7 +15,7 @@ export default function RefreshRequests() {
         disabled={pending}
         aria-busy={pending}
         onClick={() => start(() => router.refresh())}
-        className="border-line hover:bg-surface-2 inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-medium transition-colors disabled:opacity-70"
+        className="border-line hover:bg-surface-2 inline-flex min-h-11 items-center gap-2 rounded-full border bg-white px-5 text-sm font-medium transition-colors disabled:opacity-70"
       >
         <LuRefreshCw aria-hidden="true" className={`size-4 ${pending ? "animate-spin" : ""}`} />
         {pending ? "Actualizando..." : "Actualizar"}

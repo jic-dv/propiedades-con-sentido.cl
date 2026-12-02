@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/types/database";
 import { DEFAULT_LOCALE, findSection } from "@/features/cms/registry";
 import { mergeContent } from "@/features/cms/schema";
+import { optionLabel } from "@/features/properties/options";
 import {
   readAttributes,
   readFeatures,
@@ -133,7 +134,7 @@ export type PublicPropertyDetail = Omit<PublicProperty, "images"> & {
   year_built: number | null;
   orientation: string | null;
   cadastral_roll: string | null;
-  address: string | null;
+  /** Coordenadas aproximadas (3 decimales, unos 100 m): la ubicacion exacta nunca sale del CRM. */
   latitude: number | null;
   longitude: number | null;
   images: { id: string; prefix: string; width: number | null; height: number | null }[];
@@ -142,6 +143,11 @@ export type PublicPropertyDetail = Omit<PublicProperty, "images"> & {
   broker_phone: string | null;
   broker_email: string | null;
 };
+
+/** Redondea a 3 decimales para mostrar la zona y no el punto exacto. */
+function approx(n: number | null | undefined): number | null {
+  return typeof n === "number" ? Math.round(n * 1000) / 1000 : null;
+}
 
 export async function getProperty(slug: string): Promise<PublicPropertyDetail | null> {
   "use cache";
@@ -174,13 +180,11 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     .eq("status", "active")
     .maybeSingle();
 
-  // Direccion y coordenadas no son legibles por el rol anonimo (la API REST no las expone): se leen aqui, en
+  // Las coordenadas no son legibles por el rol anonimo (la API REST no las expone): se leen aqui, en
   // el servidor, solo para la ficha de una propiedad publicada. Mismo caso para los datos del registro.
   const { data: extra } = await createAdminClient()
     .from("properties")
-    .select(
-      "address, latitude, longitude, cadastral_roll, storage_units, floors, year_built, orientation",
-    )
+    .select("latitude, longitude, cadastral_roll, storage_units, floors, year_built, orientation")
     .eq("id", p.id)
     .maybeSingle();
 
@@ -217,11 +221,10 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     storage_units: extra?.storage_units ?? null,
     floors: extra?.floors ?? null,
     year_built: extra?.year_built ?? null,
-    orientation: extra?.orientation ?? null,
+    orientation: optionLabel.orientation(extra?.orientation),
     cadastral_roll: extra?.cadastral_roll ?? null,
-    address: extra?.address ?? null,
-    latitude: extra?.latitude ?? null,
-    longitude: extra?.longitude ?? null,
+    latitude: approx(extra?.latitude),
+    longitude: approx(extra?.longitude),
     cover: first ? { prefix: first.prefix, width: first.width, height: first.height } : null,
     images,
     broker: broker ? `${broker.first_name} ${broker.last_name}` : null,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
@@ -61,19 +62,15 @@ async function TicketList({
           <label htmlFor="estado" className="text-sm font-medium">
             Estado
           </label>
-          <select
+          <SelectInput
             id="estado"
             name="estado"
             defaultValue={estado ?? ""}
-            className="border-muted min-h-11 rounded-lg border bg-white px-3"
-          >
-            <option value="">Todos</option>
-            {ticketStatuses.map((s) => (
-              <option key={s} value={s}>
-                {TICKET_STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Todos" },
+              ...ticketStatuses.map((s) => ({ value: s, label: `${TICKET_STATUS_LABEL[s]}` })),
+            ]}
+          />
         </div>
         <button type="submit" className={buttonClasses("secondary")}>
           Filtrar
@@ -84,13 +81,13 @@ async function TicketList({
       </form>
 
       {!tickets?.length ? (
-        <p className="border-line text-muted rounded-lg border border-dashed p-8 text-center">
+        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
           {manage
             ? "No hay solicitudes de soporte."
             : "Aún no has abierto solicitudes. Si necesitas ayuda, crea una nueva."}
         </p>
       ) : vista === "tabla" ? (
-        <div className="border-line overflow-x-auto rounded-xl border bg-white">
+        <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Solicitudes de soporte</caption>
             <thead className="bg-surface-2 text-muted">
@@ -136,7 +133,10 @@ async function TicketList({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {tickets.map((t) => (
-            <li key={t.id} className="border-line shadow-card rounded-xl border bg-white p-4">
+            <li
+              key={t.id}
+              className="border-line shadow-card shadow-card rounded-2xl border bg-white p-4"
+            >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <Link href={`${BASE}/${t.id}`} className="font-medium underline">
                   {t.subject}

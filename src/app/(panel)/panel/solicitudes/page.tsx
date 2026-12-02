@@ -1,4 +1,6 @@
+import { inputClass } from "@/shared/components/ui/input-class";
 import type { Metadata } from "next";
+import SelectInput from "@/shared/components/ui/select-input";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
@@ -16,7 +18,6 @@ import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib
 export const metadata: Metadata = { title: "Solicitudes" };
 
 const BASE = "/panel/solicitudes";
-const selectClass = "border-muted min-h-11 rounded-lg border bg-white px-3";
 
 async function Requests({
   searchParams,
@@ -75,40 +76,37 @@ async function Requests({
             name="q"
             defaultValue={q}
             placeholder="Nombre o correo"
-            className={selectClass}
+            className={inputClass}
           />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="estado" className="text-sm font-medium">
             Estado
           </label>
-          <select id="estado" name="estado" defaultValue={estado ?? ""} className={selectClass}>
-            <option value="">Todos</option>
-            {clientStatuses.map((s) => (
-              <option key={s} value={s}>
-                {CLIENT_STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
+          <SelectInput
+            id="estado"
+            name="estado"
+            defaultValue={estado ?? ""}
+            options={[
+              { value: "", label: "Todos" },
+              ...clientStatuses.map((s) => ({ value: s, label: `${CLIENT_STATUS_LABEL[s]}` })),
+            ]}
+          />
         </div>
         {all ? (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="corredor" className="text-sm font-medium">
               Corredor
             </label>
-            <select
+            <SelectInput
               id="corredor"
               name="corredor"
               defaultValue={corredor ?? ""}
-              className={selectClass}
-            >
-              <option value="">Todos</option>
-              {brokers.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.first_name} {b.last_name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Todos" },
+                ...brokers.map((b) => ({ value: b.id, label: `${b.first_name} ${b.last_name}` })),
+              ]}
+            />
           </div>
         ) : null}
         <button type="submit" className={buttonClasses("secondary")}>
@@ -117,7 +115,7 @@ async function Requests({
       </form>
 
       {!rows.length ? (
-        <p className="border-line text-muted rounded-lg border border-dashed p-8 text-center">
+        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
           No hay solicitudes con estos filtros.
         </p>
       ) : (
