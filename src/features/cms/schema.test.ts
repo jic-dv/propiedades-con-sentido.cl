@@ -18,7 +18,14 @@ describe("isSafeUrl", () => {
 });
 
 describe("buildSectionSchema", () => {
-  const ok = { title: "T", subtitle: "S", cta_label: "Ver", cta_href: "/propiedades" };
+  const ok = {
+    title: "T",
+    subtitle: "S",
+    cta_label: "Ver",
+    cta_href: "/propiedades",
+    secondary_label: "Otro",
+    secondary_href: "/#contacto",
+  };
   it("acepta valores validos e ignora campos extra", () => {
     const r = buildSectionSchema(hero).parse({ ...ok, extra: "x" });
     expect(r).toEqual(ok);

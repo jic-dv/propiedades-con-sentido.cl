@@ -26,6 +26,7 @@ export async function getSection(pageKey: string, sectionKey: string): Promise<S
   "use cache";
   cacheLife("hours");
   cacheTag("cms");
+  // Sin contenido guardado se usan los valores por defecto del registro.
   const def = findSection(pageKey, sectionKey);
   if (!def) return { visible: false, content: {} };
   // Se lee con la clave de servicio solo para saber si la seccion esta oculta: la RLS publica no
@@ -45,6 +46,7 @@ export type PublicProperty = {
   id: string;
   slug: string;
   title: string;
+  description: string;
   operation: Database["public"]["Enums"]["property_operation"];
   type: Database["public"]["Enums"]["property_type"];
   price: number;
@@ -60,6 +62,10 @@ export type PropertyFilters = {
   operation?: Database["public"]["Enums"]["property_operation"];
   type?: Database["public"]["Enums"]["property_type"];
   communeId?: number;
+  currency?: Database["public"]["Enums"]["price_currency"];
+  minPrice?: number;
+  maxPrice?: number;
+  minBedrooms?: number;
   page: number;
 };
 
@@ -72,7 +78,7 @@ export async function listProperties(
   let query = anon()
     .from("properties")
     .select(
-      "id, slug, title, operation, type, price, currency, bedrooms, bathrooms, built_area_m2, commune:communes(name), cover:property_images(storage_key, width, height)",
+      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, built_area_m2, commune:communes(name), cover:property_images(storage_key, width, height)",
       { count: "exact" },
     )
     .eq("status", "publicada")
@@ -84,6 +90,13 @@ export async function listProperties(
   if (filters.operation) query = query.eq("operation", filters.operation);
   if (filters.type) query = query.eq("type", filters.type);
   if (filters.communeId) query = query.eq("commune_id", filters.communeId);
+  if (filters.minBedrooms) query = query.gte("bedrooms", filters.minBedrooms);
+  // El precio solo se compara dentro de una misma moneda.
+  if (filters.currency && (filters.minPrice !== undefined || filters.maxPrice !== undefined)) {
+    query = query.eq("currency", filters.currency);
+    if (filters.minPrice !== undefined) query = query.gte("price", filters.minPrice);
+    if (filters.maxPrice !== undefined) query = query.lte("price", filters.maxPrice);
+  }
   const { data, count } = await query;
 
   const rows = (data ?? []).map((r) => {
@@ -92,6 +105,7 @@ export async function listProperties(
       id: r.id,
       slug: r.slug,
       title: r.title,
+      description: r.description,
       operation: r.operation,
       type: r.type,
       price: r.price,
@@ -107,7 +121,6 @@ export async function listProperties(
 }
 
 export type PublicPropertyDetail = PublicProperty & {
-  description: string;
   parking_spots: number | null;
   land_area_m2: number | null;
   common_expenses_clp: number | null;

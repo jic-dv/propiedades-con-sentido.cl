@@ -1,15 +1,20 @@
 @import "tailwindcss";
 
-/* Paleta provisional (OKLCH), contrastes medidos >= 6.4:1 en todos los pares de texto.
-   Se ajusta cuando la clienta entregue identidad de marca. */
+/* Identidad: marfil y blancos luminosos, azul corporativo para textos y detalles discretos en los
+   colores del logo (naranja, verde, fucsia). Contrastes de texto medidos >= 4.5:1. */
 @theme {
-  --color-ink: oklch(0.24 0.03 215);
-  --color-surface: oklch(0.985 0.003 90);
-  --color-surface-2: oklch(0.955 0.006 90);
-  --color-line: oklch(0.86 0.01 90);
-  --color-muted: oklch(0.45 0.02 215);
-  --color-accent: oklch(0.45 0.09 195);
-  --color-accent-soft: oklch(0.94 0.03 195);
+  --color-ink: oklch(0.27 0.08 265);
+  --color-surface: oklch(0.987 0.006 85);
+  --color-surface-2: oklch(0.968 0.011 85);
+  --color-line: oklch(0.915 0.012 85);
+  --color-muted: oklch(0.46 0.035 262);
+  --color-accent: oklch(0.31 0.095 263);
+  --color-accent-soft: oklch(0.955 0.02 250);
+  --color-brand-blue: oklch(0.62 0.18 245);
+  --color-brand-blue-text: oklch(0.5 0.17 250);
+  --color-brand-orange: oklch(0.72 0.17 55);
+  --color-brand-green: oklch(0.65 0.17 142);
+  --color-brand-pink: oklch(0.63 0.24 355);
   --color-danger: oklch(0.45 0.16 25);
   --color-danger-soft: oklch(0.95 0.03 25);
   --color-ok: oklch(0.42 0.09 150);
@@ -18,10 +23,12 @@
   --color-warn-soft: oklch(0.95 0.05 80);
 
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --radius-card: 0.75rem;
-  --shadow-card: 0 1px 2px oklch(0.24 0.03 215 / 0.06), 0 4px 12px oklch(0.24 0.03 215 / 0.04);
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px oklch(0.27 0.08 265 / 0.05), 0 8px 24px oklch(0.27 0.08 265 / 0.06);
+  --shadow-soft: 0 2px 6px oklch(0.27 0.08 265 / 0.05), 0 18px 40px oklch(0.27 0.08 265 / 0.09);
 }
 
 :root {

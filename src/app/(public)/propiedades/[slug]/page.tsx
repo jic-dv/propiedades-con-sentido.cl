@@ -48,7 +48,7 @@ export async function generateMetadata({
 function Fact({ label, value }: { label: string; value: string | number | null }) {
   if (value === null) return null;
   return (
-    <div className="border-line rounded-lg border bg-white p-3">
+    <div className="border-line shadow-card rounded-2xl border bg-white p-4">
       <dt className="text-muted text-xs">{label}</dt>
       <dd className="font-medium">{value}</dd>
     </div>
@@ -77,18 +77,25 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
         }}
       />
       <nav aria-label="Ruta" className="text-sm">
-        <Link href="/propiedades" className="underline">
+        <Link
+          href="/propiedades"
+          className="text-accent inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+        >
           Propiedades
         </Link>
       </nav>
       <header className="flex flex-col gap-1">
-        <p className="text-muted text-sm tracking-wide uppercase">
+        <p className="text-brand-blue-text text-xs font-semibold tracking-[0.2em] uppercase">
           {TYPE_LABEL[p.type]} en {OPERATION_LABEL[p.operation].toLowerCase()}
           {p.commune ? ` · ${p.commune}` : ""}
           {p.region ? `, ${p.region}` : ""}
         </p>
-        <h1 className="text-3xl font-semibold text-balance">{p.title}</h1>
-        <p className="text-2xl font-semibold">{formatPrice(p.price, p.currency)}</p>
+        <h1 className="font-display text-ink text-4xl font-medium text-balance sm:text-5xl">
+          {p.title}
+        </h1>
+        <p className="bg-accent mt-2 w-fit rounded-full px-5 py-1.5 text-xl font-semibold text-white">
+          {formatPrice(p.price, p.currency)}
+        </p>
       </header>
 
       {main ? (
@@ -100,7 +107,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
             width={main.width}
             height={main.height}
             priority
-            className="bg-surface-2 max-h-[34rem] w-full rounded-xl object-cover"
+            className="bg-surface-2 shadow-soft max-h-[34rem] w-full rounded-3xl object-cover"
           />
           {rest.length > 0 ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -117,7 +124,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                       alt={`${p.title}, imagen ${i + 2} (se abre en una pestaña nueva)`}
                       width={480}
                       height={320}
-                      className="aspect-[3/2] w-full rounded-lg object-cover"
+                      className="aspect-[3/2] w-full rounded-2xl object-cover transition-opacity hover:opacity-90"
                     />
                   </a>
                 </li>
@@ -150,7 +157,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
           </dl>
           {p.description ? (
             <section aria-labelledby="descripcion" className="flex flex-col gap-2">
-              <h2 id="descripcion" className="text-xl font-semibold">
+              <h2 id="descripcion" className="font-display text-ink text-2xl font-medium">
                 Descripción
               </h2>
               <p className="max-w-prose whitespace-pre-line">{p.description}</p>
@@ -160,9 +167,9 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
         </div>
         <aside
           aria-labelledby="consulta"
-          className="border-line shadow-card h-fit rounded-xl border bg-white p-5"
+          className="border-line shadow-soft h-fit rounded-3xl border bg-white p-6 lg:sticky lg:top-24"
         >
-          <h2 id="consulta" className="mb-4 text-lg font-semibold">
+          <h2 id="consulta" className="font-display text-ink mb-4 text-2xl font-medium">
             Consulta por esta propiedad
           </h2>
           <ContactForm propertyId={p.id} />

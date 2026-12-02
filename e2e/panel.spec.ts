@@ -100,7 +100,7 @@ test.describe("superadmin", () => {
 
   test("un enlace peligroso en el CMS se rechaza", async ({ page }) => {
     await page.goto("/panel/contenidos/inicio/hero");
-    await page.getByLabel("Destino del botón").fill("javascript:alert(1)");
+    await page.getByLabel("Botón principal: destino").fill("javascript:alert(1)");
     await page.getByRole("button", { name: "Guardar contenido" }).click();
     await expect(page.getByText(/Usa una ruta que empiece con/)).toBeVisible();
   });
