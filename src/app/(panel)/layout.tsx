@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LuLogOut } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
 import { NAV_ITEMS } from "@/features/panel/nav";
+import BrandLogo from "@/features/public/brand-logo";
 import PanelNav from "@/features/panel/panel-nav";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import Button from "@/shared/components/ui/button";
@@ -18,7 +20,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col lg:flex-row">
       <aside className="border-line border-b bg-white lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-start lg:py-5">
-          <p className="text-base font-semibold tracking-tight">Propiedades con Sentido</p>
+          <BrandLogo />
           <p className="text-muted text-sm lg:hidden">{user.firstName}</p>
         </div>
         <div className="px-3 pb-3 lg:pb-5">
@@ -31,6 +33,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           <p className="text-muted mb-3 text-sm">{user.role.name}</p>
           <form action={signOutAction}>
             <Button type="submit" variant="secondary" className="w-full">
+              <LuLogOut aria-hidden="true" className="size-4" />
               Cerrar sesión
             </Button>
           </form>
@@ -40,6 +43,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         <div className="border-line flex justify-end border-b bg-white px-4 py-2 lg:hidden">
           <form action={signOutAction}>
             <Button type="submit" variant="ghost">
+              <LuLogOut aria-hidden="true" className="size-4" />
               Cerrar sesión
             </Button>
           </form>

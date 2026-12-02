@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
@@ -166,6 +167,7 @@ async function NewButton() {
   if (!can(user, "support.create")) return null;
   return (
     <Link href={`${BASE}/nuevo`} className={buttonClasses("primary")}>
+      <LuPlus aria-hidden="true" className="size-4" />
       Nueva solicitud
     </Link>
   );

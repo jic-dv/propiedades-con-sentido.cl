@@ -59,6 +59,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // El listado de propiedades vive en la portada; la ruta antigua redirige a esa seccion.
+  async redirects() {
+    return [{ source: "/propiedades", destination: "/#propiedades", permanent: true }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

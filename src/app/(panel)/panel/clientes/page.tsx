@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
@@ -225,6 +226,7 @@ export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
         description="Contactos interesados en tus propiedades."
         actions={
           <Link href={`${BASE}/nuevo`} className={buttonClasses("primary")}>
+            <LuPlus aria-hidden="true" className="size-4" />
             Nuevo cliente
           </Link>
         }

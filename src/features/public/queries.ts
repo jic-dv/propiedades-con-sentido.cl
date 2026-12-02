@@ -26,7 +26,7 @@ export async function getSection(pageKey: string, sectionKey: string): Promise<S
   "use cache";
   cacheLife("hours");
   cacheTag("cms");
-  // Sin contenido guardado se usan los valores por defecto del registro.
+  // Sin contenido guardado se usan los valores por defecto definidos en el registro.
   const def = findSection(pageKey, sectionKey);
   if (!def) return { visible: false, content: {} };
   // Se lee con la clave de servicio solo para saber si la seccion esta oculta: la RLS publica no
@@ -66,8 +66,12 @@ export type PropertyFilters = {
   minPrice?: number;
   maxPrice?: number;
   minBedrooms?: number;
+  sort?: PropertySort;
   page: number;
 };
+
+export const PROPERTY_SORTS = ["recientes", "antiguas", "precio_asc", "precio_desc"] as const;
+export type PropertySort = (typeof PROPERTY_SORTS)[number];
 
 export async function listProperties(
   filters: PropertyFilters,
@@ -83,8 +87,13 @@ export async function listProperties(
     )
     .eq("status", "publicada")
     .is("deleted_at", null)
-    .eq("cover.position", 0)
-    .order("published_at", { ascending: false })
+    .eq("cover.position", 0);
+  const sort = filters.sort ?? "recientes";
+  query =
+    sort === "precio_asc" || sort === "precio_desc"
+      ? query.order("price", { ascending: sort === "precio_asc" })
+      : query.order("published_at", { ascending: sort === "antiguas" });
+  query = query
     .order("id", { ascending: false })
     .range((filters.page - 1) * PUBLIC_PAGE_SIZE, filters.page * PUBLIC_PAGE_SIZE - 1);
   if (filters.operation) query = query.eq("operation", filters.operation);

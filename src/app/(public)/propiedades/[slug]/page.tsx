@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LuArrowLeft } from "react-icons/lu";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ContactForm from "@/features/contact/contact-form";
@@ -78,10 +79,11 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
       />
       <nav aria-label="Ruta" className="text-sm">
         <Link
-          href="/propiedades"
+          href="/#propiedades"
           className="text-accent inline-flex min-h-11 items-center underline-offset-4 hover:underline"
         >
-          Propiedades
+          <LuArrowLeft aria-hidden="true" className="mr-2 size-4" />
+          Volver a propiedades
         </Link>
       </nav>
       <header className="flex flex-col gap-1">

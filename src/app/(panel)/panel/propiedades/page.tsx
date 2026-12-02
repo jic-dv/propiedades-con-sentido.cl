@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
@@ -266,6 +267,7 @@ export default function Page({ searchParams }: PageProps<"/panel/propiedades">) 
         description="Administra las propiedades que se muestran en la web."
         actions={
           <Link href={`${BASE}/nueva`} className={buttonClasses("primary")}>
+            <LuPlus aria-hidden="true" className="size-4" />
             Nueva propiedad
           </Link>
         }

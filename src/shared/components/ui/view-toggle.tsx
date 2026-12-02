@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LuLayoutGrid, LuTable } from "react-icons/lu";
 
 export type View = "tabla" | "grilla";
 
@@ -9,9 +10,9 @@ export default function ViewToggle({
   current: View;
   hrefFor: (view: View) => string;
 }) {
-  const options: { view: View; label: string }[] = [
-    { view: "tabla", label: "Tabla" },
-    { view: "grilla", label: "Grilla" },
+  const options = [
+    { view: "tabla" as const, label: "Tabla", Icon: LuTable },
+    { view: "grilla" as const, label: "Grilla", Icon: LuLayoutGrid },
   ];
   return (
     <nav
@@ -23,10 +24,11 @@ export default function ViewToggle({
           key={o.view}
           href={hrefFor(o.view)}
           aria-current={current === o.view ? "true" : undefined}
-          className={`flex min-h-10 items-center rounded-md px-3 text-sm font-medium ${
+          className={`flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium ${
             current === o.view ? "bg-accent text-white" : "text-ink hover:bg-surface-2"
           }`}
         >
+          <o.Icon aria-hidden="true" className="size-4" />
           {o.label}
         </Link>
       ))}

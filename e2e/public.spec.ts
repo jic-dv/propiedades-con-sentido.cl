@@ -10,11 +10,34 @@ test.describe("web publica", () => {
     await expect(page.locator("#contacto")).toBeVisible();
   });
 
-  test("la lista filtra por tipo", async ({ page }) => {
+  test("la seccion de propiedades filtra sin recargar", async ({ page }) => {
+    await page.goto("/#propiedades");
+    const section = page.locator("#propiedades");
+    await expect(section.getByRole("link", { name: /Casa de demostración/ })).toBeVisible();
+    await section.getByRole("button", { name: "Mostrar filtros" }).click();
+    await section.getByLabel("Tipo").selectOption("terreno");
+    await expect(section.getByText("No encontramos propiedades con esos filtros.")).toBeVisible();
+    await section.getByRole("button", { name: "Limpiar todo" }).click();
+    await expect(section.getByRole("link", { name: /Casa de demostración/ })).toBeVisible();
+    await section.getByRole("button", { name: "Arriendo", exact: true }).click();
+    await expect(section.getByRole("link", { name: /Casa de demostración/ })).toHaveCount(0);
+  });
+
+  test("la ruta antigua del listado redirige a la seccion", async ({ page }) => {
     await page.goto("/propiedades");
-    await expect(page.getByRole("link", { name: /Casa de demostración/ })).toBeVisible();
-    await page.goto("/propiedades?tipo=terreno");
-    await expect(page.getByText("No encontramos propiedades con esos filtros.")).toBeVisible();
+    await expect(page).toHaveURL(/\/#propiedades$/);
+  });
+
+  test("el asistente responde preguntas frecuentes", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir asistente virtual" }).click();
+    const chat = page.getByRole("dialog", { name: "Asistente virtual" });
+    await chat.getByLabel("Escribe tu pregunta").fill("¿Administran arriendos?");
+    await chat.getByRole("button", { name: "Enviar pregunta" }).click();
+    await expect(chat.getByText(/gestión de tu arriendo/)).toBeVisible();
+    await chat.getByLabel("Escribe tu pregunta").fill("cuál es el clima");
+    await chat.getByRole("button", { name: "Enviar pregunta" }).click();
+    await expect(chat.getByText(/No tengo una respuesta para eso/)).toBeVisible();
   });
 
   test("el detalle tiene metadatos y datos estructurados", async ({ page }) => {
