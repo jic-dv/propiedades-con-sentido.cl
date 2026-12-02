@@ -3,3 +3,5 @@ node_modules
 pnpm-lock.yaml
 .claude
 skills-lock.json
+src/types/database.ts
+supabase

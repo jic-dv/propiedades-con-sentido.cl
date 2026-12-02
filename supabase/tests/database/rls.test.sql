@@ -1,0 +1,95 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select * from no_plan();
+
+-- Usuarios sinteticos. El rol "superadmin" en metadata NO debe tener efecto.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000a1', 'admin@example.com',  '{"first_name":"Ada","last_name":"Admin","role":"superadmin"}'),
+  ('00000000-0000-0000-0000-0000000000b1', 'bruno@example.com',  '{"first_name":"Bruno","last_name":"Uno"}'),
+  ('00000000-0000-0000-0000-0000000000b2', 'carla@example.com',  '{"first_name":"Carla","last_name":"Dos"}'),
+  ('00000000-0000-0000-0000-0000000000b3', 'pedro@example.com',  '{"first_name":"Pedro","last_name":"Pendiente"}');
+
+-- 1. Registro: perfil pendiente, rol corredor, sin escalada via metadata.
+select is((select status::text from public.profiles where email = 'admin@example.com'), 'pending', 'registro queda pendiente');
+select is((select r.key from public.profiles p join public.roles r on r.id = p.role_id where p.email = 'admin@example.com'), 'corredor', 'metadata no puede asignar rol');
+
+-- Activar usuarios (backend de confianza).
+update public.profiles set role_id = (select id from public.roles where key = 'superadmin'), status = 'active'
+  where email = 'admin@example.com';
+update public.profiles set status = 'active' where email in ('bruno@example.com', 'carla@example.com');
+
+-- Propiedades de prueba (backend de confianza).
+insert into public.properties (id, owner_id, slug, title, operation, type, status, price, currency, commune_id) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1', 'casa-bruno-publica', 'Casa de Bruno publicada', 'venta', 'casa', 'publicada', 150000000, 'CLP', 13101),
+  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000b1', 'casa-bruno-borrador', 'Casa de Bruno borrador', 'venta', 'casa', 'borrador', 90000000, 'CLP', 13101),
+  ('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000b2', 'depto-carla-publico', 'Depto de Carla publicado', 'arriendo', 'departamento', 'publicada', 12.5, 'UF', 13123);
+insert into public.clients (id, owner_id, first_name, email) values
+  ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1', 'Cliente', 'cliente@example.com');
+
+-- 2. Anonimo: solo lo publicado; nada privado.
+set local role anon;
+select is((select count(*)::int from public.properties), 2, 'anon ve solo propiedades publicadas');
+select throws_ok('select * from public.profiles', '42501', null, 'anon sin acceso a profiles');
+select throws_ok('select * from public.clients', '42501', null, 'anon sin acceso a clients');
+select throws_ok('select * from public.activity_log', '42501', null, 'anon sin acceso a actividad');
+select is((select count(*)::int from public.public_brokers), 2, 'anon ve corredores con propiedades publicadas');
+reset role;
+
+-- 3. Corredor Bruno.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+select is((select count(*)::int from public.properties where owner_id = '00000000-0000-0000-0000-0000000000b2' and status <> 'publicada'), 0, 'BOLA: no ve borradores ajenos');
+select is((select count(*)::int from public.properties), 3, 've propias (2) + publicada ajena (1)');
+select is((select count(*)::int from public.clients), 1, 've sus clientes');
+select lives_ok($$update public.properties set title = 'Casa de Bruno renovada' where id = '10000000-0000-0000-0000-000000000002'$$, 'edita su propiedad');
+select lives_ok($$update public.properties set title = 'hackeada por Bruno' where id = '10000000-0000-0000-0000-000000000003'$$, 'update ajeno no falla pero no afecta filas');
+select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price) values ('00000000-0000-0000-0000-0000000000b2', 'suplantacion', 'Propiedad suplantada', 'venta', 'casa', 1)$$, '42501', null, 'no crea propiedades a nombre de otro');
+select throws_ok($$update public.profiles set status = 'active', role_id = (select id from public.roles where key = 'superadmin') where id = '00000000-0000-0000-0000-0000000000b1'$$, '42501', null, 'no se autoeleva de rol');
+select is((select count(*)::int from public.profiles), 1, 'solo ve su propio perfil');
+select throws_ok($$insert into public.activity_log (action, entity_type) values ('x', 'y')$$, '42501', null, 'no escribe en actividad');
+select lives_ok($$update public.roles set name = 'Hack' where key = 'corredor'$$, 'update de roles no falla pero no afecta filas');
+reset role;
+select is((select name from public.roles where key = 'corredor'), 'Corredor', 'rol intacto');
+select is((select title from public.properties where id = '10000000-0000-0000-0000-000000000003'), 'Depto de Carla publicado', 'BOLA: propiedad ajena intacta');
+
+-- 4. Usuario pendiente: sin permisos.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b3","role":"authenticated"}', true);
+select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price) values ('00000000-0000-0000-0000-0000000000b3', 'pendiente-prop', 'Propiedad de pendiente', 'venta', 'casa', 1)$$, '42501', null, 'usuario pendiente no crea propiedades');
+select is((select count(*)::int from public.profiles), 1, 'pendiente ve solo su perfil');
+reset role;
+
+-- 5. Permiso de publicar configurable por rol.
+delete from public.role_permissions where permission_key = 'properties.publish'
+  and role_id = (select id from public.roles where key = 'corredor');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+select throws_ok($$update public.properties set status = 'publicada' where id = '10000000-0000-0000-0000-000000000002'$$, '42501', null, 'sin permiso publish no publica');
+reset role;
+
+-- 6. Superadmin.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select is((select count(*)::int from public.properties), 3, 'superadmin ve todas las propiedades');
+select is((select count(*)::int from public.clients), 1, 'superadmin ve todos los clientes');
+select is((select count(*)::int from public.profiles), 4, 'superadmin ve todos los perfiles');
+select lives_ok($$update public.profiles set status = 'disabled' where id = '00000000-0000-0000-0000-0000000000b2'$$, 'superadmin deshabilita usuario');
+select throws_ok($$update public.profiles set status = 'disabled' where id = '00000000-0000-0000-0000-0000000000a1'$$, 'P0001', null, 'no se puede deshabilitar al ultimo superadmin');
+select throws_ok($$delete from public.roles where key = 'superadmin'$$, 'P0001', null, 'rol de sistema no se elimina');
+select throws_ok($$insert into public.role_permissions (role_id, permission_key) select id, 'users.read' from public.roles where key = 'superadmin'$$, 'P0001', null, 'superadmin no se edita');
+reset role;
+
+-- 7. Usuario deshabilitado pierde el acceso.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}', true);
+select is((select count(*)::int from public.properties where owner_id = '00000000-0000-0000-0000-0000000000b2'), 1, 'deshabilitado aun lee su propia fila');
+select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price) values ('00000000-0000-0000-0000-0000000000b2', 'deshab-prop', 'Propiedad deshabilitado', 'venta', 'casa', 1)$$, '42501', null, 'deshabilitado no crea propiedades');
+reset role;
+
+-- 8. Integridad.
+select set_config('request.jwt.claims', '', true);
+select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price, currency) values ('00000000-0000-0000-0000-0000000000b1', 'clp-decimal', 'CLP con decimales', 'venta', 'casa', 100.5, 'CLP')$$, '23514', null, 'CLP no admite decimales');
+select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price, status) values ('00000000-0000-0000-0000-0000000000b1', 'sin-comuna', 'Publicada sin comuna', 'venta', 'casa', 1, 'publicada')$$, '23514', null, 'publicada exige comuna');
+
+select * from finish();
+rollback;

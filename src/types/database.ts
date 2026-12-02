@@ -1,0 +1,473 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "activity_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": number,"label": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: never,"label"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: never,"label"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clients": {
+                  Row: {
+                    "consent_at": string | null,"consent_version": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string | null,"message": string | null,"notes": string | null,"owner_id": string,"phone": string | null,"property_id": string | null,"source": Database["public"]['Enums']["client_source"],"status": Database["public"]['Enums']["client_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name"?: string | null,"message"?: string | null,"notes"?: string | null,"owner_id": string,"phone"?: string | null,"property_id"?: string | null,"source"?: Database["public"]['Enums']["client_source"],"status"?: Database["public"]['Enums']["client_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string | null,"message"?: string | null,"notes"?: string | null,"owner_id"?: string,"phone"?: string | null,"property_id"?: string | null,"source"?: Database["public"]['Enums']["client_source"],"status"?: Database["public"]['Enums']["client_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clients_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clients_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clients_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cms_sections": {
+                  Row: {
+                    "content": NonNullable<Json>,"id": string,"is_published": boolean,"locale": string,"page_key": string,"section_key": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content"?: NonNullable<Json>,"id"?: string,"is_published"?: boolean,"locale"?: string,"page_key": string,"section_key": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"id"?: string,"is_published"?: boolean,"locale"?: string,"page_key"?: string,"section_key"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cms_sections_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cms_sections_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"communes": {
+                  Row: {
+                    "id": number,"name": string,"region_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": number,"name": string,"region_id": number
+                  }
+                  Update: {
+                    "id"?: number,"name"?: string,"region_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "communes_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"permissions": {
+                  Row: {
+                    "description": string,"key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description": string,"key": string
+                  }
+                  Update: {
+                    "description"?: string,"key"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_key": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"phone": string | null,"role_id": string,"status": Database["public"]['Enums']["profile_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_key"?: string | null,"created_at"?: string,"email": string,"first_name": string,"id": string,"last_name": string,"phone"?: string | null,"role_id": string,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "avatar_key"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"phone"?: string | null,"role_id"?: string,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"properties": {
+                  Row: {
+                    "address": string | null,"bathrooms": number | null,"bedrooms": number | null,"built_area_m2": number | null,"common_expenses_clp": number | null,"commune_id": number | null,"created_at": string,"currency": Database["public"]['Enums']["price_currency"],"deleted_at": string | null,"description": string,"features": NonNullable<Json>,"id": string,"land_area_m2": number | null,"latitude": number | null,"longitude": number | null,"operation": Database["public"]['Enums']["property_operation"],"owner_id": string,"parking_spots": number | null,"price": number,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["property_status"],"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"common_expenses_clp"?: number | null,"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"deleted_at"?: string | null,"description"?: string,"features"?: NonNullable<Json>,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"longitude"?: number | null,"operation": Database["public"]['Enums']["property_operation"],"owner_id": string,"parking_spots"?: number | null,"price": number,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["property_status"],"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"common_expenses_clp"?: number | null,"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"deleted_at"?: string | null,"description"?: string,"features"?: NonNullable<Json>,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"longitude"?: number | null,"operation"?: Database["public"]['Enums']["property_operation"],"owner_id"?: string,"parking_spots"?: number | null,"price"?: number,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["property_status"],"title"?: string,"type"?: Database["public"]['Enums']["property_type"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "properties_commune_id_fkey"
+      columns: ["commune_id"]
+isOneToOne: false
+      referencedRelation: "communes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "properties_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "properties_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"property_images": {
+                  Row: {
+                    "alt": string | null,"created_at": string,"height": number | null,"id": string,"position": number,"property_id": string,"storage_key": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt"?: string | null,"created_at"?: string,"height"?: number | null,"id"?: string,"position": number,"property_id": string,"storage_key": string,"width"?: number | null
+                  }
+                  Update: {
+                    "alt"?: string | null,"created_at"?: string,"height"?: number | null,"id"?: string,"position"?: number,"property_id"?: string,"storage_key"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "property_images_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"regions": {
+                  Row: {
+                    "id": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": number,"name": string
+                  }
+                  Update: {
+                    "id"?: number,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"role_permissions": {
+                  Row: {
+                    "permission_key": string,"role_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "permission_key": string,"role_id": string
+                  }
+                  Update: {
+                    "permission_key"?: string,"role_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "role_permissions_permission_key_fkey"
+      columns: ["permission_key"]
+isOneToOne: false
+      referencedRelation: "permissions"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "role_permissions_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"roles": {
+                  Row: {
+                    "created_at": string,"id": string,"is_system": boolean,"key": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_system"?: boolean,"key": string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_system"?: boolean,"key"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"support_messages": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"id": string,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"body": string,"created_at"?: string,"id"?: string,"ticket_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"id"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_messages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_messages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_messages_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "support_tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"support_tickets": {
+                  Row: {
+                    "author_id": string,"created_at": string,"id": string,"status": Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"created_at"?: string,"id"?: string,"status"?: Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string,"created_at"?: string,"id"?: string,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_tickets_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            "public_brokers": {
+                  Row: {
+                    "avatar_key": string | null,"first_name": string,"id": string,"last_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "avatar_key"?: string | null,"first_name"?: string | null,"id"?: string | null,"last_name"?: string | null
+                         }
+                        Update: {
+                           "avatar_key"?: string | null,"first_name"?: string | null,"id"?: string | null,"last_name"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                }
+          }
+          Functions: {
+            [_ in never]: never
+          }
+          Enums: {
+            "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"oficina"|"local"|"bodega"|"estacionamiento","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "client_source": ["manual", "web"],"client_status": ["nuevo", "contactado", "en_proceso", "cerrado", "descartado"],"price_currency": ["CLP", "UF", "USD"],"profile_status": ["pending", "active", "disabled"],"property_operation": ["venta", "arriendo"],"property_status": ["borrador", "publicada", "pausada", "vendida", "arrendada", "archivada"],"property_type": ["casa", "departamento", "terreno", "parcela", "oficina", "local", "bodega", "estacionamiento"],"ticket_status": ["abierto", "en_curso", "resuelto", "cerrado"]
+          }
+        }
+} as const
