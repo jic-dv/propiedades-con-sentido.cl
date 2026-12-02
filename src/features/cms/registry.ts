@@ -120,9 +120,8 @@ export const CMS_PAGES: PageDef[] = [
           { key: "secondary_href", label: "Botón secundario: destino", type: "url", max: 200 },
         ],
         defaults: {
-          title: "Más que propiedades, construimos confianza.",
-          subtitle:
-            "Te acompañamos de principio a fin en la venta, el arriendo o la administración de tu propiedad. Te explicamos cada paso con claridad y seguimos disponibles después de la firma.",
+          title: "Tu próxima decisión inmobiliaria merece sentido",
+          subtitle: "Te acompañamos con claridad, experiencia y compromiso\nen cada etapa.",
           cta_label: "Conversemos sobre tu propiedad",
           cta_href: "/#contacto",
           secondary_label: "Busco una propiedad",

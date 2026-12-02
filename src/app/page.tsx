@@ -178,7 +178,7 @@ export default async function Page() {
                   </Reveal>
                   {hero.content.subtitle ? (
                     <Reveal delay={0.2}>
-                      <p className="text-ink/80 max-w-xl text-lg leading-relaxed">
+                      <p className="text-ink/80 max-w-xl text-lg leading-relaxed whitespace-pre-line">
                         {hero.content.subtitle}
                       </p>
                     </Reveal>

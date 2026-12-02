@@ -1,6 +1,27 @@
+import ContactForm from "@/features/contact/contact-form";
+import {
+  OPERATION_LABEL,
+  TYPE_LABEL,
+  formatPrice,
+  type Currency,
+} from "@/features/properties/constants";
+import { convertPrice } from "@/features/properties/conversion";
+import { FEATURE_GROUPS, formatArea } from "@/features/properties/features";
+import { FEATURE_ICON, TYPE_ICON } from "@/features/public/explorer/icons";
+import PropertyGallery from "@/features/public/gallery/property-gallery";
+import { getIndicators } from "@/features/public/indicators";
+import JsonLd from "@/features/public/json-ld";
+import { Reveal } from "@/features/public/motion/reveal";
+import PropertyMap from "@/features/public/property-map";
+import { getProperty, getSection, type PublicPropertyDetail } from "@/features/public/queries";
+import ShareButton from "@/features/public/share-button";
+import { clientEnv } from "@/lib/env/client";
+import { publicImageUrl } from "@/lib/storage/keys";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import type { IconType } from "react-icons";
 import { FaWhatsapp } from "react-icons/fa6";
 import {
@@ -22,27 +43,6 @@ import {
   LuWarehouse,
   LuWashingMachine,
 } from "react-icons/lu";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import ContactForm from "@/features/contact/contact-form";
-import { convertPrice } from "@/features/properties/conversion";
-import {
-  OPERATION_LABEL,
-  TYPE_LABEL,
-  formatPrice,
-  type Currency,
-} from "@/features/properties/constants";
-import { FEATURE_GROUPS, formatArea } from "@/features/properties/features";
-import { FEATURE_ICON, TYPE_ICON } from "@/features/public/explorer/icons";
-import PropertyGallery from "@/features/public/gallery/property-gallery";
-import { getIndicators } from "@/features/public/indicators";
-import JsonLd from "@/features/public/json-ld";
-import { Reveal } from "@/features/public/motion/reveal";
-import PropertyMap from "@/features/public/property-map";
-import { getProperty, getSection, type PublicPropertyDetail } from "@/features/public/queries";
-import ShareButton from "@/features/public/share-button";
-import { clientEnv } from "@/lib/env/client";
-import { publicImageUrl } from "@/lib/storage/keys";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LAND_TYPES = new Set(["terreno", "parcela", "campo"]);
@@ -227,12 +227,6 @@ async function Indicators({
             aria-hidden="true"
             className="bg-brand-blue/30 absolute -top-12 -right-10 size-36 rounded-full blur-2xl"
           />
-          <h2
-            id="indicadores"
-            className="relative text-xs font-semibold tracking-[0.25em] text-white/85 uppercase"
-          >
-            Indicadores
-          </h2>
           <p className="relative mt-3 text-sm text-white/80">
             Precio de {p.operation === "arriendo" ? "arriendo" : "venta"}
           </p>

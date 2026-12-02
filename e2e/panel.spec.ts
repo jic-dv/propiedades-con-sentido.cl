@@ -106,18 +106,20 @@ test.describe("superadmin", () => {
     const body = page.getByLabel("Texto");
     const previous = await body.inputValue();
 
-    await body.fill(marker);
-    await page.getByRole("button", { name: "Guardar contenido" }).click();
-    await expect(page.getByText("Contenido guardado.")).toBeVisible();
+    try {
+      await body.fill(marker);
+      await page.getByRole("button", { name: "Guardar contenido" }).click();
+      await expect(page.getByText("Contenido guardado.")).toBeVisible();
 
-    await page.goto("/");
-    await expect(page.getByText(marker)).toBeVisible();
-
-    // Restaura el valor original.
-    await page.goto("/panel/contenidos/inicio/about");
-    await page.getByLabel("Texto").fill(previous);
-    await page.getByRole("button", { name: "Guardar contenido" }).click();
-    await expect(page.getByText("Contenido guardado.")).toBeVisible();
+      await page.goto("/");
+      await expect(page.getByText(marker)).toBeVisible();
+    } finally {
+      // Restaura siempre el valor original, aunque la prueba falle, para no dejar texto de prueba en la web.
+      await page.goto("/panel/contenidos/inicio/about");
+      await page.getByLabel("Texto").fill(previous);
+      await page.getByRole("button", { name: "Guardar contenido" }).click();
+      await expect(page.getByText("Contenido guardado.")).toBeVisible();
+    }
   });
 
   test("un enlace peligroso en el CMS se rechaza", async ({ page }) => {

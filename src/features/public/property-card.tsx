@@ -1,3 +1,5 @@
+import { OPERATION_LABEL, TYPE_LABEL, type Currency } from "@/features/properties/constants";
+import { formatArea } from "@/features/properties/features";
 import Link from "next/link";
 import {
   LuArrowUpRight,
@@ -9,10 +11,8 @@ import {
   LuMaximize,
   LuTag,
 } from "react-icons/lu";
-import { OPERATION_LABEL, TYPE_LABEL, type Currency } from "@/features/properties/constants";
-import { formatArea } from "@/features/properties/features";
-import CardCarousel from "./gallery/card-carousel";
 import { TYPE_ICON } from "./explorer/icons";
+import CardCarousel from "./gallery/card-carousel";
 import { RevealItem } from "./motion/reveal";
 import type { PublicProperty } from "./queries";
 
@@ -142,7 +142,6 @@ export default function PropertyCard({
               aria-hidden="true"
               className="text-accent flex items-center gap-2 text-sm font-medium"
             >
-              Ver propiedad
               <span className="bg-accent flex size-10 shrink-0 items-center justify-center rounded-full text-white shadow-md transition-transform duration-300 group-hover/card:rotate-45">
                 <LuArrowUpRight className="size-5" />
               </span>
