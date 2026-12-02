@@ -43,6 +43,8 @@ insert into public.clients (id, owner_id, first_name, email) values
 set local role anon;
 select is((select count(*)::int from public.properties), 2 + (select props from _seed_pub), 'anon ve solo propiedades publicadas');
 select throws_ok('select * from public.profiles', '42501', null, 'anon sin acceso a profiles');
+select throws_ok('select address from public.properties', '42501', null, 'anon no lee la direccion exacta');
+select throws_ok('select latitude, longitude from public.properties', '42501', null, 'anon no lee coordenadas');
 select throws_ok('select * from public.clients', '42501', null, 'anon sin acceso a clients');
 select throws_ok('select * from public.activity_log', '42501', null, 'anon sin acceso a actividad');
 select is((select count(*)::int from public.public_brokers), 2 + (select brokers from _seed_pub), 'anon ve corredores con propiedades publicadas');
