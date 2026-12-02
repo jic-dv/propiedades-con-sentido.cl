@@ -6,11 +6,9 @@ import { safeNextPath } from "@/lib/auth/safe-redirect";
 import {
   requestResetSchema,
   signInSchema,
-  signUpSchema,
   updatePasswordSchema,
   verifyLinkSchema,
 } from "@/lib/auth/schemas";
-import { LEGAL_VERSION } from "@/features/legal/version";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
 
@@ -40,45 +38,6 @@ const GENERIC_ERROR = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 
 function captchaToken(raw: Record<string, string>) {
   return raw.captchaToken || undefined;
-}
-
-export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = readForm(formData);
-  const parsed = signUpSchema.safeParse(raw);
-  if (!parsed.success) return invalid(parsed.error, raw);
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      data: {
-        first_name: parsed.data.firstName,
-        last_name: parsed.data.lastName,
-        // La fecha de aceptacion la fija la base de datos al crear el perfil.
-        terms_version: LEGAL_VERSION,
-      },
-      captchaToken: captchaToken(raw),
-    },
-  });
-
-  if (error) {
-    if (error.code === "weak_password") {
-      return { ok: false, fieldErrors: { password: ["Elige una contraseña más segura"] } };
-    }
-    if (error.code === "captcha_failed") return { ok: false, message: CAPTCHA_ERROR };
-    if (error.status === 429 || error.code === "over_request_rate_limit") {
-      return { ok: false, message: RATE_LIMIT_ERROR };
-    }
-    return { ok: false, message: GENERIC_ERROR };
-  }
-
-  // Respuesta identica exista o no la cuenta (anti enumeracion).
-  return {
-    ok: true,
-    message:
-      "Revisa tu correo: si la dirección puede registrarse, te enviamos un enlace para confirmar tu cuenta. Después de confirmar, un administrador debe aprobar tu acceso.",
-  };
 }
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {

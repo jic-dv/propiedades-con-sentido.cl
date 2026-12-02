@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import RedirectIfSignedIn from "@/features/auth/components/redirect-if-signed-in";
 import FormMessage from "@/features/auth/components/form-message";
@@ -41,11 +40,8 @@ export default function Page({ searchParams }: PageProps<"/ingresar">) {
       <Suspense>
         <SignIn searchParams={searchParams} />
       </Suspense>
-      <p className="text-sm">
-        ¿Aún no tienes cuenta?{" "}
-        <Link href="/registro" className="underline">
-          Regístrate
-        </Link>
+      <p className="text-muted text-sm">
+        Las cuentas las crea y administra el equipo de Propiedades con Sentido.
       </p>
     </>
   );

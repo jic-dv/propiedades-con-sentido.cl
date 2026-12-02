@@ -117,7 +117,7 @@ export const TERMS: LegalDocument = {
       id: "cuentas",
       heading: "3. Cuentas de corredores",
       items: [
-        "El registro requiere aprobación de un administrador, que puede rechazar, deshabilitar o eliminar cuentas.",
+        "Las cuentas las crea un administrador, que también puede deshabilitarlas o eliminarlas.",
         "Eres responsable de mantener la confidencialidad de tu contraseña y de la actividad realizada con tu cuenta.",
         "Debes publicar solo información veraz y actualizada de las propiedades que gestionas.",
       ],

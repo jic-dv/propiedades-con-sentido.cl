@@ -4,9 +4,7 @@ import { clientEnv } from "@/lib/env/client";
 export default function robots(): MetadataRoute.Robots {
   const site = clientEnv.NEXT_PUBLIC_SITE_URL;
   return {
-    rules: [
-      { userAgent: "*", allow: "/", disallow: ["/panel", "/ingresar", "/registro", "/auth/"] },
-    ],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/panel", "/ingresar", "/auth/"] }],
     sitemap: `${site}/sitemap.xml`,
   };
 }

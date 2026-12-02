@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-const NAME_PATTERN = /^[\p{L}][\p{L}\p{M}' .-]*$/u;
-
 const email = z
   .string()
   .trim()
@@ -14,28 +12,6 @@ const newPassword = z
   .string()
   .min(12, "La contraseña debe tener al menos 12 caracteres")
   .max(72, "La contraseña no puede superar los 72 caracteres");
-
-const personName = (label: string) =>
-  z
-    .string()
-    .trim()
-    .min(1, `Ingresa ${label}`)
-    .max(80, `${label} es demasiado largo`)
-    .regex(NAME_PATTERN, `${label} contiene caracteres no válidos`);
-
-export const signUpSchema = z
-  .object({
-    firstName: personName("tu nombre"),
-    lastName: personName("tu apellido"),
-    email,
-    password: newPassword,
-    confirmPassword: z.string(),
-    acceptTerms: z.literal("on", "Debes aceptar los términos y la política de privacidad"),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Las contraseñas no coinciden",
-  });
 
 export const signInSchema = z.object({
   email,

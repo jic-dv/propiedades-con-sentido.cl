@@ -176,6 +176,13 @@ test.describe("web publica", () => {
     await expect(card.getByText("2 / 5")).toBeVisible();
   });
 
+  test("el registro de cuentas esta deshabilitado", async ({ page }) => {
+    const res = await page.goto("/registro");
+    expect(res?.status()).toBe(404);
+    await page.goto("/ingresar");
+    await expect(page.getByRole("link", { name: /regístrate|crear cuenta/i })).toHaveCount(0);
+  });
+
   test("una propiedad inexistente responde 404", async ({ page }) => {
     // Con Cache Components la respuesta ya se envio en streaming (200): se exige noindex y mensaje de no encontrada.
     await page.goto("/propiedades/no-existe-xyz");

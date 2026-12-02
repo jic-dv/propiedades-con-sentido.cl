@@ -10,7 +10,6 @@ const PAGES = [
   "/terminos",
   "/privacidad",
   "/ingresar",
-  "/registro",
   "/recuperar-contrasena",
 ];
 
