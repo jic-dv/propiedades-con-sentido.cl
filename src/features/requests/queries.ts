@@ -66,8 +66,10 @@ export async function listRequests(f: RequestFilters) {
 
 export type RequestRow = Awaited<ReturnType<typeof listRequests>>["rows"][number];
 
-/** Mensajes web sin leer (read_at nulo), con el mismo alcance por rol. */
-export async function countNewRequests(f: Pick<RequestFilters, "all" | "userId">): Promise<number> {
+/** Sin leer por pestana: mensajes de propiedades y (solo administracion) solicitudes del formulario. */
+export async function countUnreadSplit(
+  f: Pick<RequestFilters, "all" | "userId">,
+): Promise<{ properties: number; forms: number }> {
   const supabase = await createClient();
   let query = supabase
     .from("clients")
@@ -76,5 +78,17 @@ export async function countNewRequests(f: Pick<RequestFilters, "all" | "userId">
     .eq("source", "web")
     .is("read_at", null);
   if (!f.all) query = query.eq("owner_id", f.userId);
-  return (await query).count ?? 0;
+  const properties = (await query).count ?? 0;
+  if (!f.all) return { properties, forms: 0 };
+  const forms = await supabase
+    .from("contact_requests")
+    .select("id", { count: "exact", head: true })
+    .is("read_at", null);
+  return { properties, forms: forms.count ?? 0 };
+}
+
+/** Total sin leer (pin rojo del menu y del resumen): suma ambas pestanas. */
+export async function countNewRequests(f: Pick<RequestFilters, "all" | "userId">): Promise<number> {
+  const { properties, forms } = await countUnreadSplit(f);
+  return properties + forms;
 }

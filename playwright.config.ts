@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3000;
+const PORT = Number(process.env.E2E_PORT ?? 3000);
 
 // Las pruebas E2E corren contra el stack local (Supabase en Docker + app compilada).
 // Requisitos: `pnpm db:start`, `pnpm db:buckets`, `pnpm build`. Usan Chrome instalado (sin descargar navegadores).
@@ -18,7 +18,7 @@ export default defineConfig({
     locale: "es-CL",
   },
   webServer: {
-    command: "pnpm start",
+    command: `pnpm exec next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

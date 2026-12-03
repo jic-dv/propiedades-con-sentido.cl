@@ -16,6 +16,7 @@ import {
   propertyStatuses,
   propertyTypes,
 } from "@/features/properties/constants";
+import ContactRequestList, { listContactRequests } from "@/features/requests/contact-requests";
 import { countNewRequests, listRequests } from "@/features/requests/queries";
 import MarkAllRead from "@/features/requests/mark-all-read";
 import RefreshRequests from "@/features/requests/refresh-button";
@@ -74,7 +75,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
   const supabase = await createClient();
   const global = can(user, "dashboard.read_all");
   const seesProperties = can(user, "properties.create") || can(user, "properties.manage_all");
-  const seesClients = can(user, "clients.manage_own") || can(user, "clients.manage_all");
+  const adminClients = can(user, "clients.manage_all");
+  const seesClients = can(user, "clients.manage_own") || adminClients;
   const wanted = (await searchParams).tab;
   const tab =
     wanted === "actividad" || (wanted === "mensajes" && seesClients) ? wanted : "estadisticas";
@@ -108,6 +110,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
     activity,
     newRequests,
     latestRequests,
+    latestForms,
     eventRows,
     propRows,
   ] = await Promise.all([
@@ -129,10 +132,11 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
           .order("id", { ascending: false })
           .limit(25)
       : null,
-    seesClients ? countNewRequests({ all: global, userId: user.id }) : null,
+    seesClients ? countNewRequests({ all: adminClients, userId: user.id }) : null,
     tab === "mensajes" && seesClients
-      ? listRequests({ all: global, userId: user.id, pageSize: 10 })
+      ? listRequests({ all: adminClients, userId: user.id, pageSize: 10 })
       : null,
+    tab === "mensajes" && adminClients ? listContactRequests({ page: 1, pageSize: 5 }) : null,
     stats && seesClients
       ? scope(
           supabase
@@ -188,7 +192,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
       ? [
           {
             key: "mensajes",
-            label: "Mensajes",
+            label: "Solicitudes de contacto",
             icon: LuMessageSquareText,
             href: "/panel?tab=mensajes",
             badge: newRequests ?? 0,
@@ -286,7 +290,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
         <section aria-labelledby="requests" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="requests" className="font-display text-ink flex items-center gap-2 text-xl">
-              Mensajes
+              Solicitudes de contacto
               {newRequests ? (
                 <span className="bg-accent rounded-full px-2.5 py-0.5 text-xs font-medium text-white">
                   {newRequests} {newRequests === 1 ? "nueva" : "nuevas"}
@@ -296,16 +300,27 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
             <div className="flex items-center gap-3">
               <RefreshRequests />
               <MarkAllRead unread={newRequests ?? 0} />
-              <Link href="/panel/mensajes" className="text-sm underline">
+              <Link href="/panel/solicitudes-contacto" className="text-sm underline">
                 Ver todas
               </Link>
             </div>
           </div>
+          {latestForms?.rows.length ? (
+            <>
+              <h3 className="text-ink text-base font-semibold">Formulario de contacto</h3>
+              <ContactRequestList rows={latestForms.rows} />
+            </>
+          ) : null}
           {latestRequests.rows.length ? (
-            <MessageList rows={latestRequests.rows} showBroker={global} />
-          ) : (
+            <>
+              {adminClients ? (
+                <h3 className="text-ink text-base font-semibold">Mensajes de propiedades</h3>
+              ) : null}
+              <MessageList rows={latestRequests.rows} showBroker={adminClients} />
+            </>
+          ) : latestForms?.rows.length ? null : (
             <p className="border-line text-muted rounded-2xl border border-dashed p-6 text-center text-sm">
-              Aún no hay mensajes. Cuando alguien te escriba desde el formulario, aparecerá aquí.
+              Aún no hay solicitudes. Cuando alguien te escriba, aparecerá aquí.
             </p>
           )}
         </section>

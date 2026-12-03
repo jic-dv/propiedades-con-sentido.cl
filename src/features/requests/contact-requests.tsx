@@ -2,6 +2,7 @@ import "server-only";
 import { LuCircleCheck, LuCircleX } from "react-icons/lu";
 import { createClient } from "@/lib/supabase/server";
 import Badge from "@/shared/components/ui/badge";
+import ContactReadToggle from "./contact-read-toggle";
 import { MessageContact } from "./message-actions";
 
 const when = (iso: string) =>
@@ -15,11 +16,21 @@ const when = (iso: string) =>
     timeZone: "America/Santiago",
   });
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
+
 export async function listContactRequests(f: { desde?: string; page: number; pageSize: number }) {
   const supabase = await createClient();
   let query = supabase
     .from("contact_requests")
-    .select("id, name, email, phone, message, terms_accepted, created_at", { count: "exact" })
+    .select("id, name, email, phone, message, terms_accepted, created_at, read_at", {
+      count: "exact",
+    })
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range((f.page - 1) * f.pageSize, f.page * f.pageSize - 1);
@@ -37,11 +48,24 @@ export default function ContactRequestList({ rows }: { rows: ContactRequestRow[]
       {rows.map((r) => (
         <li
           key={r.id}
-          className="border-line shadow-card flex flex-col gap-3 rounded-2xl border bg-white p-4 sm:p-5"
+          className={`border-line shadow-card flex flex-col gap-3 rounded-2xl border border-l-4 bg-white p-4 sm:p-5 ${
+            r.read_at === null ? "border-l-red-500" : "border-l-transparent"
+          }`}
         >
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div className="flex min-w-0 flex-col gap-1">
-              <h3 className="text-ink font-semibold">{r.name}</h3>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="bg-accent grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white sm:size-11"
+                >
+                  {initials(r.name)}
+                </span>
+                <h3 className="text-ink font-semibold break-words">
+                  {r.name}
+                  {r.read_at === null ? <span className="sr-only"> (solicitud nueva)</span> : null}
+                </h3>
+              </div>
               <MessageContact email={r.email} phone={r.phone} />
             </div>
             <time dateTime={r.created_at} className="text-muted text-xs capitalize sm:text-right">
@@ -51,19 +75,22 @@ export default function ContactRequestList({ rows }: { rows: ContactRequestRow[]
           <blockquote className="bg-surface-2 text-ink rounded-xl px-4 py-3 text-sm whitespace-pre-line">
             {r.message}
           </blockquote>
-          <p className="flex items-center gap-2 text-xs">
-            {r.terms_accepted ? (
-              <Badge tone="ok">
-                <LuCircleCheck aria-hidden="true" className="mr-1 inline size-3.5" />
-                Aceptó los términos
-              </Badge>
-            ) : (
-              <Badge tone="warn">
-                <LuCircleX aria-hidden="true" className="mr-1 inline size-3.5" />
-                No aceptó los términos
-              </Badge>
-            )}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="flex items-center gap-2 text-xs">
+              {r.terms_accepted ? (
+                <Badge tone="ok">
+                  <LuCircleCheck aria-hidden="true" className="mr-1 inline size-3.5" />
+                  Aceptó los términos
+                </Badge>
+              ) : (
+                <Badge tone="warn">
+                  <LuCircleX aria-hidden="true" className="mr-1 inline size-3.5" />
+                  No aceptó los términos
+                </Badge>
+              )}
+            </p>
+            <ContactReadToggle id={r.id} read={r.read_at !== null} />
+          </div>
         </li>
       ))}
     </ul>

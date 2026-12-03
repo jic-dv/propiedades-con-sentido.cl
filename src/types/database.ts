@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"contact_requests": {
                   Row: {
-                    "consent_version": string | null,"created_at": string,"email": string,"id": string,"message": string,"name": string,"phone": string | null,"terms_accepted": boolean
+                    "consent_version": string | null,"created_at": string,"email": string,"id": string,"message": string,"name": string,"phone": string | null,"read_at": string | null,"terms_accepted": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "consent_version"?: string | null,"created_at"?: string,"email": string,"id"?: string,"message": string,"name": string,"phone"?: string | null,"terms_accepted": boolean
+                    "consent_version"?: string | null,"created_at"?: string,"email": string,"id"?: string,"message": string,"name": string,"phone"?: string | null,"read_at"?: string | null,"terms_accepted": boolean
                   }
                   Update: {
-                    "consent_version"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"message"?: string,"name"?: string,"phone"?: string | null,"terms_accepted"?: boolean
+                    "consent_version"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"message"?: string,"name"?: string,"phone"?: string | null,"read_at"?: string | null,"terms_accepted"?: boolean
                   }
                   Relationships: [
                     

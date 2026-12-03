@@ -47,19 +47,23 @@ test.describe("corredor", () => {
   }) => {
     await page.goto("/panel");
     const nav = page.getByRole("navigation", { name: "Principal" });
-    await expect(nav.getByRole("link", { name: /^Mensajes/ })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Solicitudes", exact: true })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: /^Solicitudes de contacto/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Mensajes", exact: true })).toHaveCount(0);
     // En el resumen, Mensajes es la segunda pestana y trae un boton para volver a pedirlos.
     const tabs = page.getByRole("navigation", { name: "Secciones del resumen" });
-    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Mensajes/);
-    await tabs.getByRole("link", { name: /^Mensajes/ }).click();
-    await expect(page.getByRole("heading", { name: /^Mensajes/ })).toBeVisible();
+    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Solicitudes de contacto/);
+    await tabs.getByRole("link", { name: /^Solicitudes de contacto/ }).click();
+    await expect(page.getByRole("heading", { name: /^Solicitudes de contacto/ })).toBeVisible();
     await page.getByRole("button", { name: "Actualizar" }).click();
     await expect(page.getByRole("button", { name: "Actualizar" })).toBeEnabled();
 
-    await nav.getByRole("link", { name: /^Mensajes/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Mensajes" })).toBeVisible();
+    await nav.getByRole("link", { name: /^Solicitudes de contacto/ }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Solicitudes de contacto" }),
+    ).toBeVisible();
     await expect(page.getByLabel("Corredor")).toHaveCount(0);
+    // El corredor no ve la pestana del formulario del inicio (es de la administracion).
+    await expect(page.getByRole("navigation", { name: "Tipos de solicitud" })).toHaveCount(0);
     // Cada mensaje trae sus acciones de respuesta.
     await expect(page.getByRole("link", { name: "Responder por WhatsApp" }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Responder por correo" }).first()).toBeVisible();
@@ -69,7 +73,7 @@ test.describe("corredor", () => {
   test("marcar los mensajes como leidos apaga el aviso hasta que llegue uno nuevo", async ({
     page,
   }) => {
-    await page.goto("/panel/mensajes");
+    await page.goto("/panel/solicitudes-contacto");
     const nav = page.getByRole("navigation", { name: "Principal" });
     const markAll = page.getByRole("button", { name: /Marcar todos como leídos/ });
     if (await markAll.isVisible()) {
@@ -193,8 +197,10 @@ test.describe("superadmin", () => {
 
   test("ve todos los mensajes y puede filtrarlos por corredor", async ({ page }) => {
     await page.goto("/panel/solicitudes");
-    await expect(page).toHaveURL(/\/panel\/mensajes$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Mensajes" })).toBeVisible();
+    await expect(page).toHaveURL(/\/panel\/solicitudes-contacto\?tab=propiedades$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Solicitudes de contacto" }),
+    ).toBeVisible();
     await expect(page.getByLabel("Corredor")).toBeVisible();
   });
 

@@ -159,11 +159,22 @@ export async function markAllMessagesReadAction(): Promise<{
     .eq("source", "web")
     .is("read_at", null)
     .is("deleted_at", null);
-  if (!can(user, "clients.manage_all")) query = query.eq("owner_id", user.id);
+  const all = can(user, "clients.manage_all");
+  if (!all) query = query.eq("owner_id", user.id);
   const { data, error } = await query.select("id");
   if (error) return { ok: false, message: "No se pudo actualizar los mensajes.", count: 0 };
+  // La administracion tambien recibe las solicitudes del formulario de contacto.
+  let formCount = 0;
+  if (all) {
+    const { data: forms } = await supabase
+      .from("contact_requests")
+      .update({ read_at: new Date().toISOString() })
+      .is("read_at", null)
+      .select("id");
+    formCount = forms?.length ?? 0;
+  }
   revalidatePath("/panel", "layout");
-  const count = data?.length ?? 0;
+  const count = (data?.length ?? 0) + formCount;
   return {
     ok: true,
     count,
@@ -173,5 +184,29 @@ export async function markAllMessagesReadAction(): Promise<{
         : count === 1
           ? "1 mensaje marcado como leído."
           : `${count} mensajes marcados como leídos.`,
+  };
+}
+
+/** Marca una solicitud del formulario de contacto como leida (o sin leer). Solo administracion. */
+export async function setContactRequestReadAction(
+  input: unknown,
+): Promise<{ ok: boolean; message: string }> {
+  const user = await requireClientAccess();
+  if (!can(user, "clients.manage_all")) return { ok: false, message: GENERIC };
+  const parsed = readSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: GENERIC };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("contact_requests")
+    .update({ read_at: parsed.data.read ? new Date().toISOString() : null })
+    .eq("id", parsed.data.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: "No se pudo actualizar la solicitud." };
+  revalidatePath("/panel", "layout");
+  return {
+    ok: true,
+    message: parsed.data.read
+      ? "Solicitud marcada como leída."
+      : "Solicitud marcada como no leída.",
   };
 }
