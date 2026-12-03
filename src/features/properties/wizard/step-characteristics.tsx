@@ -212,7 +212,7 @@ export default function StepCharacteristics({
                   onClick={() => patch({ securityTypes: toggle(v.securityTypes, o.value) })}
                   className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors duration-200 ${
                     on
-                      ? "border-accent bg-accent text-white"
+                      ? "border-brand-blue bg-brand-blue text-white"
                       : "border-line text-ink hover:border-brand-blue/40 bg-white"
                   }`}
                 >

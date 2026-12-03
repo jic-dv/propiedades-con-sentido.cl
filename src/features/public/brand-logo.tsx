@@ -34,37 +34,54 @@ export function BrandMark({ className = "size-10" }: { className?: string }) {
   );
 }
 
-/** Variante compacta (cabecera, pie) o completa con la leyenda de corredora boutique (portada). */
+/**
+ * Variante compacta (cabecera, pie) o completa (portada). Con `tagline`, una linea con la leyenda centrada cruza
+ * todo el ancho del logo, de la marca hasta el final de "sentido", con trazos iguales a cada lado.
+ */
 export default function BrandLogo({
   size = "sm",
   tone = "dark",
+  tagline,
 }: {
   size?: "sm" | "lg";
   /** "light": texto blanco para fondos azules (panel). */
   tone?: "dark" | "light";
+  tagline?: string;
 }) {
   const lg = size === "lg";
   const light = tone === "light";
+  const navy = light ? "text-white" : "text-ink";
   return (
-    <span className="inline-flex items-center gap-3">
-      <BrandMark className={lg ? "size-20 sm:size-24" : "size-10"} />
-      <span className="flex flex-col leading-none">
-        <span
-          className={`${light ? "text-white" : "text-ink"} leading-[0.95] font-semibold tracking-wide uppercase ${lg ? "text-2xl sm:text-4xl" : "text-sm"}`}
-        >
-          Propiedades
-        </span>
-        <span
-          className={`${light ? "text-white" : "text-brand-blue-text"} leading-[0.95] font-extrabold tracking-wide uppercase ${lg ? "mt-0.5 text-3xl sm:text-5xl" : "-mt-px text-base"}`}
-        >
-          con sentido
-        </span>
-        <span
-          className={`${light ? "text-white/80" : "text-ink"} leading-none font-medium uppercase ${lg ? "mt-1.5 text-xs tracking-[0.35em] sm:text-sm" : "mt-1 hidden text-[0.6rem] tracking-[0.3em] sm:block"}`}
-        >
-          Gestión inmobiliaria
+    <span className={`inline-flex flex-col ${tagline ? "w-fit gap-3" : ""}`}>
+      <span className="inline-flex items-center gap-3">
+        <BrandMark className={lg ? "size-20 sm:size-24" : "size-10"} />
+        <span className="flex flex-col leading-none">
+          <span
+            className={`${navy} leading-[0.95] font-semibold tracking-wide uppercase ${lg ? "text-2xl sm:text-4xl" : "text-sm"}`}
+          >
+            Propiedades
+          </span>
+          <span
+            className={`${light ? "text-white" : "text-brand-blue"} leading-[0.95] font-extrabold tracking-wide uppercase ${lg ? "mt-0.5 text-3xl sm:text-5xl" : "-mt-px text-[1.2rem]"}`}
+          >
+            con sentido
+          </span>
+          <span
+            className={`${light ? "text-white/80" : "text-ink"} leading-none font-medium uppercase ${lg ? "mt-1.5 text-xs tracking-[0.35em] sm:text-sm" : "mt-1 hidden text-[0.6rem] tracking-[0.3em] sm:block"}`}
+          >
+            Gestión inmobiliaria
+          </span>
         </span>
       </span>
+      {tagline ? (
+        <span className="flex items-center gap-3" aria-hidden="true">
+          <span className="bg-ink/30 h-px flex-1" />
+          <span className="text-ink text-xs font-medium tracking-[0.3em] whitespace-nowrap uppercase sm:text-sm">
+            {tagline}
+          </span>
+          <span className="bg-ink/30 h-px flex-1" />
+        </span>
+      ) : null}
     </span>
   );
 }

@@ -28,7 +28,7 @@ export default function MarkAllRead({ unread }: { unread: number }) {
           router.refresh();
         })
       }
-      className="bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-md transition-[filter] hover:brightness-110 disabled:opacity-70"
+      className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-md transition-[filter] disabled:opacity-70"
     >
       <LuCheckCheck aria-hidden="true" className="size-4" />
       Marcar todos como leídos ({unread})

@@ -162,7 +162,7 @@ export default function Listbox({
         }}
         className={`group/sel flex w-full items-center gap-2.5 border bg-white text-left transition-[border-color,box-shadow] duration-200 ${
           field
-            ? "min-h-11 rounded-xl px-3.5 shadow-[0_1px_2px_oklch(0.27_0.08_265/0.05)]"
+            ? "min-h-11 rounded-xl px-3.5 shadow-[0_1px_2px_oklch(0.27_0.08_248.5/0.05)]"
             : compact
               ? "min-h-10 rounded-full px-4"
               : "min-h-12 rounded-full py-1 pr-3.5 pl-1.5"

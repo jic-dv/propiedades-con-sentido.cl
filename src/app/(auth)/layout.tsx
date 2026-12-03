@@ -42,7 +42,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-white/60">
+        <p className="relative text-xs text-white/80">
           Propiedades con Sentido · Gestión inmobiliaria
         </p>
       </aside>

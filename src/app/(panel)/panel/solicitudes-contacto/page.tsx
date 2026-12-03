@@ -156,7 +156,7 @@ async function Requests({
             aria-current={r === rango ? "true" : undefined}
             className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
               r === rango
-                ? "bg-accent border-accent text-white"
+                ? "bg-brand-blue border-brand-blue text-white"
                 : "border-line text-ink hover:bg-surface-2"
             }`}
           >

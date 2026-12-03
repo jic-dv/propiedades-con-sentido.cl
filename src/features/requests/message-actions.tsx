@@ -177,7 +177,7 @@ export default function MessageActions({
       {email ? (
         <a
           href={`mailto:${email}?subject=${encodeURIComponent(`Tu consulta${about}`)}&body=${encodeURIComponent(`${greeting}\n\n`)}`}
-          className={`${BTN} bg-accent text-white hover:brightness-110`}
+          className={`${BTN} bg-brand-blue hover:bg-accent text-white`}
         >
           <LuMail aria-hidden="true" className="size-4" />
           Responder por correo

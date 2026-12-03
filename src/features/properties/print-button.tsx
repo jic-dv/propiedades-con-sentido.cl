@@ -14,7 +14,7 @@ export default function PrintButton({ auto }: { auto?: boolean }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className="bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-medium text-white shadow-md transition-[filter] hover:brightness-125 print:hidden"
+      className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-medium text-white shadow-md transition-[filter] print:hidden"
     >
       <LuPrinter aria-hidden="true" className="size-4" />
       Descargar PDF

@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
-/* Identidad: marfil y blancos luminosos, azul corporativo para textos y detalles discretos en los
+/* Identidad: marfil y blancos luminosos, azul de marca #008CE9 (el del logo "Con sentido") para textos y detalles discretos en los
    colores del logo (naranja, verde, fucsia). Contrastes de texto medidos >= 4.5:1. */
 @theme {
-  --color-ink: oklch(0.34 0.12 262);
+  --color-ink: oklch(0.34 0.12 255);
   --color-surface: oklch(0.987 0.006 85);
   --color-surface-2: oklch(0.968 0.011 85);
   --color-line: oklch(0.915 0.012 85);
-  --color-muted: oklch(0.46 0.06 262);
-  --color-accent: oklch(0.31 0.095 263);
-  --color-accent-soft: oklch(0.955 0.02 250);
-  --color-brand-blue: oklch(0.62 0.18 245);
-  --color-brand-blue-text: oklch(0.5 0.17 250);
+  --color-muted: oklch(0.46 0.07 252);
+  --color-accent: oklch(0.46 0.14 248.5);
+  --color-accent-soft: oklch(0.955 0.025 248.5);
+  --color-brand-blue: #008ce9;
+  --color-brand-blue-text: oklch(0.5 0.15 248.5);
   --color-brand-orange: oklch(0.72 0.17 55);
   --color-brand-green: oklch(0.65 0.17 142);
   --color-brand-pink: oklch(0.63 0.24 355);
@@ -27,8 +27,8 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius-card: 1rem;
-  --shadow-card: 0 1px 2px oklch(0.27 0.08 265 / 0.05), 0 8px 24px oklch(0.27 0.08 265 / 0.06);
-  --shadow-soft: 0 2px 6px oklch(0.27 0.08 265 / 0.05), 0 18px 40px oklch(0.27 0.08 265 / 0.09);
+  --shadow-card: 0 1px 2px oklch(0.27 0.08 248.5 / 0.05), 0 8px 24px oklch(0.27 0.08 248.5 / 0.06);
+  --shadow-soft: 0 2px 6px oklch(0.27 0.08 248.5 / 0.05), 0 18px 40px oklch(0.27 0.08 248.5 / 0.09);
 }
 
 :root {
@@ -75,14 +75,14 @@ input[type="radio"] {
     width: 1.25rem;
     height: 1.25rem;
     margin: 0;
-    border: 1.5px solid oklch(0.76 0.03 262);
+    border: 1.5px solid oklch(0.76 0.03 248.5);
     border-radius: 0.42rem;
     background-color: #fff;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 8.5l2.9 2.9 5.9-6.4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: center;
     background-size: 0%;
-    box-shadow: 0 1px 2px oklch(0.27 0.08 265 / 0.06);
+    box-shadow: 0 1px 2px oklch(0.27 0.08 248.5 / 0.06);
     transition:
       background-color 0.18s ease,
       border-color 0.18s ease,
@@ -115,7 +115,7 @@ input[type="radio"] {
 /* Barra de desplazamiento fina y suave para listas internas (filtros, selectores). */
 .soft-scroll {
   scrollbar-width: thin;
-  scrollbar-color: oklch(0.27 0.08 265 / 0.2) transparent;
+  scrollbar-color: oklch(0.27 0.08 248.5 / 0.2) transparent;
 }
 .soft-scroll::-webkit-scrollbar {
   width: 10px;
@@ -124,13 +124,13 @@ input[type="radio"] {
   background: transparent;
 }
 .soft-scroll::-webkit-scrollbar-thumb {
-  background: oklch(0.27 0.08 265 / 0.18);
+  background: oklch(0.27 0.08 248.5 / 0.18);
   border: 3px solid transparent;
   background-clip: padding-box;
   border-radius: 999px;
 }
 .soft-scroll::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.27 0.08 265 / 0.32);
+  background: oklch(0.27 0.08 248.5 / 0.32);
   background-clip: padding-box;
 }
 
@@ -197,7 +197,7 @@ select:focus-visible {
 }
 .pcs-picker-pin .pin {
   display: block;
-  filter: drop-shadow(0 6px 8px oklch(0.27 0.08 265 / 0.4));
+  filter: drop-shadow(0 6px 8px oklch(0.27 0.08 248.5 / 0.4));
 }
 @media (prefers-reduced-motion: no-preference) {
   .pcs-picker-pin .pin {

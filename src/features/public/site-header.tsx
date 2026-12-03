@@ -143,7 +143,7 @@ export default function SiteHeader({
             key="overlay"
             aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-20 bg-[oklch(0.2_0.05_265/0.4)] backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-20 bg-[oklch(0.2_0.05_248.5/0.4)] backdrop-blur-sm lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -155,7 +155,7 @@ export default function SiteHeader({
       <header
         className={`sticky top-0 z-30 transition-all duration-300 ${
           solid
-            ? "border-line/70 border-b bg-white/90 shadow-[0_8px_30px_-18px_oklch(0.27_0.08_265/0.35)] backdrop-blur-md"
+            ? "border-line/70 border-b bg-white/90 shadow-[0_8px_30px_-18px_oklch(0.27_0.08_248.5/0.35)] backdrop-blur-md"
             : "bg-transparent"
         }`}
       >
@@ -178,7 +178,9 @@ export default function SiteHeader({
                       href={href}
                       aria-current={current ? "location" : undefined}
                       className={`group inline-flex min-h-10 items-center gap-2 rounded-full py-1 pr-4 pl-1.5 text-sm font-medium transition-all duration-300 ${
-                        current ? "bg-accent text-white shadow-md" : "text-ink hover:bg-surface-2"
+                        current
+                          ? "bg-brand-blue text-white shadow-md"
+                          : "text-ink hover:bg-surface-2"
                       }`}
                     >
                       <span
@@ -203,7 +205,7 @@ export default function SiteHeader({
             <Link
               href="/#contacto"
               aria-current={contactActive ? "location" : undefined}
-              className="bg-accent group hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-sm font-medium text-white shadow-md transition-all hover:brightness-125 lg:inline-flex"
+              className="bg-brand-blue group hover:bg-accent hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-sm font-medium text-white shadow-md transition-all lg:inline-flex"
             >
               <span className="flex size-8 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:rotate-12">
                 <LuMessageCircle aria-hidden="true" className="size-4" />
@@ -218,7 +220,7 @@ export default function SiteHeader({
               onClick={() => setOpen((o) => !o)}
               className={`flex size-12 items-center justify-center rounded-full border shadow-sm transition-colors duration-300 lg:hidden ${
                 open
-                  ? "bg-accent border-accent"
+                  ? "bg-brand-blue border-brand-blue"
                   : "border-line/80 hover:border-brand-blue/40 bg-white"
               }`}
             >
@@ -291,7 +293,7 @@ export default function SiteHeader({
                 <Link
                   href="/#contacto"
                   onClick={() => setOpen(false)}
-                  className="bg-accent group shadow-soft flex min-h-14 items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-base font-medium text-white"
+                  className="bg-brand-blue group shadow-soft flex min-h-14 items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-base font-medium text-white"
                 >
                   Contáctanos
                   <span className="text-accent flex size-11 items-center justify-center rounded-full bg-white transition-transform duration-300 group-hover:rotate-12">

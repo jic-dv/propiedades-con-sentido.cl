@@ -166,14 +166,7 @@ export default async function Page() {
             <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:min-h-[680px] lg:grid-cols-[1.4fr_0.9fr] lg:items-center">
               <div className="flex flex-col gap-8">
                 <Reveal className="flex max-w-xl flex-col gap-3" y={18}>
-                  <BrandLogo size="lg" />
-                  <div className="flex items-center gap-4" aria-hidden="true">
-                    <span className="bg-ink/30 h-px w-10" />
-                    <span className="text-ink text-xs font-medium tracking-[0.3em] uppercase sm:text-sm">
-                      Corredora boutique
-                    </span>
-                    <span className="bg-ink/30 h-px flex-1" />
-                  </div>
+                  <BrandLogo size="lg" tagline="Corredora boutique" />
                   <p className="sr-only">Corredora boutique</p>
                 </Reveal>
                 <div className="flex max-w-2xl flex-col gap-6">
@@ -193,7 +186,7 @@ export default async function Page() {
                     {hero.content.cta_label && hero.content.cta_href ? (
                       <Link
                         href={hero.content.cta_href}
-                        className="bg-accent shadow-soft group inline-flex min-h-13 w-full items-center justify-between gap-3 rounded-full py-2 pr-2 pl-7 text-base font-medium text-white transition-all hover:brightness-125 sm:w-auto sm:justify-start"
+                        className="bg-brand-blue shadow-soft group hover:bg-accent inline-flex min-h-13 w-full items-center justify-between gap-3 rounded-full py-2 pr-2 pl-7 text-base font-medium text-white transition-all sm:w-auto sm:justify-start"
                       >
                         {hero.content.cta_label}
                         <span className="text-accent flex size-9 items-center justify-center rounded-full bg-white transition-transform group-hover:translate-x-0.5">
@@ -204,7 +197,7 @@ export default async function Page() {
                     {hero.content.secondary_label && hero.content.secondary_href ? (
                       <Link
                         href={hero.content.secondary_href}
-                        className="border-brand-blue/25 text-accent hover:border-brand-blue/45 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border bg-white/80 px-7 text-base font-medium shadow-[0_6px_20px_-12px_oklch(0.27_0.08_265/0.35)] backdrop-blur transition-all hover:bg-white sm:w-auto"
+                        className="border-brand-blue/25 text-accent hover:border-brand-blue/45 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border bg-white/80 px-7 text-base font-medium shadow-[0_6px_20px_-12px_oklch(0.27_0.08_248.5/0.35)] backdrop-blur transition-all hover:bg-white sm:w-auto"
                       >
                         {hero.content.secondary_label}
                         <LuArrowRight aria-hidden="true" className="size-4" />
@@ -451,7 +444,7 @@ export default async function Page() {
                   </div>
                   <Link
                     href="/#contacto"
-                    className="bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-medium text-white shadow-sm transition-all hover:brightness-125 sm:ml-auto"
+                    className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-medium text-white shadow-sm transition-all sm:ml-auto"
                   >
                     Conversemos
                     <LuArrowRight aria-hidden="true" className="size-4" />

@@ -80,7 +80,7 @@ export default function ServiceTabs({ tabs }: { tabs: ServiceTabItem[] }) {
                   <motion.span
                     layoutId={`${base}-pill`}
                     aria-hidden="true"
-                    className="bg-accent absolute inset-0 rounded-full shadow-md"
+                    className="bg-brand-blue absolute inset-0 rounded-full shadow-md"
                     transition={{ type: "spring", bounce: 0.18, duration: 0.55 }}
                   />
                 ) : null}

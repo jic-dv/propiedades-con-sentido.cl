@@ -71,7 +71,7 @@ export default function PanelNav({
                 <motion.span
                   layoutId="panel-nav-active"
                   transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                  className="absolute inset-0 rounded-full bg-white shadow-[0_6px_18px_oklch(0.2_0.08_265/0.35)]"
+                  className="absolute inset-0 rounded-full bg-white shadow-[0_6px_18px_oklch(0.2_0.08_248.5/0.35)]"
                 />
               ) : null}
               {Icon ? (

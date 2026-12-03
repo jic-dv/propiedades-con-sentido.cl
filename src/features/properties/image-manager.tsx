@@ -442,7 +442,7 @@ export default function ImageManager({
           />
           <label
             htmlFor="files"
-            className={`bg-accent inline-flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-white ${busy || remaining <= 0 ? "pointer-events-none opacity-60" : ""}`}
+            className={`bg-brand-blue inline-flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-white ${busy || remaining <= 0 ? "pointer-events-none opacity-60" : ""}`}
           >
             Subir imágenes
           </label>

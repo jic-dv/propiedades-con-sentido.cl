@@ -22,7 +22,7 @@ const PALETTE = [
   "var(--color-brand-orange)",
   "var(--color-brand-pink)",
   "var(--color-accent)",
-  "oklch(0.7 0.05 262)",
+  "oklch(0.7 0.05 248.5)",
 ];
 const RANGES = [7, 30, 90] as const;
 
@@ -75,7 +75,7 @@ function Tabs<T extends string | number>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition-all duration-200 ${
-            value === o.value ? "bg-accent text-white shadow-md" : "text-muted hover:text-ink"
+            value === o.value ? "bg-brand-blue text-white shadow-md" : "text-muted hover:text-ink"
           }`}
         >
           {o.label}

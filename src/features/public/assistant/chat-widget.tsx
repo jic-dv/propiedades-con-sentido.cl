@@ -85,7 +85,7 @@ export default function ChatWidget({
             transition={{ duration: reduce ? 0.01 : 0.38, ease: [0.22, 1, 0.36, 1] }}
             className="shadow-soft border-line fixed right-4 bottom-24 z-40 flex h-[min(34rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.75rem] border bg-white"
           >
-            <div className="from-accent bg-gradient-to-br to-[oklch(0.38_0.11_255)] px-5 py-4 text-white">
+            <div className="from-accent bg-gradient-to-br to-[oklch(0.38_0.11_248.5)] px-5 py-4 text-white">
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-full bg-white">
                   <BrandMark className="size-8" />
@@ -181,7 +181,7 @@ export default function ChatWidget({
                 type="submit"
                 aria-label="Enviar pregunta"
                 disabled={!input.trim() || typing}
-                className="bg-accent flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-all hover:brightness-125 disabled:opacity-50"
+                className="bg-brand-blue hover:bg-accent flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-all disabled:opacity-50"
               >
                 <LuSend aria-hidden="true" className="size-4" />
               </button>
@@ -200,7 +200,7 @@ export default function ChatWidget({
         aria-controls={open ? panelId : undefined}
         aria-label={open ? "Cerrar asistente" : "Abrir asistente virtual"}
         onClick={() => setOpen((o) => !o)}
-        className="bg-accent shadow-soft fixed right-4 bottom-6 z-40 flex size-14 items-center justify-center rounded-full text-white ring-4 ring-white transition-all hover:scale-105 hover:brightness-125 sm:right-6"
+        className="bg-brand-blue shadow-soft hover:bg-accent fixed right-4 bottom-6 z-40 flex size-14 items-center justify-center rounded-full text-white ring-4 ring-white transition-all hover:scale-105 sm:right-6"
       >
         {open ? (
           <LuX aria-hidden="true" className="size-6" />

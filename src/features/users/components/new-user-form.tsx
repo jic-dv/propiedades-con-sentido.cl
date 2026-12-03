@@ -51,7 +51,7 @@ function GeneratedPassword({ secret }: { secret: string }) {
               });
             }
           }}
-          className="bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-white transition-[filter] hover:brightness-125"
+          className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-white transition-[filter]"
         >
           {copied ? (
             <LuCheck aria-hidden="true" className="size-4" />
@@ -153,7 +153,7 @@ export default function NewUserForm({ roles }: { roles: { id: string; name: stri
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
               className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-all duration-200 ${
-                mode === value ? "bg-accent text-white shadow-md" : "text-muted hover:text-ink"
+                mode === value ? "bg-brand-blue text-white shadow-md" : "text-muted hover:text-ink"
               }`}
             >
               <Icon aria-hidden="true" className="size-4" />

@@ -116,7 +116,7 @@ export default function Sidebar({
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{name}</p>
-              <p className="truncate text-xs text-white/70">{role}</p>
+              <p className="truncate text-xs text-white/85">{role}</p>
               <span className="sr-only">Ver mi perfil</span>
             </div>
           </Link>

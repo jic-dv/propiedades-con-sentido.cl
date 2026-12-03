@@ -41,7 +41,7 @@ export default function Switch({
         <motion.span
           layout
           transition={{ type: "spring", stiffness: 600, damping: 34 }}
-          className="size-5 rounded-full bg-white shadow-[0_1px_3px_oklch(0.27_0.08_265/0.3)]"
+          className="size-5 rounded-full bg-white shadow-[0_1px_3px_oklch(0.27_0.08_248.5/0.3)]"
         />
       </span>
       <span className="flex min-w-0 flex-col leading-tight">

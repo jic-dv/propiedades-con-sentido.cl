@@ -131,7 +131,7 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
             <p className="text-sm font-medium">
               {lastAccess ? new Date(lastAccess).toLocaleDateString("es-CL") : "Sin ingresos"}
             </p>
-            <p className="text-sm text-white/70">Último acceso</p>
+            <p className="text-sm text-white/85">Último acceso</p>
           </div>
         </div>
         <ul className="flex flex-wrap gap-2" aria-label="Propiedades por estado">

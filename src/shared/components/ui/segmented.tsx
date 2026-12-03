@@ -24,7 +24,7 @@ export default function Segmented<T extends string>({ label, value, onChange, op
             aria-pressed={active}
             onClick={() => onChange(o.value)}
             className={`min-h-9 rounded-full px-3 text-sm font-medium transition-colors ${
-              active ? "bg-accent text-white shadow-sm" : "text-ink hover:bg-white"
+              active ? "bg-brand-blue text-white shadow-sm" : "text-ink hover:bg-white"
             }`}
           >
             {o.label}

@@ -225,7 +225,7 @@ function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label={`Fotos de ${title}`}
-      className="fixed inset-0 z-[60] flex flex-col bg-[oklch(0.17_0.04_265/0.97)] text-white"
+      className="fixed inset-0 z-[60] flex flex-col bg-[oklch(0.17_0.04_248.5/0.97)] text-white"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -363,7 +363,7 @@ export default function PropertyGallery({ images, title }: { images: Img[]; titl
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="bg-accent absolute right-4 bottom-4 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-white shadow-md transition-[filter,transform] hover:brightness-125 active:scale-95"
+          className="bg-brand-blue hover:bg-accent absolute right-4 bottom-4 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-white shadow-md transition-[filter,transform] active:scale-95"
         >
           <LuMaximize aria-hidden="true" className="size-4" />
           Ampliar

@@ -226,7 +226,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
             <span className="font-display text-4xl leading-none font-medium tabular-nums">
               {main.amount}
             </span>
-            <span className="rounded-lg bg-white/20 px-2 py-0.5 text-xs font-bold tracking-wider">
+            <span className="rounded-lg bg-black/15 px-2 py-0.5 text-xs font-bold tracking-wider">
               {main.currency}
             </span>
           </p>
@@ -548,7 +548,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                     href={mapLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-white shadow-md transition-[filter] hover:brightness-125"
+                    className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-white shadow-md transition-[filter]"
                   >
                     <LuExternalLink aria-hidden="true" className="icon-hover size-4" />
                     Abrir en Google Maps

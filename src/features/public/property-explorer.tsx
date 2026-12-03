@@ -83,7 +83,7 @@ function Chip({
       onClick={onClick}
       className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all ${
         active
-          ? "bg-accent border-accent text-white shadow-md"
+          ? "bg-brand-blue border-brand-blue text-white shadow-md"
           : count === 0
             ? "border-line text-muted hover:border-brand-blue/40 bg-white"
             : "border-line text-ink hover:border-brand-blue/40 bg-white"
@@ -130,7 +130,7 @@ function Pills({
             onClick={() => onChange(n)}
             className={`min-h-10 rounded-full border text-sm font-medium transition-colors ${
               active
-                ? "bg-accent border-accent text-white"
+                ? "bg-brand-blue border-brand-blue text-white"
                 : "border-line text-ink hover:border-brand-blue/40 bg-white"
             }`}
           >
@@ -422,7 +422,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   aria-pressed={view === v}
                   onClick={() => setView(v)}
                   className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
-                    view === v ? "bg-accent text-white shadow-sm" : "text-ink hover:bg-white"
+                    view === v ? "bg-brand-blue text-white shadow-sm" : "text-ink hover:bg-white"
                   }`}
                 >
                   <Icon aria-hidden="true" className="icon-hover size-4" />

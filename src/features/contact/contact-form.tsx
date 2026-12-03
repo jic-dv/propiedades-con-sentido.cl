@@ -57,7 +57,7 @@ function Submit() {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="bg-accent group shadow-soft inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full px-7 text-base font-medium text-white transition-all hover:brightness-125 disabled:opacity-70 sm:w-auto"
+      className="bg-brand-blue group shadow-soft hover:bg-accent inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full px-7 text-base font-medium text-white transition-all disabled:opacity-70 sm:w-auto"
     >
       {pending ? "Enviando..." : "Enviar mensaje"}
       <span className="text-accent flex size-8 items-center justify-center rounded-full bg-white transition-transform group-hover:translate-x-0.5 group-hover:-rotate-12">
@@ -129,7 +129,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
                   onClick={() => pickTopic(t)}
                   className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-all ${
                     active
-                      ? "bg-accent border-accent text-white shadow-md"
+                      ? "bg-brand-blue border-brand-blue text-white shadow-md"
                       : "border-line text-ink hover:border-brand-blue/40 bg-white hover:-translate-y-0.5"
                   }`}
                 >

@@ -96,7 +96,7 @@ export default function CardCarousel({
         </>
       ) : null}
 
-      <span className="pointer-events-none absolute right-3 bottom-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-[oklch(0.2_0.04_265/0.72)] px-2.5 py-1 text-xs font-medium text-white tabular-nums backdrop-blur">
+      <span className="pointer-events-none absolute right-3 bottom-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-[oklch(0.2_0.04_248.5/0.72)] px-2.5 py-1 text-xs font-medium text-white tabular-nums backdrop-blur">
         <LuCamera aria-hidden="true" className="size-3.5" />
         <span aria-hidden="true">
           {index + 1} / {photos}

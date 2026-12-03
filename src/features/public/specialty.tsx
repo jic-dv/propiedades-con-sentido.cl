@@ -125,7 +125,7 @@ async function SpecialtyPanel({
               className={`group inline-flex min-h-12 w-fit items-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-medium transition-all ${
                 dark
                   ? "text-accent bg-white hover:bg-white/90"
-                  : "bg-accent text-white hover:brightness-125"
+                  : "bg-brand-blue hover:bg-accent text-white"
               }`}
             >
               Conversemos
