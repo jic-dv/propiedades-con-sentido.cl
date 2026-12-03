@@ -129,6 +129,30 @@ export const CMS_PAGES: PageDef[] = [
         },
       },
       {
+        key: "properties",
+        label: "Propiedades",
+        description: "Encabezado de la sección donde se listan las propiedades publicadas.",
+        fields: [
+          { key: "eyebrow", label: "Etiqueta superior", type: "text", max: 40 },
+          { key: "title", label: "Título", type: "text", max: 80 },
+          {
+            key: "highlight",
+            label: "Título: parte destacada",
+            type: "text",
+            max: 60,
+            hint: "Va en cursiva a continuación del título.",
+          },
+          { key: "intro", label: "Introducción", type: "textarea", max: 300 },
+        ],
+        defaults: {
+          eyebrow: "Propiedades",
+          title: "Encuentra tu",
+          highlight: "próxima propiedad",
+          intro:
+            "Propiedades en venta y arriendo seleccionadas por nuestro equipo. Busca por comuna o característica y afina por superficie, dormitorios, precio y más.",
+        },
+      },
+      {
         key: "services",
         label: "Servicios",
         description: "Qué hace la corredora: cinco servicios con un texto corto cada uno.",
@@ -217,8 +241,12 @@ export const CMS_PAGES: PageDef[] = [
             hint: "Con código de país, por ejemplo +56 9 1234 5678. Se usa también para WhatsApp.",
           },
           { key: "address", label: "Dirección", type: "text", max: 200 },
+          { key: "form_title", label: "Formulario: título", type: "text", max: 60 },
+          { key: "form_text", label: "Formulario: texto", type: "textarea", max: 200 },
         ],
         defaults: {
+          form_title: "Escríbenos",
+          form_text: "Completa el formulario y te contactamos a la brevedad.",
           title: "Conversemos",
           body: "Cuéntanos qué necesitas: vender, arrendar, encontrar tu próxima propiedad o invertir. Te responderemos a la brevedad.",
           email: "marshpropiedades@gmail.com",

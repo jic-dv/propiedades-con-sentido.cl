@@ -103,14 +103,17 @@ function HeroTitle({ text }: { text: string }) {
 }
 
 export default async function Page() {
-  const [hero, services, about, values, contact, properties] = await Promise.all([
-    getSection("inicio", "hero"),
-    getSection("inicio", "services"),
-    getSection("inicio", "about"),
-    getSection("inicio", "values"),
-    getSection("inicio", "contact"),
-    listPublishedProperties(),
-  ]);
+  const [hero, propertiesSection, services, about, values, contact, properties] = await Promise.all(
+    [
+      getSection("inicio", "hero"),
+      getSection("inicio", "properties"),
+      getSection("inicio", "services"),
+      getSection("inicio", "about"),
+      getSection("inicio", "values"),
+      getSection("inicio", "contact"),
+      listPublishedProperties(),
+    ],
+  );
   const valueItems = (values.content.items ?? "")
     .split("\n")
     .map((v) => v.trim())
@@ -277,19 +280,23 @@ export default async function Page() {
             className="bg-brand-green/10 absolute top-20 -right-40 size-96 rounded-full blur-3xl"
           />
           <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-20">
-            <Reveal className="flex flex-col gap-4">
-              <Eyebrow>Propiedades</Eyebrow>
-              <h2
-                id="propiedades-titulo"
-                className="font-display text-ink text-4xl leading-tight font-medium text-balance sm:text-5xl"
-              >
-                Encuentra tu <em className="italic">próxima propiedad</em>
-              </h2>
-              <p className="text-ink/75 max-w-2xl text-lg">
-                Propiedades en venta y arriendo seleccionadas por nuestro equipo. Busca por comuna o
-                característica y afina por superficie, dormitorios, precio y más.
-              </p>
-            </Reveal>
+            {propertiesSection.visible ? (
+              <Reveal className="flex flex-col gap-4">
+                <Eyebrow>{propertiesSection.content.eyebrow}</Eyebrow>
+                <h2
+                  id="propiedades-titulo"
+                  className="font-display text-ink text-4xl leading-tight font-medium text-balance sm:text-5xl"
+                >
+                  {propertiesSection.content.title}{" "}
+                  {propertiesSection.content.highlight ? (
+                    <em className="italic">{propertiesSection.content.highlight}</em>
+                  ) : null}
+                </h2>
+                {propertiesSection.content.intro ? (
+                  <p className="text-ink/75 max-w-2xl text-lg">{propertiesSection.content.intro}</p>
+                ) : null}
+              </Reveal>
+            ) : null}
             <PropertyExplorer properties={properties} />
           </div>
         </section>
@@ -575,10 +582,8 @@ export default async function Page() {
                 <BrandMark className="pointer-events-none absolute -right-10 -bottom-10 size-48 opacity-[0.06]" />
                 <div className="relative flex flex-col gap-6 p-6 sm:p-9">
                   <div className="flex flex-col gap-1">
-                    <p className="font-display text-ink text-3xl">Escríbenos</p>
-                    <p className="text-muted">
-                      Completa el formulario y te contactamos a la brevedad.
-                    </p>
+                    <p className="font-display text-ink text-3xl">{contact.content.form_title}</p>
+                    <p className="text-muted">{contact.content.form_text}</p>
                   </div>
                   <ContactForm />
                 </div>
