@@ -23,6 +23,10 @@ export type RequestFilters = {
   operacion?: Operation;
   tipo?: PropertyType;
   q?: string;
+  /** Solo mensajes recibidos desde esta fecha (ISO). */
+  desde?: string;
+  /** Solo los que consultan por una propiedad. */
+  conPropiedad?: boolean;
   page?: number;
   pageSize?: number;
 };
@@ -52,6 +56,8 @@ export async function listRequests(f: RequestFilters) {
   if (f.corredor) query = query.eq("owner_id", f.corredor);
   if (f.estado) query = query.eq("status", f.estado);
   if (propertyIds) query = query.in("property_id", propertyIds);
+  if (f.desde) query = query.gte("created_at", f.desde);
+  if (f.conPropiedad) query = query.not("property_id", "is", null);
   if (f.q)
     query = query.or(`first_name.ilike.%${f.q}%,last_name.ilike.%${f.q}%,email.ilike.%${f.q}%`);
   const { data, count } = await query;

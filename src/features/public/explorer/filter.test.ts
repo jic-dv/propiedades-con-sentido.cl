@@ -26,6 +26,7 @@ function prop(over: Partial<PublicProperty>): PublicProperty {
     commune: "Castro",
     region: "Región de Los Lagos",
     published_at: "2026-11-01T00:00:00Z",
+    highlighted: false,
     features: [],
     cover: null,
     images: [],
@@ -110,5 +111,20 @@ describe("explorador de propiedades", () => {
       "depto",
     ]);
     expect(activeCount(f({ q: "x", bedrooms: 2, features: ["agua", "gas"] }))).toBe(4);
+  });
+});
+
+describe("orden por defecto", () => {
+  it("muestra primero las destacadas y luego las mas recientes", () => {
+    const items = [
+      prop({ slug: "vieja", published_at: "2026-01-01T00:00:00Z" }),
+      prop({ slug: "nueva", published_at: "2026-11-01T00:00:00Z" }),
+      prop({ slug: "destacada", published_at: "2026-02-01T00:00:00Z", highlighted: true }),
+    ];
+    expect(applyFilters(items, EMPTY_FILTERS).map((p) => p.slug)).toEqual([
+      "destacada",
+      "nueva",
+      "vieja",
+    ]);
   });
 });

@@ -61,6 +61,28 @@ export async function submitContactAction(_p: FormState, formData: FormData): Pr
   const db = createAdminClient();
   const { name, email, phone, message, propertyId } = parsed.data;
 
+  // Contacto general (sin propiedad): llega a la administracion, en "Solicitudes de contacto".
+  if (!propertyId) {
+    const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
+    const { data: dupe } = await db
+      .from("contact_requests")
+      .select("id")
+      .eq("email", email)
+      .gte("created_at", since)
+      .limit(1);
+    if (dupe?.length) return { ok: true, message: "¡Gracias! Te responderemos a la brevedad." };
+    const { error } = await db.from("contact_requests").insert({
+      name,
+      email,
+      phone,
+      message,
+      terms_accepted: true,
+      consent_version: CONSENT_VERSION,
+    });
+    if (error) return { ok: false, message: GENERIC, values: raw };
+    return { ok: true, message: "¡Gracias! Te responderemos a la brevedad." };
+  }
+
   // El contacto va al corredor de la propiedad; si es general (o la propiedad ya no esta publicada), al superadmin.
   let ownerId: string | null = null;
   let linkedProperty: string | null = null;

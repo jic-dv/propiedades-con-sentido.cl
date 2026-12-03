@@ -24,6 +24,11 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Mensajes",
     anyOf: ["clients.manage_own", "clients.manage_all"],
   },
+  {
+    href: "/panel/solicitudes-contacto",
+    label: "Solicitudes de contacto",
+    anyOf: ["clients.manage_all"],
+  },
   { href: "/panel/contenidos", label: "Contenidos", anyOf: ["cms.manage"] },
   { href: "/panel/actividad", label: "Actividad" },
   { href: "/panel/usuarios", label: "Usuarios", anyOf: ["users.read"] },

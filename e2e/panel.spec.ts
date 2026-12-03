@@ -175,6 +175,22 @@ test.describe("corredor", () => {
 test.describe("superadmin", () => {
   test.use({ storageState: USERS.admin.state });
 
+  test("solicitudes de contacto: pestanas y filtro por fecha", async ({ page }) => {
+    await page.goto("/panel/solicitudes-contacto");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Solicitudes de contacto" }),
+    ).toBeVisible();
+    const tabs = page.getByRole("navigation", { name: "Tipos de solicitud" });
+    await expect(tabs.getByRole("link", { name: "Formulario de contacto" })).toBeVisible();
+    await tabs.getByRole("link", { name: "Mensajes de propiedades" }).click();
+    await expect(page).toHaveURL(/tab=propiedades/);
+    const fechas = page.getByRole("navigation", { name: "Filtrar por fecha" });
+    await fechas.getByRole("link", { name: "Este mes" }).click();
+    await expect(page).toHaveURL(/rango=mes/);
+    await fechas.getByRole("link", { name: "Esta semana" }).click();
+    await expect(page).toHaveURL(/rango=semana/);
+  });
+
   test("ve todos los mensajes y puede filtrarlos por corredor", async ({ page }) => {
     await page.goto("/panel/solicitudes");
     await expect(page).toHaveURL(/\/panel\/mensajes$/);

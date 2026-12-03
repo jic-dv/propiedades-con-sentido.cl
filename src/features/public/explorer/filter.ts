@@ -11,6 +11,7 @@ import type { PublicProperty } from "../queries";
 // Filtros del explorador de propiedades del home. Todo es puro para poder probarlo sin navegador.
 
 export const SORTS = {
+  destacadas: "Destacadas y recientes",
   recientes: "Más recientes",
   antiguas: "Más antiguas",
   precio_asc: "Menor precio",
@@ -39,7 +40,7 @@ export type Filters = {
   sort: Sort;
 };
 
-export const EMPTY_FILTERS: Filters = { q: "", currency: "CLP", features: [], sort: "recientes" };
+export const EMPTY_FILTERS: Filters = { q: "", currency: "CLP", features: [], sort: "destacadas" };
 
 /** Dimensiones que se pueden excluir al contar opciones (conteo "si eligieras esta opcion"). */
 type Dimension = "operation" | "type" | "commune" | "features";
@@ -151,6 +152,8 @@ const area = (p: PublicProperty) => p.land_area_m2 ?? p.built_area_m2 ?? 0;
 export function sortProperties(list: PublicProperty[], sort: Sort): PublicProperty[] {
   const out = [...list];
   switch (sort) {
+    case "destacadas":
+      return out.sort((a, b) => Number(b.highlighted) - Number(a.highlighted) || time(b) - time(a));
     case "antiguas":
       return out.sort((a, b) => time(a) - time(b));
     // Sin tipo de cambio confiable, los precios se ordenan dentro de cada moneda (CLP, luego UF, USD).

@@ -47,6 +47,7 @@ import { FEATURE_FALLBACK_ICON, FEATURE_ICON, TYPE_ICON } from "./explorer/icons
 import NumberField from "@/shared/components/ui/number-field";
 import { inputClass } from "@/shared/components/ui/input-class";
 import Listbox from "@/shared/components/ui/listbox";
+import PaginationControls from "@/shared/components/ui/pagination-controls";
 import Segmented from "@/shared/components/ui/segmented";
 import { Reveal } from "./motion/reveal";
 import PropertyCard from "./property-card";
@@ -55,7 +56,9 @@ import type { PublicProperty } from "./queries";
 /** Evento que otros componentes (franja del hero) disparan para filtrar por operacion. */
 export const OPERATION_EVENT = "pcs:operacion";
 
-const PAGE = 12;
+/** Por defecto se ven 6: las destacadas primero y luego las ultimas publicadas. */
+const PAGE_SIZES = [6, 12, 24] as const;
+const DEFAULT_PAGE = 6;
 const FEATURES_PREVIEW = 6;
 
 const field = `${inputClass} text-sm`;
@@ -239,7 +242,7 @@ function Range({
 export default function PropertyExplorer({ properties }: { properties: PublicProperty[] }) {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [shown, setShown] = useState({ key: "", n: PAGE });
+  const [paging, setPaging] = useState({ key: "", page: 1, size: DEFAULT_PAGE });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [allFeatures, setAllFeatures] = useState(false);
   const [landUnit, setLandUnit] = useState<"m2" | "ha">("m2");
@@ -251,7 +254,11 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
   const results = useMemo(() => applyFilters(properties, effective), [properties, effective]);
 
   const key = JSON.stringify(effective);
-  const visible = shown.key === key ? shown.n : PAGE;
+  // Al cambiar filtros u orden se vuelve a la primera pagina; el tamano elegido se conserva.
+  const size = paging.size;
+  const pageCount = Math.max(1, Math.ceil(results.length / size));
+  const page = Math.min(paging.key === key ? paging.page : 1, pageCount);
+  const pageItems = results.slice((page - 1) * size, page * size);
 
   const opCounts = useMemo(
     () => countBy(properties, effective, "operation", (p) => p.operation),
@@ -714,26 +721,23 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
             </div>
           ) : (
             <ul className={view === "list" ? "flex flex-col gap-6" : "grid gap-6 sm:grid-cols-2"}>
-              {results.slice(0, visible).map((p, i) => (
+              {pageItems.map((p, i) => (
                 <PropertyCard key={p.id} property={p} layout={view} delay={(i % 2) * 0.08} />
               ))}
             </ul>
           )}
 
-          {results.length > visible ? (
-            <div className="flex flex-col items-center gap-2 pt-2">
-              <p className="text-muted text-xs">
-                Mostrando {visible} de {results.length}
-              </p>
-              <button
-                type="button"
-                onClick={() => setShown({ key, n: visible + PAGE })}
-                className="border-brand-blue/25 text-accent shadow-card hover:bg-accent hover:border-accent inline-flex min-h-12 items-center gap-2 rounded-full border bg-white px-8 text-sm font-medium transition-colors hover:text-white"
-              >
-                Ver más propiedades
-              </button>
-            </div>
-          ) : null}
+          <PaginationControls
+            page={page}
+            total={results.length}
+            pageSize={size}
+            sizes={PAGE_SIZES}
+            onPage={(n) => {
+              setPaging({ key, page: n, size });
+              document.getElementById("propiedades")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            onSize={(n) => setPaging({ key, page: 1, size: n })}
+          />
         </div>
       </div>
     </div>

@@ -63,6 +63,7 @@ export type PublicProperty = {
   commune: string | null;
   region: string | null;
   published_at: string | null;
+  highlighted: boolean;
   features: FeatureKey[];
   cover: { prefix: string; width: number | null; height: number | null } | null;
   /** Primeras fotos para el carrusel de la tarjeta (miniaturas); `photos` es el total. */
@@ -88,7 +89,7 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
   const { data } = await anon()
     .from("properties")
     .select(
-      "id, slug, title, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, published_at, features, commune:communes(name, region:regions(name)), images:property_images(storage_key, width, height, position), photos:property_images(count)",
+      "id, slug, title, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, published_at, highlighted, features, commune:communes(name, region:regions(name)), images:property_images(storage_key, width, height, position), photos:property_images(count)",
     )
     .eq("status", "publicada")
     .is("deleted_at", null)
@@ -113,6 +114,7 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
       built_area_m2: r.built_area_m2,
       land_area_m2: r.land_area_m2,
       published_at: r.published_at,
+      highlighted: r.highlighted,
       features: readFeatures(r.features),
       commune: r.commune?.name ?? null,
       region: r.commune?.region?.name ?? null,
@@ -123,7 +125,7 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
   });
 }
 
-export type PublicPropertyDetail = Omit<PublicProperty, "images"> & {
+export type PublicPropertyDetail = Omit<PublicProperty, "images" | "highlighted"> & {
   description: string;
   common_expenses_clp: number | null;
   attributes: Attribute[];

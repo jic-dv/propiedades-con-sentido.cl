@@ -11,6 +11,7 @@ const PAGES = [
   "/panel?tab=actividad",
   "/panel?tab=mensajes",
   "/panel/mensajes",
+  "/panel/solicitudes-contacto",
   "/panel/clientes/nuevo",
   "/panel/actividad",
   "/panel/contenidos",
