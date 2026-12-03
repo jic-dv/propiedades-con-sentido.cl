@@ -114,6 +114,15 @@ test.describe("corredor", () => {
     await expect(page.getByText("Perfil actualizado.").first()).toBeVisible();
   });
 
+  test("cambiar la contraseña exige la actual correcta", async ({ page }) => {
+    await page.goto("/panel/perfil");
+    await page.getByLabel("Contraseña actual").fill("no-es-mi-clave-123");
+    await page.getByLabel("Nueva contraseña", { exact: true }).fill("una-frase-larga-y-segura-2");
+    await page.getByLabel("Repite la nueva contraseña").fill("una-frase-larga-y-segura-2");
+    await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(page.getByText("La contraseña actual no es correcta")).toBeVisible();
+  });
+
   test("el menu lateral se contrae a iconos y recuerda la preferencia", async ({ page }) => {
     await page.goto("/panel");
     const nav = page.getByRole("navigation", { name: "Principal" });
