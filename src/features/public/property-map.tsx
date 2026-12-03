@@ -32,8 +32,12 @@ function buildPin(card: MapCard): HTMLElement {
     "border-line shadow-soft overflow-hidden rounded-2xl border bg-white text-left",
   );
   if (card.image) {
-    const wrap = el("div", "relative h-24 w-full overflow-hidden bg-surface-2");
-    const img = el("img", "size-full object-cover");
+    const wrap = el("div", "relative w-full overflow-hidden bg-surface-2");
+    // Medidas en linea: los estilos de Leaflet para imagenes dentro de marcadores no deben alterarlas.
+    wrap.style.height = "96px";
+    const img = el("img", "absolute inset-0");
+    img.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;";
     img.src = card.image;
     img.alt = "";
     img.loading = "lazy";

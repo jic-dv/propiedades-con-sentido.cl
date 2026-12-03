@@ -571,17 +571,6 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                       image: p.cover ? publicImageUrl(base, p.cover.prefix, "thumb") : null,
                     }}
                   />
-                  <p className="text-muted text-xs">
-                    Mapa de OpenStreetMap: al mostrarlo, ese servicio recibe tu dirección IP.{" "}
-                    <a
-                      href="https://wiki.osmfoundation.org/wiki/Privacy_Policy"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline underline-offset-4"
-                    >
-                      Más información
-                    </a>
-                  </p>
                 </>
               ) : null}
             </SectionCard>

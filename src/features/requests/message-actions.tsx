@@ -115,12 +115,14 @@ export default function MessageActions({
         </Link>
         <div className="ml-auto" aria-busy={pending}>
           <Listbox
-            label="Estado del mensaje"
+            label="Estado"
             value={status}
             onChange={change}
             align="right"
+            variant="compact"
+            direction="up"
             options={clientStatuses.map((s) => ({ value: s, label: CLIENT_STATUS_LABEL[s] }))}
-            className="w-56"
+            className="w-auto"
           />
         </div>
       </div>
