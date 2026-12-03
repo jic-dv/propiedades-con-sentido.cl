@@ -1,5 +1,6 @@
 "use client";
 
+import StickyActions from "@/shared/components/ui/sticky-actions";
 import { inputClass } from "@/shared/components/ui/input-class";
 import { useActionState } from "react";
 import Field from "@/features/auth/components/field";
@@ -42,9 +43,9 @@ export default function NewTicketForm() {
           </p>
         ) : null}
       </div>
-      <div>
+      <StickyActions>
         <SubmitButton pendingLabel="Enviando...">Enviar solicitud</SubmitButton>
-      </div>
+      </StickyActions>
     </form>
   );
 }

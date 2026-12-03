@@ -1,6 +1,5 @@
 import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import NewUserForm from "@/features/users/components/new-user-form";
 import { requirePermission } from "@/lib/auth/dal";
@@ -20,13 +19,9 @@ export default function Page() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        back={{ href: "/panel/usuarios", label: "Volver a usuarios" }}
         title="Crear usuario"
         description="Da de alta a un corredor o administrador. La cuenta queda activa y recibe una invitación por correo."
-        actions={
-          <Link href="/panel/usuarios" className="text-sm underline">
-            Volver a Usuarios
-          </Link>
-        }
       />
       <Suspense fallback={<FormSkeleton />}>
         <Form />

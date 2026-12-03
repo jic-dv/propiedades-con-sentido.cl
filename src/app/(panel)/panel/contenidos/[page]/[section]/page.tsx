@@ -1,6 +1,5 @@
 import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DEFAULT_LOCALE, findPage, findSection } from "@/features/cms/registry";
@@ -34,7 +33,11 @@ async function Content({
 
   return (
     <>
-      <PageHeader title={section.label} description={`${pageDef.label}. ${section.description}`} />
+      <PageHeader
+        back={{ href: "/panel/contenidos", label: "Volver a contenidos" }}
+        title={section.label}
+        description={`${pageDef.label}. ${section.description}`}
+      />
       <SectionForm
         pageKey={page}
         section={section}
@@ -42,9 +45,6 @@ async function Content({
         values={mergeContent(section, data?.content)}
         published={data?.is_published ?? true}
       />
-      <Link href="/panel/contenidos" className="text-sm underline">
-        Volver a contenidos
-      </Link>
     </>
   );
 }

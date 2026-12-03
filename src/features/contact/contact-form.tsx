@@ -1,5 +1,6 @@
 "use client";
 
+import StickyActions from "@/shared/components/ui/sticky-actions";
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
 import Turnstile from "@/features/auth/components/turnstile";
@@ -216,9 +217,9 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
         {err("consent") ? <p className="text-danger text-sm">{err("consent")?.[0]}</p> : null}
       </div>
       <Turnstile resetSignal={state} />
-      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+      <StickyActions className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
         <Submit />
-      </div>
+      </StickyActions>
     </form>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import StickyActions from "@/shared/components/ui/sticky-actions";
 import { inputClass } from "@/shared/components/ui/input-class";
 import PhoneField from "@/shared/components/ui/phone-field";
 import SelectInput from "@/shared/components/ui/select-input";
@@ -143,9 +144,9 @@ export default function ClientForm({
         max={5000}
         errors={err("notes")}
       />
-      <div>
+      <StickyActions>
         <SubmitButton pendingLabel="Guardando...">{submitLabel}</SubmitButton>
-      </div>
+      </StickyActions>
     </form>
   );
 }

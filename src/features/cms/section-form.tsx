@@ -1,5 +1,6 @@
 "use client";
 
+import StickyActions from "@/shared/components/ui/sticky-actions";
 import { inputClass } from "@/shared/components/ui/input-class";
 import { useActionState } from "react";
 import Field from "@/features/auth/components/field";
@@ -72,9 +73,9 @@ export default function SectionForm({
       <p className="text-muted text-sm">
         Si dejas un campo vacío, la web usa el texto por defecto.
       </p>
-      <div>
+      <StickyActions>
         <SubmitButton pendingLabel="Guardando...">Guardar contenido</SubmitButton>
-      </div>
+      </StickyActions>
     </form>
   );
 }

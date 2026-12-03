@@ -98,7 +98,13 @@ async function PropertyList({
           <label htmlFor="q" className="text-sm font-medium">
             Buscar
           </label>
-          <input id="q" name="q" defaultValue={q} placeholder="Título" className={inputClass} />
+          <input
+            id="q"
+            name="q"
+            defaultValue={q}
+            placeholder="Ej: Casa con quincho en Castro"
+            className={inputClass}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="estado" className="text-sm font-medium">

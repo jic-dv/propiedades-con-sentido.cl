@@ -1,8 +1,8 @@
 import { DetailSkeleton } from "@/shared/components/ui/skeleton";
+import StickyActions from "@/shared/components/ui/sticky-actions";
 import { inputClass } from "@/shared/components/ui/input-class";
 import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -42,6 +42,7 @@ async function Thread({ params }: { params: PageProps<"/panel/soporte/[id]">["pa
   return (
     <>
       <PageHeader
+        back={{ href: "/panel/soporte", label: "Volver a soporte" }}
         title={ticket.subject}
         description={`Abierta el ${new Date(ticket.created_at).toLocaleDateString("es-CL")}`}
         actions={
@@ -83,9 +84,9 @@ async function Thread({ params }: { params: PageProps<"/panel/soporte/[id]">["pa
             maxLength={5000}
             className={`${inputClass} py-2.5`}
           />
-          <div>
+          <StickyActions>
             <SubmitButton pendingLabel="Enviando...">Enviar respuesta</SubmitButton>
-          </div>
+          </StickyActions>
         </ActionForm>
       ) : (
         <p className="text-muted">Esta solicitud está cerrada.</p>
@@ -112,12 +113,6 @@ async function Thread({ params }: { params: PageProps<"/panel/soporte/[id]">["pa
           </SubmitButton>
         </ActionForm>
       ) : null}
-
-      <p>
-        <Link href="/panel/soporte" className="underline">
-          Volver a soporte
-        </Link>
-      </p>
     </>
   );
 }

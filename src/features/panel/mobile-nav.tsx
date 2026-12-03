@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LuLogOut, LuMenu, LuX } from "react-icons/lu";
@@ -98,7 +99,10 @@ export default function MobileNav({ items, name, role, initials }: Props) {
               </div>
               <PanelNav items={items} onNavigate={() => setOpen(false)} />
               <div className="mt-auto flex flex-col gap-3 border-t border-white/15 pt-4">
-                <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+                <Link
+                  href="/panel/perfil"
+                  className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition-colors hover:bg-white/20"
+                >
                   <span
                     aria-hidden="true"
                     className="text-accent grid size-10 shrink-0 place-items-center rounded-full bg-white text-sm font-semibold"
@@ -108,8 +112,9 @@ export default function MobileNav({ items, name, role, initials }: Props) {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{name}</p>
                     <p className="truncate text-xs text-white/70">{role}</p>
+                    <span className="sr-only">Ver mi perfil</span>
                   </div>
-                </div>
+                </Link>
                 <form action={signOutAction}>
                   <button
                     type="submit"

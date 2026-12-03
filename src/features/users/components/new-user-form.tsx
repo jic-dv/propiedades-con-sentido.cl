@@ -1,5 +1,6 @@
 "use client";
 
+import StickyActions from "@/shared/components/ui/sticky-actions";
 import { useActionState, useState } from "react";
 import {
   LuCheck,
@@ -193,9 +194,9 @@ export default function NewUserForm({ roles }: { roles: { id: string; name: stri
         )}
       </fieldset>
 
-      <div>
+      <StickyActions>
         <SubmitButton pendingLabel="Creando...">Crear usuario</SubmitButton>
-      </div>
+      </StickyActions>
     </form>
   );
 }

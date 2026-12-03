@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import MobileNav from "@/features/panel/mobile-nav";
 import { NAV_ITEMS } from "@/features/panel/nav";
+import TopBar from "@/features/panel/top-bar";
 import Sidebar from "@/features/panel/sidebar";
 import { countNewRequests } from "@/features/requests/queries";
 import { can, requireActiveUser } from "@/lib/auth/dal";
@@ -34,6 +35,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <MobileNav items={items} name={name} role={user.role.name} initials={initials} />
       <Sidebar items={items} name={name} role={user.role.name} initials={initials} />
       <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar name={name} role={user.role.name} initials={initials} />
         <main className="mx-auto w-full max-w-6xl flex-1 animate-[auth-in_0.5s_cubic-bezier(0.22,1,0.36,1)_both] px-4 py-6 lg:px-8 lg:py-10 print:max-w-none print:animate-none print:p-0">
           {children}
         </main>

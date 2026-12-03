@@ -177,7 +177,7 @@ async function Requests({
               id="q"
               name="q"
               defaultValue={q}
-              placeholder="Nombre o correo"
+              placeholder="Ej: Camila Soto o camila@correo.cl"
               className={`${inputClass} w-full`}
             />
           </div>

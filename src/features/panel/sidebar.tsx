@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { LuLogOut, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
@@ -103,7 +104,10 @@ export default function Sidebar({
             <Tip label={`${name} · ${role}`} />
           </span>
         ) : (
-          <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+          <Link
+            href="/panel/perfil"
+            className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition-colors hover:bg-white/20"
+          >
             <span
               aria-hidden="true"
               className="text-accent grid size-10 shrink-0 place-items-center rounded-full bg-white text-sm font-semibold"
@@ -113,8 +117,9 @@ export default function Sidebar({
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{name}</p>
               <p className="truncate text-xs text-white/70">{role}</p>
+              <span className="sr-only">Ver mi perfil</span>
             </div>
-          </div>
+          </Link>
         )}
         <form action={signOutAction}>
           <button

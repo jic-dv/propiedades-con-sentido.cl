@@ -14,7 +14,10 @@ async function Guard() {
 export default function Page() {
   return (
     <div className="flex max-w-xl flex-col gap-6">
-      <PageHeader title="Nueva solicitud de soporte" />
+      <PageHeader
+        back={{ href: "/panel/soporte", label: "Volver a soporte" }}
+        title="Nueva solicitud de soporte"
+      />
       <Suspense>
         <Guard />
       </Suspense>

@@ -26,7 +26,7 @@ export default function ContactDialog({
         <LuSend aria-hidden="true" className="icon-hover size-4" />
         Contactar corredor/a
       </button>
-      <Modal open={open} onClose={close} title="Consulta por esta propiedad">
+      <Modal open={open} onClose={close} title="Consulta por esta propiedad" size="lg">
         {broker ? (
           <p className="text-muted mb-4 text-sm">
             Tu solicitud le llegará a {broker}, quien se pondrá en contacto contigo.

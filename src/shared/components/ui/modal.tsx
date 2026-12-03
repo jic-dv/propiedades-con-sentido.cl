@@ -13,12 +13,15 @@ export default function Modal({
   onClose,
   title,
   icon,
+  size = "md",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   icon?: ReactNode;
+  /** Ancho maximo del dialogo: "md" (28rem) o "lg" (36rem). */
+  size?: "md" | "lg";
   children: ReactNode;
 }) {
   const titleId = useId();
@@ -69,7 +72,7 @@ export default function Modal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.28, ease: EASE }}
-            className="shadow-soft relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white outline-none"
+            className={`shadow-soft relative flex max-h-[90vh] w-full ${size === "lg" ? "max-w-xl" : "max-w-md"} flex-col overflow-hidden rounded-3xl bg-white outline-none`}
           >
             <header className="from-accent to-brand-blue flex items-center gap-3 bg-gradient-to-r px-5 py-4 text-white">
               {icon ? (
@@ -89,7 +92,9 @@ export default function Modal({
                 <LuX aria-hidden="true" className="size-4" />
               </button>
             </header>
-            <div className="flex flex-col gap-4 overflow-y-auto p-5">{children}</div>
+            <div className="flex flex-col gap-4 overflow-y-auto p-5 [&_[data-sticky]]:-mx-5 [&_[data-sticky]]:-mb-5 [&_[data-sticky]]:px-5 [&_[data-sticky]]:pb-4">
+              {children}
+            </div>
           </motion.div>
         </motion.div>
       ) : null}

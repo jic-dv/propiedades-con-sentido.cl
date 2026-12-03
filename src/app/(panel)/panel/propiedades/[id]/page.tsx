@@ -51,7 +51,11 @@ async function Content({
 
   return (
     <>
-      <PageHeader title={p.title} description="Edita los datos y gestiona las fotos." />
+      <PageHeader
+        back={{ href: "/panel/propiedades", label: "Volver a propiedades" }}
+        title={p.title}
+        description="Edita los datos y gestiona las fotos."
+      />
       <nav
         aria-label="Secciones de la propiedad"
         className="bg-surface-2 flex w-fit gap-1 rounded-full p-1"

@@ -150,7 +150,7 @@ async function ClientList({
             id="q"
             name="q"
             defaultValue={q}
-            placeholder="Nombre o correo"
+            placeholder="Ej: Camila Soto o camila@correo.cl"
             className={inputClass}
           />
         </div>

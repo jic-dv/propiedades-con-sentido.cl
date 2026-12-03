@@ -26,6 +26,7 @@ export default function Page() {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <PageHeader
+        back={{ href: "/panel/propiedades", label: "Volver a propiedades" }}
         title="Nueva propiedad"
         description="Completa los pasos. Las imágenes se suben después de guardar."
       />

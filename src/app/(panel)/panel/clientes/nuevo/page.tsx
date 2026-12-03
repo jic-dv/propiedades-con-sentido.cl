@@ -29,7 +29,10 @@ async function Content() {
 export default function Page() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader title="Nuevo cliente" />
+      <PageHeader
+        back={{ href: "/panel/clientes", label: "Volver a clientes" }}
+        title="Nuevo cliente"
+      />
       <Suspense fallback={<FormSkeleton />}>
         <Content />
       </Suspense>

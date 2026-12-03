@@ -48,6 +48,7 @@ async function Content({ params }: { params: PageProps<"/panel/clientes/[id]">["
   return (
     <>
       <PageHeader
+        back={{ href: "/panel/clientes", label: "Volver a clientes" }}
         title={`${c.first_name} ${c.last_name ?? ""}`.trim()}
         description={`Origen: ${SOURCE_LABEL[c.source]}. Creado el ${new Date(c.created_at).toLocaleDateString("es-CL")}.`}
       />

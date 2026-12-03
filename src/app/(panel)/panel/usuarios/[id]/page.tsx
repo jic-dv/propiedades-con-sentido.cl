@@ -75,6 +75,7 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
   return (
     <>
       <PageHeader
+        back={{ href: "/panel/usuarios", label: "Volver a usuarios" }}
         title={`${user.first_name} ${user.last_name}`}
         description={user.email}
         actions={<Badge tone={STATUS_TONE[user.status]}>{STATUS_LABEL[user.status]}</Badge>}
@@ -264,12 +265,6 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
           ) : null}
         </section>
       ) : null}
-
-      <p>
-        <Link href="/panel/usuarios" className="underline">
-          Volver a usuarios
-        </Link>
-      </p>
     </>
   );
 }

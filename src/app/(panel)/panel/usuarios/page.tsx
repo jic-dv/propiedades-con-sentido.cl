@@ -66,7 +66,14 @@ async function UsersList({
           <label htmlFor="q" className="text-sm font-medium">
             Buscar por nombre o correo
           </label>
-          <input id="q" name="q" defaultValue={q} maxLength={80} className={`${inputClass} w-64`} />
+          <input
+            id="q"
+            name="q"
+            defaultValue={q}
+            maxLength={80}
+            placeholder="Ej: María González o maria@correo.cl"
+            className={`${inputClass} w-64`}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="estado" className="text-sm font-medium">

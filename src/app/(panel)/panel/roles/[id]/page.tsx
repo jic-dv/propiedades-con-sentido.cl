@@ -1,6 +1,6 @@
 import { FormSkeleton } from "@/shared/components/ui/skeleton";
+import StickyActions from "@/shared/components/ui/sticky-actions";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -35,6 +35,7 @@ async function RoleEditor({ params }: { params: PageProps<"/panel/roles/[id]">["
   return (
     <>
       <PageHeader
+        back={{ href: "/panel/roles", label: "Volver a roles" }}
         title={role.name}
         actions={role.is_system ? <Badge tone="accent">Rol de sistema</Badge> : undefined}
       />
@@ -68,9 +69,9 @@ async function RoleEditor({ params }: { params: PageProps<"/panel/roles/[id]">["
               </div>
             </fieldset>
           ))}
-          <div>
+          <StickyActions>
             <SubmitButton pendingLabel="Guardando...">Guardar permisos</SubmitButton>
-          </div>
+          </StickyActions>
         </ActionForm>
       )}
 
@@ -88,12 +89,6 @@ async function RoleEditor({ params }: { params: PageProps<"/panel/roles/[id]">["
           </ActionForm>
         </section>
       ) : null}
-
-      <p>
-        <Link href="/panel/roles" className="underline">
-          Volver a roles
-        </Link>
-      </p>
     </>
   );
 }

@@ -61,7 +61,7 @@ test.describe("corredor", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Solicitudes de contacto" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Corredor")).toHaveCount(0);
+    await expect(page.getByLabel("Corredor", { exact: true })).toHaveCount(0);
     // El corredor no ve la pestana del formulario del inicio (es de la administracion).
     await expect(page.getByRole("navigation", { name: "Tipos de solicitud" })).toHaveCount(0);
     // Cada mensaje trae sus acciones de respuesta.
@@ -95,6 +95,23 @@ test.describe("corredor", () => {
       await markAll.click();
       await expect(markAll).toHaveCount(0);
     }
+  });
+
+  test("el perfil se abre desde la barra superior y actualiza el telefono", async ({ page }) => {
+    await page.goto("/panel");
+    await page.getByRole("button", { name: /Menú de perfil/ }).click();
+    await page.getByRole("menuitem", { name: "Mi perfil" }).click();
+    await expect(page).toHaveURL(/\/panel\/perfil$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Mi perfil" })).toBeVisible();
+    const phone = page.getByLabel("Teléfono", { exact: true });
+    const before = await phone.inputValue();
+    await phone.fill("9 1234 5678");
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByText("Perfil actualizado.").first()).toBeVisible();
+    // Se restaura el valor original para no alterar los datos de prueba.
+    await phone.fill(before.replace(/^\+56\s?/, ""));
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByText("Perfil actualizado.").first()).toBeVisible();
   });
 
   test("el menu lateral se contrae a iconos y recuerda la preferencia", async ({ page }) => {
@@ -201,7 +218,7 @@ test.describe("superadmin", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Solicitudes de contacto" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Corredor")).toBeVisible();
+    await expect(page.getByLabel("Corredor", { exact: true })).toBeVisible();
   });
 
   test("crea un usuario con teléfono y contraseña propia, y este ingresa", async ({
