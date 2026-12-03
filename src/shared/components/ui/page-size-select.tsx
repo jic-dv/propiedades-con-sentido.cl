@@ -21,10 +21,12 @@ export default function PageSizeSelect({
       onChange={(v) => router.push(hrefs[Number(v)] ?? hrefs[10] ?? "?")}
       options={PAGE_SIZES.map((n) => ({
         value: String(n),
-        label: `${n} por página`,
+        label: String(n),
         short: String(n),
       }))}
-      className="w-40"
+      variant="compact"
+      direction="up"
+      className="w-auto"
     />
   );
 }

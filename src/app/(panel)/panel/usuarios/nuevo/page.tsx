@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -27,7 +28,7 @@ export default function Page() {
           </Link>
         }
       />
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <Form />
       </Suspense>
     </div>

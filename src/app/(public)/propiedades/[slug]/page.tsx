@@ -1,3 +1,4 @@
+import { PublicDetailSkeleton, Skeleton } from "@/shared/components/ui/skeleton";
 import ContactDialog from "@/features/contact/contact-dialog";
 import {
   LAND_TYPES,
@@ -590,7 +591,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
-          <Suspense fallback={<div className="bg-surface-2 h-80 animate-pulse rounded-[2rem]" />}>
+          <Suspense fallback={<Skeleton className="h-80 rounded-[2rem]" />}>
             <Indicators p={p} phone={brokerPhone} />
           </Suspense>
           <Characteristics p={p} />
@@ -603,7 +604,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
 export default function Page({ params }: PageProps<"/propiedades/[slug]">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
-      <Suspense fallback={<p className="text-muted">Cargando propiedad...</p>}>
+      <Suspense fallback={<PublicDetailSkeleton />}>
         <Detail params={params} />
       </Suspense>
     </main>

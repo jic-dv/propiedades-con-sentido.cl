@@ -29,7 +29,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[oklch(0.975_0.012_250)] lg:flex-row print:bg-white">
+    <div className="flex min-h-screen flex-col bg-white lg:flex-row print:bg-white">
       <Suspense>
         <FlashToast />
       </Suspense>

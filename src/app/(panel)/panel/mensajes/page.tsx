@@ -1,3 +1,4 @@
+import { MessageListSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -8,8 +9,8 @@ import MessageList from "@/features/requests/message-list";
 import RefreshRequests from "@/features/requests/refresh-button";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import { buttonClasses } from "@/shared/components/ui/button";
 import { inputClass } from "@/shared/components/ui/input-class";
+import FilterButton from "@/shared/components/ui/filter-button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import SelectInput from "@/shared/components/ui/select-input";
@@ -111,9 +112,7 @@ async function Messages({
             />
           </div>
         ) : null}
-        <button type="submit" className={buttonClasses("secondary")}>
-          Filtrar
-        </button>
+        <FilterButton />
       </form>
 
       {!rows.length ? (
@@ -143,7 +142,7 @@ export default function Page({ searchParams }: PageProps<"/panel/mensajes">) {
         description="Solicitudes de contacto que llegan por el formulario web. Respóndelas por WhatsApp o correo y actualiza su estado."
         actions={<RefreshRequests />}
       />
-      <Suspense fallback={<p className="text-muted">Cargando mensajes...</p>}>
+      <Suspense fallback={<MessageListSkeleton />}>
         <Messages searchParams={searchParams} />
       </Suspense>
     </div>

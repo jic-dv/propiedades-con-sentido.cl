@@ -26,7 +26,9 @@ type Props = {
   /** Hacia donde se abre la lista respecto del boton. */
   align?: "left" | "right";
   /** "field": estilo de campo de formulario (la etiqueta va fuera). */
-  variant?: "pill" | "field";
+  variant?: "pill" | "field" | "compact";
+  /** Hacia donde se abre la lista: abajo (por defecto) o arriba, util al pie de una pagina o tabla. */
+  direction?: "down" | "up";
   /** Con `name` se envia el valor en un campo oculto, como un select nativo. */
   name?: string;
   id?: string;
@@ -48,6 +50,7 @@ export default function Listbox({
   className = "",
   align = "left",
   variant = "pill",
+  direction = "down",
   name,
   id,
   invalid,
@@ -64,6 +67,8 @@ export default function Listbox({
   const selectedIndex = Math.max(0, found);
   const selected = found >= 0 ? options[found] : undefined;
   const field = variant === "field";
+  const compact = variant === "compact";
+  const up = direction === "up";
 
   // Al abrir, el foco pasa a la lista para poder navegarla con el teclado.
   useEffect(() => {
@@ -158,7 +163,9 @@ export default function Listbox({
         className={`group/sel flex w-full items-center gap-2.5 border bg-white text-left transition-[border-color,box-shadow] duration-200 ${
           field
             ? "min-h-11 rounded-xl px-3.5 shadow-[0_1px_2px_oklch(0.27_0.08_265/0.05)]"
-            : "min-h-12 rounded-full py-1 pr-3.5 pl-1.5"
+            : compact
+              ? "min-h-10 rounded-full px-4"
+              : "min-h-12 rounded-full py-1 pr-3.5 pl-1.5"
         } ${
           invalid
             ? "border-danger"
@@ -180,6 +187,11 @@ export default function Listbox({
           >
             {selected ? (selected.short ?? selected.label) : (placeholder ?? "Selecciona")}
           </span>
+        ) : compact ? (
+          <span className="flex min-w-0 flex-1 items-baseline gap-2 text-sm whitespace-nowrap">
+            <span className="text-muted">{label}</span>
+            <span className="text-ink font-semibold">{selected?.short ?? selected?.label}</span>
+          </span>
         ) : (
           <span className="flex min-w-0 flex-1 flex-col leading-tight">
             <span className="text-muted text-[0.7rem]">{label}</span>
@@ -198,13 +210,15 @@ export default function Listbox({
         {open ? (
           <motion.div
             key="popover"
-            style={{ transformOrigin: align === "right" ? "top right" : "top left" }}
-            className={`border-line shadow-soft absolute z-40 mt-2 w-max max-w-[min(22rem,calc(100vw-2rem))] min-w-full overflow-hidden rounded-[1.25rem] border bg-white p-1.5 ${
+            style={{
+              transformOrigin: `${up ? "bottom" : "top"} ${align === "right" ? "right" : "left"}`,
+            }}
+            className={`border-line shadow-soft absolute z-40 ${up ? "bottom-full mb-2" : "mt-2"} w-max max-w-[min(22rem,calc(100vw-2rem))] min-w-full overflow-hidden rounded-[1.25rem] border bg-white p-1.5 ${
               align === "right" ? "right-0" : "left-0"
             }`}
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            initial={{ opacity: 0, y: up ? 6 : -6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            exit={{ opacity: 0, y: up ? 4 : -4, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <ul

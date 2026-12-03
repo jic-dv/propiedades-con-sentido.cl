@@ -1,3 +1,4 @@
+import { DetailSkeleton } from "@/shared/components/ui/skeleton";
 import { inputClass } from "@/shared/components/ui/input-class";
 import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
@@ -124,7 +125,7 @@ async function Thread({ params }: { params: PageProps<"/panel/soporte/[id]">["pa
 export default function Page({ params }: PageProps<"/panel/soporte/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-muted">Cargando solicitud...</p>}>
+      <Suspense fallback={<DetailSkeleton label="Cargando solicitud" />}>
         <Thread params={params} />
       </Suspense>
     </div>

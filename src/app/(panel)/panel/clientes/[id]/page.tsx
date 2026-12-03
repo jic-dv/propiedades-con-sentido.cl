@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -79,7 +80,7 @@ async function Content({ params }: { params: PageProps<"/panel/clientes/[id]">["
 export default function Page({ params }: PageProps<"/panel/clientes/[id]">) {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<FormSkeleton label="Cargando cliente" />}>
         <Content params={params} />
       </Suspense>
     </div>

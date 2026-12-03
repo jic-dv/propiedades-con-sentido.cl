@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,7 +52,7 @@ async function Content({
 export default function Page({ params }: PageProps<"/panel/contenidos/[page]/[section]">) {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<FormSkeleton label="Cargando sección" />}>
         <Content params={params} />
       </Suspense>
     </div>

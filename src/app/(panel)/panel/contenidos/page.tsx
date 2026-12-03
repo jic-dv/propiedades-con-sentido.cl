@@ -1,3 +1,4 @@
+import { RowsSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -71,7 +72,7 @@ export default function Page() {
         title="Contenidos"
         description="Textos de la web. Las imágenes de propiedades se gestionan en Propiedades."
       />
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<RowsSkeleton label="Cargando contenidos" />}>
         <Content />
       </Suspense>
     </div>

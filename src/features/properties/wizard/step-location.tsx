@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useMemo } from "react";
 import { LuLocateFixed, LuLock, LuMapPin } from "react-icons/lu";
 import type { GeocodeCandidate } from "../geocode-action";
@@ -10,7 +11,7 @@ import { errorOf, type Catalogs, type StepProps } from "./types";
 // Leaflet usa `window`: el mapa se carga solo en el navegador.
 const MapPicker = dynamic(() => import("./map-picker"), {
   ssr: false,
-  loading: () => <div className="bg-surface-2 h-72 animate-pulse rounded-2xl sm:h-96" />,
+  loading: () => <Skeleton className="h-72 rounded-2xl sm:h-96" />,
 });
 
 export default function StepLocation({

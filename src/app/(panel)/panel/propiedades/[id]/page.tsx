@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -117,7 +118,7 @@ async function Content({
 export default function Page({ params, searchParams }: PageProps<"/panel/propiedades/[id]">) {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<FormSkeleton label="Cargando propiedad" />}>
         <Content params={params} searchParams={searchParams} />
       </Suspense>
     </div>

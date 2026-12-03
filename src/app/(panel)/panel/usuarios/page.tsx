@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { inputClass } from "@/shared/components/ui/input-class";
 import UserRowActions from "@/features/users/components/user-row-actions";
@@ -11,6 +12,7 @@ import { can, requireActiveUser, requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
+import FilterButton from "@/shared/components/ui/filter-button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
@@ -80,9 +82,7 @@ async function UsersList({
             ]}
           />
         </div>
-        <button type="submit" className={buttonClasses("secondary")}>
-          Filtrar
-        </button>
+        <FilterButton />
         <div className="ml-auto">
           <ViewToggle current={vista} hrefFor={(v) => href({ vista: v, pagina: 1 })} />
         </div>
@@ -211,7 +211,7 @@ export default function Page({ searchParams }: PageProps<"/panel/usuarios">) {
           </Suspense>
         }
       />
-      <Suspense fallback={<p className="text-muted">Cargando usuarios...</p>}>
+      <Suspense fallback={<TableSkeleton label="Cargando usuarios" />}>
         <UsersList searchParams={searchParams} />
       </Suspense>
     </div>

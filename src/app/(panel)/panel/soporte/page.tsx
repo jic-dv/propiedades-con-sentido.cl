@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
@@ -10,6 +11,7 @@ import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
+import FilterButton from "@/shared/components/ui/filter-button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
@@ -73,9 +75,7 @@ async function TicketList({
             ]}
           />
         </div>
-        <button type="submit" className={buttonClasses("secondary")}>
-          Filtrar
-        </button>
+        <FilterButton />
         <div className="ml-auto">
           <ViewToggle current={vista} hrefFor={(v) => href({ vista: v, pagina: 1 })} />
         </div>
@@ -190,7 +190,7 @@ export default function Page({ searchParams }: PageProps<"/panel/soporte">) {
           </Suspense>
         }
       />
-      <Suspense fallback={<p className="text-muted">Cargando solicitudes...</p>}>
+      <Suspense fallback={<TableSkeleton label="Cargando solicitudes de soporte" />}>
         <TicketList searchParams={searchParams} />
       </Suspense>
     </div>

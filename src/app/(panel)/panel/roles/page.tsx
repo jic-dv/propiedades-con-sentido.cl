@@ -1,3 +1,4 @@
+import { RowsSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { inputClass } from "@/shared/components/ui/input-class";
 import Link from "next/link";
@@ -128,7 +129,7 @@ export default function Page({ searchParams }: PageProps<"/panel/roles">) {
         title="Roles y permisos"
         description="Define qué puede hacer cada rol dentro de la plataforma."
       />
-      <Suspense fallback={<p className="text-muted">Cargando roles...</p>}>
+      <Suspense fallback={<RowsSkeleton label="Cargando roles" />}>
         <RolesList searchParams={searchParams} />
       </Suspense>
     </div>

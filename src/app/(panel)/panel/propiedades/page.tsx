@@ -1,3 +1,4 @@
+import { PropertyListSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { inputClass } from "@/shared/components/ui/input-class";
 import SelectInput from "@/shared/components/ui/select-input";
@@ -6,14 +7,17 @@ import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
-import { STATUS_LABEL, formatPrice, propertyStatuses } from "@/features/properties/constants";
-import PropertyListCard, { type PropertyListItem } from "@/features/properties/property-list-card";
+import { STATUS_LABEL, propertyStatuses } from "@/features/properties/constants";
+import PropertyListCard, {
+  PropertyGridCard,
+  type PropertyListItem,
+} from "@/features/properties/property-list-card";
 import StatusEditor from "@/features/properties/status-editor";
 import PropertyRowActions, { type OwnerInfo } from "@/features/properties/property-row-actions";
-import PropertyImage from "@/features/properties/property-image";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { buttonClasses } from "@/shared/components/ui/button";
+import FilterButton from "@/shared/components/ui/filter-button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
@@ -126,9 +130,7 @@ async function PropertyList({
             />
           </div>
         ) : null}
-        <button type="submit" className={buttonClasses("secondary")}>
-          Filtrar
-        </button>
+        <FilterButton />
         <div className="ml-auto">
           <ViewToggle current={vista} hrefFor={(v) => href({ vista: v, pagina: 1 })} />
         </div>
@@ -159,49 +161,24 @@ async function PropertyList({
           ))}
         </ul>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {rows.map((r) => {
-            const cover = r.cover[0];
-            return (
-              <li
-                key={r.id}
-                className="border-line shadow-card shadow-card overflow-hidden rounded-2xl border bg-white"
-              >
-                {cover ? (
-                  <PropertyImage
-                    prefix={cover.storage_key}
-                    variant="thumb"
-                    alt=""
-                    width={cover.width ?? 480}
-                    height={cover.height ?? 320}
-                    className="aspect-[3/2] w-full object-cover"
-                  />
-                ) : (
-                  <div className="bg-surface-2 text-muted flex aspect-[3/2] items-center justify-center text-sm">
-                    Sin imágenes
-                  </div>
-                )}
-                <div className="flex flex-col gap-1 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <Link href={`${BASE}/${r.id}`} className="font-medium underline">
-                      {r.title}
-                    </Link>
-                    <StatusEditor
-                      id={r.id}
-                      title={r.title}
-                      status={r.status}
-                      editable={canEditStatus}
-                    />
-                  </div>
-                  <p className="text-sm">{formatPrice(r.price, r.currency)}</p>
-                  {all ? <p className="text-muted text-sm">{ownerName(r)}</p> : null}
-                  <div className="border-line mt-2 border-t pt-2">
-                    <PropertyRowActions id={r.id} title={r.title} owner={ownerInfo(r)} />
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((r) => (
+            <PropertyGridCard
+              key={r.id}
+              p={r as unknown as PropertyListItem}
+              href={`${BASE}/${r.id}`}
+              ownerName={all ? ownerName(r) : null}
+              actions={<PropertyRowActions id={r.id} title={r.title} owner={ownerInfo(r)} />}
+              status={
+                <StatusEditor
+                  id={r.id}
+                  title={r.title}
+                  status={r.status}
+                  editable={canEditStatus}
+                />
+              }
+            />
+          ))}
         </ul>
       )}
 
@@ -229,7 +206,7 @@ export default function Page({ searchParams }: PageProps<"/panel/propiedades">) 
           </Link>
         }
       />
-      <Suspense fallback={<p className="text-muted">Cargando propiedades...</p>}>
+      <Suspense fallback={<PropertyListSkeleton />}>
         <PropertyList searchParams={searchParams} />
       </Suspense>
     </div>

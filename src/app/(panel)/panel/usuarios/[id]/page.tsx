@@ -1,3 +1,4 @@
+import { DetailSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
@@ -276,7 +277,7 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
 export default function Page({ params }: PageProps<"/panel/usuarios/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-muted">Cargando usuario...</p>}>
+      <Suspense fallback={<DetailSkeleton label="Cargando usuario" />}>
         <Detail params={params} />
       </Suspense>
     </div>

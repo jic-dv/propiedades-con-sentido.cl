@@ -1,8 +1,10 @@
+import { TableSkeleton } from "@/shared/components/ui/skeleton";
 import { inputClass } from "@/shared/components/ui/input-class";
 import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
-import { LuPlus } from "react-icons/lu";
+import { formatPhoneDisplay, phoneDigits } from "@/shared/lib/phone";
+import { LuExternalLink, LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
@@ -18,6 +20,7 @@ import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
+import FilterButton from "@/shared/components/ui/filter-button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
@@ -26,6 +29,31 @@ import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-param
 export const metadata: Metadata = { title: "Clientes" };
 
 const BASE = "/panel/clientes";
+
+/** Origen del cliente: si consulto por una propiedad publicada, enlaza a su pagina publica. */
+function Origin({
+  source,
+  property,
+}: {
+  source: keyof typeof SOURCE_LABEL;
+  property: { slug: string; status: string } | null;
+}) {
+  if (property?.status === "publicada") {
+    return (
+      <a
+        href={`/propiedades/${property.slug}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-accent inline-flex items-center gap-1 font-medium underline"
+      >
+        Anuncio
+        <LuExternalLink aria-hidden="true" className="size-3.5" />
+      </a>
+    );
+  }
+  if (property) return <span className="text-muted">Anuncio no publicado</span>;
+  return <span className="text-muted">{SOURCE_LABEL[source]}</span>;
+}
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("es-CL", {
@@ -64,7 +92,7 @@ async function ClientList({
   let query = supabase
     .from("clients")
     .select(
-      "id, first_name, last_name, email, phone, status, source, created_at, owner:profiles!clients_owner_id_fkey(first_name, last_name), property:properties!clients_property_id_fkey(id, title, slug, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position))",
+      "id, first_name, last_name, email, phone, status, source, created_at, owner:profiles!clients_owner_id_fkey(first_name, last_name), property:properties!clients_property_id_fkey(id, title, slug, status, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position))",
       { count: "exact" },
     )
     .is("deleted_at", null)
@@ -106,6 +134,8 @@ async function ClientList({
   const fullName = (r: { first_name: string; last_name: string | null }) =>
     `${r.first_name} ${r.last_name ?? ""}`.trim();
   const ownerName = (r: NonNullable<typeof rows>[number]) => (r.owner ? fullName(r.owner) : "-");
+  const initials = (r: { first_name: string; last_name: string | null }) =>
+    `${r.first_name.charAt(0)}${r.last_name?.charAt(0) ?? ""}`.toUpperCase();
   const contact = (r: NonNullable<typeof rows>[number]) => r.email ?? r.phone ?? "-";
 
   return (
@@ -154,9 +184,7 @@ async function ClientList({
             />
           </div>
         ) : null}
-        <button type="submit" className={buttonClasses("secondary")}>
-          Filtrar
-        </button>
+        <FilterButton />
         <div className="ml-auto">
           <ViewToggle current={vista} hrefFor={(v) => href({ vista: v, pagina: 1 })} />
         </div>
@@ -176,7 +204,7 @@ async function ClientList({
                   Cliente
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
-                  Contacto
+                  Teléfono
                 </th>
                 {all ? (
                   <th scope="col" className="px-4 py-3 font-medium">
@@ -207,11 +235,30 @@ async function ClientList({
                   className="border-line hover:bg-accent-soft/60 border-t transition-colors"
                 >
                   <td className="px-4 py-3">
-                    <Link href={`${BASE}/${r.id}`} className="font-medium underline">
-                      {fullName(r)}
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="bg-accent grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white"
+                      >
+                        {initials(r)}
+                      </span>
+                      <div className="flex flex-col whitespace-nowrap">
+                        <Link href={`${BASE}/${r.id}`} className="font-medium underline">
+                          {fullName(r)}
+                        </Link>
+                        <span className="text-muted text-xs">{r.email ?? "Sin correo"}</span>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3">{contact(r)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {r.phone ? (
+                      <a href={`tel:+${phoneDigits(r.phone)}`} className="underline">
+                        {formatPhoneDisplay(r.phone)}
+                      </a>
+                    ) : (
+                      <span className="text-muted">-</span>
+                    )}
+                  </td>
                   {all ? <td className="px-4 py-3">{ownerName(r)}</td> : null}
                   <td className="px-4 py-3">
                     <Badge tone={CLIENT_STATUS_TONE[r.status]}>
@@ -225,7 +272,9 @@ async function ClientList({
                       <span className="text-muted">-</span>
                     )}
                   </td>
-                  <td className="text-muted px-4 py-3">{SOURCE_LABEL[r.source]}</td>
+                  <td className="px-4 py-3">
+                    <Origin source={r.source} property={r.property} />
+                  </td>
                   <td className="text-muted px-4 py-3 whitespace-nowrap">{when(r.created_at)}</td>
                   <td className="px-4 py-3">
                     <ClientRowActions id={r.id} name={fullName(r)} linked={linkedOf(r.id)} />
@@ -251,7 +300,7 @@ async function ClientList({
               <p className="text-sm">{contact(r)}</p>
               {all ? <p className="text-muted text-sm">{ownerName(r)}</p> : null}
               <p className="text-muted text-sm">
-                {SOURCE_LABEL[r.source]} · {when(r.created_at)}
+                <Origin source={r.source} property={r.property} /> · {when(r.created_at)}
               </p>
               {r.property ? (
                 <div className="mt-1">
@@ -290,7 +339,7 @@ export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
           </Link>
         }
       />
-      <Suspense fallback={<p className="text-muted">Cargando clientes...</p>}>
+      <Suspense fallback={<TableSkeleton label="Cargando clientes" />}>
         <ClientList searchParams={searchParams} />
       </Suspense>
     </div>

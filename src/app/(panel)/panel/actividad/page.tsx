@@ -1,3 +1,4 @@
+import { RowsSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
@@ -61,7 +62,7 @@ export default function Page({ searchParams }: PageProps<"/panel/actividad">) {
         description="Registro de cambios en propiedades, clientes y contenidos."
         actions={<RefreshRequests />}
       />
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<RowsSkeleton label="Cargando actividad" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </div>

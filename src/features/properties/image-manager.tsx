@@ -265,6 +265,14 @@ export default function ImageManager({
     }
     setBusy(true);
     let done = 0;
+    let saved = 0;
+    if (accepted.length > 0)
+      notify({
+        tone: "success",
+        title: "Subiendo imágenes",
+        message: `Procesando ${accepted.length} ${accepted.length === 1 ? "imagen" : "imágenes"}. No cierres la página.`,
+        key: "images-uploading",
+      });
     for (let start = 0; start < accepted.length; start += BATCH) {
       const batch = accepted.slice(start, start + BATCH);
       setProgress(`Procesando ${done + 1}-${done + batch.length} de ${accepted.length}...`);
@@ -302,12 +310,30 @@ export default function ImageManager({
       if (uploaded.length > 0) {
         const res = await confirmImageUploadsAction({ propertyId, images: uploaded });
         if (!res.ok) problems.push(res.message);
+        else saved += res.saved;
       }
       done += batch.length;
     }
     setProgress(null);
     setBusy(false);
     setErrors(problems);
+    if (saved > 0)
+      notify({
+        tone: "success",
+        title: saved === 1 ? "Imagen subida" : "Imágenes subidas",
+        message:
+          saved === 1
+            ? "Se subió 1 imagen a la propiedad."
+            : `Se subieron ${saved} imágenes a la propiedad.`,
+        key: `images-uploaded-${saved}-${Date.now()}`,
+      });
+    if (problems.length > 0)
+      notify({
+        tone: "error",
+        title: saved > 0 ? "Algunas imágenes no se subieron" : "No se pudo subir",
+        items: problems.slice(0, 5),
+        key: `images-problems-${problems.join("|")}`,
+      });
     if (inputRef.current) inputRef.current.value = "";
     router.refresh();
   }
@@ -382,6 +408,11 @@ export default function ImageManager({
     startTransition(async () => {
       const res = await deleteImageAction({ propertyId, imageId: id });
       if (!res.ok) setErrors([res.message ?? "No se pudo eliminar."]);
+      notify(
+        res.ok
+          ? { tone: "success", message: "Imagen eliminada.", key: `image-deleted-${id}` }
+          : { tone: "error", message: res.message ?? "No se pudo eliminar." },
+      );
       router.refresh();
     });
   }

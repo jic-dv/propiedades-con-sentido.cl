@@ -1,3 +1,4 @@
+import { StatsSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -314,7 +315,7 @@ export default function Page({ searchParams }: PageProps<"/panel">) {
       <Suspense>
         <Notice searchParams={searchParams} />
       </Suspense>
-      <Suspense fallback={<p className="text-muted">Cargando estadísticas...</p>}>
+      <Suspense fallback={<StatsSkeleton />}>
         <Dashboard searchParams={searchParams} />
       </Suspense>
     </div>

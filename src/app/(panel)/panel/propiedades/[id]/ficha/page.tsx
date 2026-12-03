@@ -1,3 +1,4 @@
+import { DetailSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -225,7 +226,7 @@ async function Ficha({
 
 export default function Page(props: PageProps<"/panel/propiedades/[id]/ficha">) {
   return (
-    <Suspense fallback={<p className="text-muted">Preparando ficha...</p>}>
+    <Suspense fallback={<DetailSkeleton label="Preparando ficha" />}>
       <Ficha params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );

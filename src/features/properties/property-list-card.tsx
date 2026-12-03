@@ -202,3 +202,124 @@ export default function PropertyListCard({
     </li>
   );
 }
+
+/** Tarjeta vertical para la vista en grilla: foto grande con degradado, precio sobre la imagen y datos clave. */
+export function PropertyGridCard({
+  p,
+  href,
+  ownerName,
+  actions,
+  status,
+}: {
+  p: PropertyListItem;
+  href: string;
+  ownerName: string | null;
+  actions: ReactNode;
+  status: ReactNode;
+}) {
+  const cover = p.cover[0];
+  const built = num(p.built_area_m2);
+  const land = num(p.land_area_m2);
+  const inquiries = p.inquiries[0]?.count ?? 0;
+  return (
+    <li className="border-line shadow-card group/card flex flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative">
+        <Link href={href} aria-hidden="true" tabIndex={-1} className="block overflow-hidden">
+          {cover ? (
+            <PropertyImage
+              prefix={cover.storage_key}
+              variant="thumb"
+              alt=""
+              width={cover.width ?? 480}
+              height={cover.height ?? 320}
+              className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+            />
+          ) : (
+            <span className="bg-surface-2 text-muted grid aspect-[4/3] w-full place-items-center">
+              <LuBuilding2 className="size-10" />
+            </span>
+          )}
+        </Link>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 to-transparent"
+        />
+        <span
+          className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase shadow ${STATUS_BADGE[STATUS_TONE[p.status]]}`}
+        >
+          {STATUS_LABEL[p.status]}
+        </span>
+        {p.highlighted ? (
+          <span className="bg-accent absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-white shadow">
+            <LuStar aria-hidden="true" className="size-3" />
+            destacada
+          </span>
+        ) : null}
+        <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-end justify-between gap-2 text-white">
+          <div>
+            <p className="text-[0.7rem] font-semibold tracking-wider uppercase opacity-90">
+              {OPERATION_LABEL[p.operation]}
+            </p>
+            <p className="font-display text-2xl leading-none font-semibold">
+              {formatPrice(p.price, p.currency)}
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+              inquiries ? "bg-amber-100 text-amber-900" : "bg-white/90 text-slate-700"
+            }`}
+          >
+            <LuMessageSquareText aria-hidden="true" className="size-3.5" />
+            {inquiries}
+            <span className="sr-only">{inquiries === 1 ? " consulta" : " consultas"}</span>
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div>
+          <Link
+            href={href}
+            className="font-display text-ink hover:text-accent line-clamp-2 text-lg leading-snug font-medium"
+          >
+            {p.title}
+          </Link>
+          <p className="text-muted text-sm">
+            {TYPE_LABEL[p.type]}
+            {p.commune?.name ? ` en ${p.commune.name}` : ""}
+          </p>
+        </div>
+
+        <ul className="flex flex-wrap gap-1.5">
+          {p.bedrooms ? <Chip icon={LuBedDouble}>{p.bedrooms}</Chip> : null}
+          {p.bathrooms ? <Chip icon={LuBath}>{p.bathrooms}</Chip> : null}
+          {p.parking_spots ? <Chip icon={LuCar}>{p.parking_spots}</Chip> : null}
+          {built ? <Chip icon={LuMaximize}>{formatArea(built)}</Chip> : null}
+          {land ? <Chip icon={LuRuler}>{formatArea(land)}</Chip> : null}
+        </ul>
+
+        <div className="border-line mt-auto flex flex-col gap-3 border-t pt-3">
+          <div className="text-muted flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+            <span className="text-ink font-semibold tabular-nums">
+              #{p.id.slice(0, 6).toUpperCase()}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <LuClock aria-hidden="true" className="size-3.5" />
+              {ago(p.updated_at)}
+            </span>
+            {ownerName ? (
+              <span className="inline-flex items-center gap-1">
+                <LuUserRound aria-hidden="true" className="size-3.5" />
+                {ownerName}
+              </span>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {status}
+            {actions}
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}

@@ -21,4 +21,4 @@ export const CLIENT_STATUS_TONE: Record<ClientStatus, "accent" | "warn" | "ok" |
   cerrado: "ok",
   descartado: "neutral",
 };
-export const SOURCE_LABEL = { manual: "Manual", web: "Formulario web" } as const;
+export const SOURCE_LABEL = { manual: "Asignado", web: "Formulario web" } as const;

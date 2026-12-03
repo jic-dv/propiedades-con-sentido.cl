@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { createClientAction } from "@/features/clients/actions";
@@ -29,7 +30,7 @@ export default function Page() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader title="Nuevo cliente" />
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <Content />
       </Suspense>
     </div>

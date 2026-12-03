@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -100,7 +101,7 @@ async function RoleEditor({ params }: { params: PageProps<"/panel/roles/[id]">["
 export default function Page({ params }: PageProps<"/panel/roles/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-muted">Cargando rol...</p>}>
+      <Suspense fallback={<FormSkeleton label="Cargando rol" />}>
         <RoleEditor params={params} />
       </Suspense>
     </div>

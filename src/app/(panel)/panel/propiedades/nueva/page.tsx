@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import PropertyWizard from "@/features/properties/property-wizard";
@@ -28,7 +29,7 @@ export default function Page() {
         title="Nueva propiedad"
         description="Completa los pasos. Las imágenes se suben después de guardar."
       />
-      <Suspense fallback={<p className="text-muted">Cargando...</p>}>
+      <Suspense fallback={<FormSkeleton label="Cargando asistente" />}>
         <Content />
       </Suspense>
     </div>
