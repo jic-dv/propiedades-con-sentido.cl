@@ -2,7 +2,8 @@ import { StatsSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LuArrowUpRight } from "react-icons/lu";
+import { LuActivity, LuArrowUpRight, LuChartColumn, LuMessageSquareText } from "react-icons/lu";
+import RetentionNotice from "@/features/activity/retention-notice";
 import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
@@ -182,18 +183,19 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
   };
 
   const tabs = [
-    { key: "estadisticas", label: "Estadísticas", href: "/panel" },
+    { key: "estadisticas", label: "Estadísticas", href: "/panel", icon: LuChartColumn },
     ...(seesClients
       ? [
           {
             key: "mensajes",
             label: "Mensajes",
+            icon: LuMessageSquareText,
             href: "/panel?tab=mensajes",
             badge: newRequests ?? 0,
           },
         ]
       : []),
-    { key: "actividad", label: "Actividad", href: "/panel?tab=actividad" },
+    { key: "actividad", label: "Actividad", href: "/panel?tab=actividad", icon: LuActivity },
   ];
 
   return (
@@ -276,6 +278,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
               Ver todo
             </Link>
           </div>
+          <RetentionNotice />
           <ActivityList rows={(activity?.data ?? []) as ActivityRow[]} currentUserId={user.id} />
         </section>
       ) : null}

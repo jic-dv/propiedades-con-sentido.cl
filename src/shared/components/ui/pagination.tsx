@@ -4,7 +4,7 @@ import { PAGE_SIZES, pageWindow } from "@/shared/lib/list-params";
 import PageSizeSelect from "./page-size-select";
 
 const BTN =
-  "grid min-h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-medium transition-colors";
+  "inline-flex min-h-10 min-w-10 items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-medium leading-none transition-colors";
 
 /**
  * Paginacion con selector de items por pagina (5, 10, 50), anterior/siguiente y numeros con "..." cuando
@@ -42,7 +42,7 @@ export default function Pagination({
         </p>
       </div>
       {pages > 1 ? (
-        <ul className="flex flex-wrap items-center gap-1">
+        <ul className="flex flex-nowrap items-center gap-1 overflow-x-auto">
           <li>
             {current > 1 ? (
               <Link
@@ -51,7 +51,7 @@ export default function Pagination({
                 className={`${BTN} hover:bg-surface-2 gap-1`}
               >
                 <LuChevronLeft aria-hidden="true" className="size-4" />
-                <span className="hidden sm:inline">Anterior</span>
+                <span className="hidden whitespace-nowrap sm:inline">Anterior</span>
               </Link>
             ) : (
               <span aria-hidden="true" className={`${BTN} text-muted/50`}>
@@ -61,7 +61,11 @@ export default function Pagination({
           </li>
           {pageWindow(current, pages).map((n, i) =>
             n === "…" ? (
-              <li key={`gap-${i}`} aria-hidden="true" className="text-muted px-1">
+              <li
+                key={`gap-${i}`}
+                aria-hidden="true"
+                className="text-muted grid min-h-10 place-items-center px-1"
+              >
                 …
               </li>
             ) : (
@@ -89,7 +93,7 @@ export default function Pagination({
                 aria-label="Página siguiente"
                 className={`${BTN} hover:bg-surface-2 gap-1`}
               >
-                <span className="hidden sm:inline">Siguiente</span>
+                <span className="hidden whitespace-nowrap sm:inline">Siguiente</span>
                 <LuChevronRight aria-hidden="true" className="size-4" />
               </Link>
             ) : (

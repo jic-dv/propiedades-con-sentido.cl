@@ -82,7 +82,7 @@ async function Messages({
   return (
     <>
       {unread ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-900">
+        <div className="flex flex-col gap-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-900 sm:flex-row sm:items-center sm:justify-between">
           <p>
             Tienes <strong>{unread}</strong>{" "}
             {unread === 1 ? "mensaje sin leer" : "mensajes sin leer"}.
@@ -90,7 +90,7 @@ async function Messages({
           <MarkAllRead unread={unread} />
         </div>
       ) : null}
-      <form action={BASE} className="flex flex-wrap items-end gap-3">
+      <form action={BASE} className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="q" className="text-sm font-medium">
             Buscar
@@ -100,7 +100,7 @@ async function Messages({
             name="q"
             defaultValue={q}
             placeholder="Nombre o correo"
-            className={inputClass}
+            className={`${inputClass} w-full`}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -108,6 +108,7 @@ async function Messages({
             Estado
           </label>
           <SelectInput
+            className="w-full lg:min-w-48"
             id="estado"
             name="estado"
             defaultValue={estado ?? ""}
@@ -122,6 +123,7 @@ async function Messages({
             Tipo de operación
           </label>
           <SelectInput
+            className="w-full lg:min-w-48"
             id="operacion"
             name="operacion"
             defaultValue={operacion ?? ""}
@@ -136,6 +138,7 @@ async function Messages({
             Tipo de inmueble
           </label>
           <SelectInput
+            className="w-full lg:min-w-48"
             id="tipo"
             name="tipo"
             defaultValue={tipo ?? ""}
@@ -151,6 +154,7 @@ async function Messages({
               Corredor
             </label>
             <SelectInput
+              className="w-full lg:min-w-48"
               id="corredor"
               name="corredor"
               defaultValue={corredor ?? ""}

@@ -5,6 +5,7 @@ import ActivityList, { type ActivityRow } from "@/features/activity/activity-lis
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import RefreshRequests from "@/features/requests/refresh-button";
+import RetentionNotice from "@/features/activity/retention-notice";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
@@ -62,6 +63,7 @@ export default function Page({ searchParams }: PageProps<"/panel/actividad">) {
         description="Registro de cambios en propiedades, clientes y contenidos."
         actions={<RefreshRequests />}
       />
+      <RetentionNotice />
       <Suspense fallback={<RowsSkeleton label="Cargando actividad" />}>
         <Content searchParams={searchParams} />
       </Suspense>

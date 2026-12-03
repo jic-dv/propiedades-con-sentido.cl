@@ -12,7 +12,7 @@ export function PropertyCell({ p }: { p: PropertyInfo }) {
   return (
     <Link
       href={`/panel/propiedades/${p.id}`}
-      className="border-line hover:border-accent/40 hover:bg-accent-soft/50 flex min-w-64 items-center gap-3 rounded-full border py-1.5 pr-4 pl-1.5 transition-colors"
+      className="border-line hover:border-accent/40 hover:bg-accent-soft/50 flex w-full max-w-full items-center gap-3 rounded-full border py-1.5 pr-4 pl-1.5 transition-colors sm:w-fit sm:min-w-64"
     >
       {cover ? (
         <PropertyImage

@@ -78,8 +78,13 @@ test.describe("corredor", () => {
     }
     await expect(markAll).toHaveCount(0);
     await expect(nav.getByText(/mensajes? nuevos?/)).toHaveCount(0);
-    // Un mensaje leido se puede volver a dejar sin leer, y eso enciende el aviso otra vez.
-    const unread = page.getByRole("button", { name: "Marcar como no leído" }).first();
+    // Desde el menu de tres puntos, un mensaje leido se puede volver a dejar sin leer y se enciende el aviso otra vez.
+    await page
+      .getByRole("button", { name: /^Más opciones del mensaje/ })
+      .first()
+      .click();
+    await expect(page.getByRole("menuitem", { name: "Ver cliente" })).toBeVisible();
+    const unread = page.getByRole("menuitem", { name: "Marcar como no leído" });
     if (await unread.isVisible()) {
       await unread.click();
       await expect(markAll).toBeVisible();

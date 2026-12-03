@@ -1,7 +1,7 @@
 import { CLIENT_STATUS_LABEL, CLIENT_STATUS_TONE } from "@/features/clients/constants";
 import Badge from "@/shared/components/ui/badge";
 import { LuMessageSquareText } from "react-icons/lu";
-import MessageActions from "./message-actions";
+import MessageActions, { MessageContact, MessageMenu } from "./message-actions";
 import { PropertyCell } from "./property-cell";
 import type { RequestRow } from "./queries";
 
@@ -35,44 +35,46 @@ export default function MessageList({
         return (
           <li
             key={r.id}
-            className={`border-line shadow-card flex flex-col gap-4 rounded-2xl border border-l-4 bg-white p-5 ${
+            className={`border-line shadow-card flex flex-col gap-4 rounded-2xl border border-l-4 bg-white p-4 sm:p-5 ${
               isNew ? "border-l-red-500" : "border-l-transparent"
             }`}
           >
-            <header className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="bg-accent grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold text-white"
-                >
-                  {name.charAt(0).toUpperCase()}
-                </span>
-                <div>
-                  <h3 className="font-medium">
+            <header className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="bg-accent grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white sm:size-11"
+              >
+                {name.charAt(0).toUpperCase()}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <h3 className="font-medium break-words">
                     {name}
                     {isNew ? <span className="sr-only"> (mensaje nuevo)</span> : null}
                   </h3>
-                  <p className="text-muted text-sm capitalize">{when(r.created_at)}</p>
+                  <Badge tone={CLIENT_STATUS_TONE[r.status]}>{CLIENT_STATUS_LABEL[r.status]}</Badge>
                 </div>
+                <p className="text-muted text-xs capitalize sm:text-sm">
+                  {when(r.created_at)}
+                  {showBroker && r.owner ? (
+                    <span className="normal-case"> · Para {fullName(r.owner)}</span>
+                  ) : null}
+                </p>
+                <MessageContact email={r.email} phone={r.phone} />
               </div>
-              <div className="flex items-center gap-2">
-                {showBroker && r.owner ? (
-                  <span className="text-muted text-sm">Para {fullName(r.owner)}</span>
-                ) : null}
-                <Badge tone={CLIENT_STATUS_TONE[r.status]}>{CLIENT_STATUS_LABEL[r.status]}</Badge>
-              </div>
+              <MessageMenu id={r.id} read={!isNew} name={name} />
             </header>
 
             {r.property ? (
               <PropertyCell p={r.property} />
             ) : (
               <p className="text-muted flex items-center gap-2 text-sm">
-                <LuMessageSquareText aria-hidden="true" className="size-4" />
+                <LuMessageSquareText aria-hidden="true" className="size-4 shrink-0" />
                 Contacto general, sin propiedad
               </p>
             )}
 
-            <blockquote className="bg-surface-2 rounded-xl p-4 text-sm leading-relaxed whitespace-pre-line">
+            <blockquote className="bg-surface-2 rounded-xl p-3 text-sm leading-relaxed break-words whitespace-pre-line sm:p-4">
               {r.message?.trim() ? (
                 r.message
               ) : (
@@ -86,7 +88,6 @@ export default function MessageList({
               email={r.email}
               phone={r.phone}
               status={r.status}
-              read={!isNew}
               propertyTitle={r.property?.title ?? null}
             />
           </li>

@@ -1,6 +1,13 @@
 import Link from "next/link";
+import type { IconType } from "react-icons";
 
-export type TabItem = { key: string; label: string; href: string; badge?: number };
+export type TabItem = {
+  key: string;
+  label: string;
+  href: string;
+  badge?: number;
+  icon?: IconType;
+};
 
 /** Pestanas por URL: cada una es un enlace, asi se puede compartir, volver atras y funciona sin JavaScript. */
 export default function TabsNav({
@@ -16,6 +23,7 @@ export default function TabsNav({
     <nav aria-label={label} className="border-line -mb-px flex gap-1 overflow-x-auto border-b">
       {tabs.map((t) => {
         const on = t.key === active;
+        const Icon = t.icon;
         return (
           <Link
             key={t.key}
@@ -26,6 +34,7 @@ export default function TabsNav({
               on ? "text-accent" : "text-muted hover:text-ink"
             }`}
           >
+            {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0" /> : null}
             {t.label}
             {t.badge ? (
               <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">

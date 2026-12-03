@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireActiveUser, requirePermission, can } from "@/lib/auth/dal";
@@ -84,4 +85,21 @@ export async function setTicketStatusAction(_p: FormState, formData: FormData): 
   if (error) return { ok: false, message: GENERIC };
   if (!count) return { ok: false, message: "El ticket no existe." };
   return { ok: true, message: "Estado actualizado." };
+}
+
+export async function deleteTicketAction(_p: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission("support.manage");
+  const id = z.uuid().safeParse(formData.get("ticketId"));
+  if (!id.success) return { ok: false, message: "Solicitud no válida." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("support_tickets")
+    .delete()
+    .eq("id", id.data)
+    .select("id");
+  if (error) return { ok: false, message: GENERIC };
+  if (!data?.length) return { ok: false, message: "La solicitud no existe." };
+  revalidatePath("/panel/soporte");
+  return { ok: true, message: "Solicitud eliminada." };
 }

@@ -9,6 +9,7 @@ import FormMessage from "@/features/auth/components/form-message";
 import { TICKET_STATUS_LABEL, TICKET_STATUS_TONE, ticketStatuses } from "@/features/support/status";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import TicketRowActions from "@/features/support/ticket-row-actions";
 import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
 import FilterButton from "@/shared/components/ui/filter-button";
@@ -107,6 +108,9 @@ async function TicketList({
                 <th scope="col" className="px-4 py-3 font-medium">
                   Fecha
                 </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Acciones
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -128,6 +132,9 @@ async function TicketList({
                   </td>
                   <td className="text-muted px-4 py-3">
                     {new Date(t.created_at).toLocaleDateString("es-CL")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <TicketRowActions id={t.id} subject={t.subject} canDelete={manage} />
                   </td>
                 </tr>
               ))}
@@ -151,6 +158,9 @@ async function TicketList({
               <p className="text-muted text-sm">
                 {new Date(t.created_at).toLocaleDateString("es-CL")}
               </p>
+              <div className="mt-2">
+                <TicketRowActions id={t.id} subject={t.subject} canDelete={manage} />
+              </div>
             </li>
           ))}
         </ul>

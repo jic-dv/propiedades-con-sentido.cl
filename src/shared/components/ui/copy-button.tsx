@@ -5,7 +5,16 @@ import { LuCheck, LuCopy } from "react-icons/lu";
 import { useToast } from "./toaster";
 
 /** Copia un texto al portapapeles y lo confirma con un toast. */
-export default function CopyButton({ value, label }: { value: string; label: string }) {
+export default function CopyButton({
+  value,
+  label,
+  small = false,
+}: {
+  value: string;
+  label: string;
+  /** Version reducida para textos pequenos. */
+  small?: boolean;
+}) {
   const { notify } = useToast();
   const [done, setDone] = useState(false);
 
@@ -26,12 +35,12 @@ export default function CopyButton({ value, label }: { value: string; label: str
       onClick={copy}
       aria-label={`Copiar ${label.toLowerCase()}`}
       title={`Copiar ${label.toLowerCase()}`}
-      className="text-accent hover:bg-accent grid size-8 shrink-0 place-items-center rounded-full transition-colors hover:text-white"
+      className={`text-accent hover:bg-accent grid shrink-0 ${small ? "size-6" : "size-8"} place-items-center rounded-full transition-colors hover:text-white`}
     >
       {done ? (
-        <LuCheck aria-hidden="true" className="size-4" />
+        <LuCheck aria-hidden="true" className={small ? "size-3.5" : "size-4"} />
       ) : (
-        <LuCopy aria-hidden="true" className="size-4" />
+        <LuCopy aria-hidden="true" className={small ? "size-3.5" : "size-4"} />
       )}
     </button>
   );
