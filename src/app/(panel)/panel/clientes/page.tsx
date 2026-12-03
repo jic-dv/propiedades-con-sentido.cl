@@ -84,8 +84,8 @@ async function ClientList({
     pagina: firstParam(raw.pagina),
   });
   const estado = z.enum(clientStatuses).optional().catch(undefined).parse(firstParam(raw.estado));
-  const corredor = all
-    ? z.uuid().optional().catch(undefined).parse(firstParam(raw.corredor))
+  const ejecutivo = all
+    ? z.uuid().optional().catch(undefined).parse(firstParam(raw.ejecutivo))
     : undefined;
 
   const supabase = await createClient();
@@ -100,7 +100,7 @@ async function ClientList({
     .order("id", { ascending: false })
     .range((pagina - 1) * por, pagina * por - 1);
   if (!all) query = query.eq("owner_id", user.id);
-  if (corredor) query = query.eq("owner_id", corredor);
+  if (ejecutivo) query = query.eq("owner_id", ejecutivo);
   if (estado) query = query.eq("status", estado);
   if (q) query = query.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%`);
   const { data: rows, count } = await query;
@@ -130,7 +130,7 @@ async function ClientList({
     : [];
 
   const href = (extra: Record<string, string | number | undefined>) =>
-    buildHref(BASE, { q, estado, corredor, vista, pagina, por, ...extra });
+    buildHref(BASE, { q, estado, ejecutivo, vista, pagina, por, ...extra });
   const fullName = (r: { first_name: string; last_name: string | null }) =>
     `${r.first_name} ${r.last_name ?? ""}`.trim();
   const ownerName = (r: NonNullable<typeof rows>[number]) => (r.owner ? fullName(r.owner) : "-");
@@ -170,13 +170,13 @@ async function ClientList({
         </div>
         {all ? (
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="corredor" className="text-sm font-medium">
-              Corredor
+            <label htmlFor="ejecutivo" className="text-sm font-medium">
+              Ejecutivo
             </label>
             <SelectInput
-              id="corredor"
-              name="corredor"
-              defaultValue={corredor ?? ""}
+              id="ejecutivo"
+              name="ejecutivo"
+              defaultValue={ejecutivo ?? ""}
               options={[
                 { value: "", label: "Todos" },
                 ...brokers.map((b) => ({ value: b.id, label: `${b.first_name} ${b.last_name}` })),
@@ -208,7 +208,7 @@ async function ClientList({
                 </th>
                 {all ? (
                   <th scope="col" className="px-4 py-3 font-medium">
-                    Corredor
+                    Ejecutivo
                   </th>
                 ) : null}
                 <th scope="col" className="px-4 py-3 font-medium">

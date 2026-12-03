@@ -1,15 +1,5 @@
 -- Datos SINTETICOS solo para desarrollo local. Nunca se ejecuta en produccion.
--- Ubicaciones de ejemplo; el catalogo oficial completo se carga en una migracion aparte.
-insert into public.regions (id, name) values (13, 'Region Metropolitana de Santiago')
-on conflict do nothing;
-insert into public.communes (id, region_id, name) values
-  (13101, 13, 'Santiago'), (13123, 13, 'Providencia'), (13114, 13, 'Las Condes')
-on conflict do nothing;
-insert into public.regions (id, name) values (10, 'Region de Los Lagos')
-on conflict do nothing;
-insert into public.communes (id, region_id, name) values
-  (10201, 10, 'Castro'), (10204, 10, 'Curaco de Vélez')
-on conflict do nothing;
+-- Regiones y comunas: las carga la migracion 20261205000700 (catalogo oficial completo).
 
 -- Superadministrador de DESARROLLO (solo local). En produccion se crea siguiendo
 -- docs/runbooks/crear-superadmin.md; esta credencial no existe ni debe usarse alli.
@@ -44,7 +34,7 @@ do $$
 declare r record;
 begin
   for r in select * from (values
-    ('00000000-0000-4000-8000-00000000c001'::uuid, 'corredor@example.com',  'Carlos', 'Corredor'),
+    ('00000000-0000-4000-8000-00000000c001'::uuid, 'corredor@example.com',  'Carlos', 'Ejecutivo'),
     ('00000000-0000-4000-8000-00000000c002'::uuid, 'pendiente@example.com', 'Paula',  'Pendiente')
   ) as v(id, email, fn, ln)
   loop

@@ -200,7 +200,7 @@ async function Ficha({
 
       {p.owner ? (
         <footer className="bg-accent flex flex-col gap-1 rounded-2xl p-5 text-white print:break-inside-avoid">
-          <p className="text-xs tracking-widest text-white/85 uppercase">Tu corredor</p>
+          <p className="text-xs tracking-widest text-white/85 uppercase">Tu ejecutivo</p>
           <p className="font-display text-xl">
             {p.owner.first_name} {p.owner.last_name}
           </p>

@@ -15,6 +15,7 @@ import {
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
 import SubmitButton from "@/features/auth/components/submit-button";
+import AvatarEditor from "@/features/profile/avatar-editor";
 import PhoneField from "@/shared/components/ui/phone-field";
 import SelectInput from "@/shared/components/ui/select-input";
 import { useToast } from "@/shared/components/ui/toaster";
@@ -77,6 +78,7 @@ export default function NewUserForm({ roles }: { roles: { id: string; name: stri
     <form key={formKey} action={action} className="flex max-w-xl flex-col gap-5" noValidate>
       <FormMessage ok={state.ok} message={state.message} signal={state} />
       {state.ok && state.secret ? <GeneratedPassword secret={state.secret} /> : null}
+      <AvatarEditor mode="form" firstName="" />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           name="firstName"
@@ -115,7 +117,7 @@ export default function NewUserForm({ roles }: { roles: { id: string; name: stri
         defaultValue={v.phone}
         errors={err.phone}
         required
-        hint="Será público: los clientes lo usan para contactar al corredor."
+        hint="Será público: los clientes lo usan para contactar al ejecutivo."
       />
       <div className="flex flex-col gap-1.5">
         <label htmlFor="roleId" className="text-sm font-medium">

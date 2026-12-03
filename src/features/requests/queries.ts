@@ -5,10 +5,10 @@ import type { ClientStatus } from "@/features/clients/constants";
 import type { Operation, PropertyType } from "@/features/properties/constants";
 
 // Solicitudes de clientes = todo lo que llega por el formulario web. Si el visitante escribio desde la ficha de una
-// propiedad, el servidor guarda ese vinculo (property_id) y asi el corredor ve al cliente junto a la propiedad.
-// Se guardan como clientes (origen "web") ligados a la propiedad y al corredor que la publico, asi el CRM
-// sigue siendo una sola fuente. La RLS de `clients` ya decide quien ve que: cada corredor solo las suyas
-// y quien gestiona todo (administrador) todas, que puede filtrar por corredor.
+// propiedad, el servidor guarda ese vinculo (property_id) y asi el ejecutivo ve al cliente junto a la propiedad.
+// Se guardan como clientes (origen "web") ligados a la propiedad y al ejecutivo que la publico, asi el CRM
+// sigue siendo una sola fuente. La RLS de `clients` ya decide quien ve que: cada ejecutivo solo las suyas
+// y quien gestiona todo (administrador) todas, que puede filtrar por ejecutivo.
 
 const SELECT =
   "id, first_name, last_name, email, phone, message, status, created_at, read_at, property:properties!clients_property_id_fkey(id, title, slug, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position)), owner:profiles!clients_owner_id_fkey(first_name, last_name)";
@@ -18,7 +18,7 @@ export type RequestFilters = {
   all: boolean;
   userId: string;
   estado?: ClientStatus;
-  corredor?: string;
+  ejecutivo?: string;
   /** Filtros por la propiedad consultada. */
   operacion?: Operation;
   tipo?: PropertyType;
@@ -53,7 +53,7 @@ export async function listRequests(f: RequestFilters) {
     .order("id", { ascending: false })
     .range((page - 1) * size, page * size - 1);
   if (!f.all) query = query.eq("owner_id", f.userId);
-  if (f.corredor) query = query.eq("owner_id", f.corredor);
+  if (f.ejecutivo) query = query.eq("owner_id", f.ejecutivo);
   if (f.estado) query = query.eq("status", f.estado);
   if (propertyIds) query = query.in("property_id", propertyIds);
   if (f.desde) query = query.gte("created_at", f.desde);

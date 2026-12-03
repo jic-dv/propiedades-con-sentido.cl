@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
-import { USERS } from "./users";
+import { login, makePng } from "./helpers";
+import { SEED_PROPERTY_SLUG, USERS } from "./users";
 
 test.describe("sin sesion", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -17,7 +17,7 @@ test.describe("sin sesion", () => {
   });
 });
 
-test.describe("corredor", () => {
+test.describe("ejecutivo", () => {
   test.use({ storageState: USERS.broker.state });
 
   test("el menu de cuenta de la web lleva al panel y permite cerrar sesion", async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe("corredor", () => {
     await expect(nav.getByRole("link", { name: "Roles y permisos" })).toHaveCount(0);
   });
 
-  test("ve sus mensajes en el resumen y en su modulo, sin filtro por corredor", async ({
+  test("ve sus mensajes en el resumen y en su modulo, sin filtro por ejecutivo", async ({
     page,
   }) => {
     await page.goto("/panel");
@@ -61,8 +61,8 @@ test.describe("corredor", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Solicitudes de contacto" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Corredor", { exact: true })).toHaveCount(0);
-    // El corredor no ve la pestana del formulario del inicio (es de la administracion).
+    await expect(page.getByLabel("Ejecutivo", { exact: true })).toHaveCount(0);
+    // El ejecutivo no ve la pestana del formulario del inicio (es de la administracion).
     await expect(page.getByRole("navigation", { name: "Tipos de solicitud" })).toHaveCount(0);
     // Cada mensaje trae sus acciones de respuesta.
     await expect(page.getByRole("link", { name: "Responder por WhatsApp" }).first()).toBeVisible();
@@ -95,6 +95,78 @@ test.describe("corredor", () => {
       await markAll.click();
       await expect(markAll).toHaveCount(0);
     }
+  });
+
+  test("avatar: formatos validos, limite de tamano, cambio y eliminacion", async ({ page }) => {
+    await page.goto("/panel/perfil");
+    const picker = page.getByLabel("Elegir foto de perfil");
+    // Aviso sutil con formatos y tamano maximo.
+    await expect(page.getByText(/PNG, JPG, JPEG, WEBP o AVIF.*2 MB/)).toBeVisible();
+
+    // Formatos no permitidos o archivos falsos se rechazan antes de subir nada.
+    await picker.setInputFiles({
+      name: "animada.gif",
+      mimeType: "image/gif",
+      buffer: Buffer.from("GIF89a...."),
+    });
+    await expect(
+      page.locator("p[role=alert]").filter({ hasText: "Formato no admitido" }),
+    ).toBeVisible();
+    await picker.setInputFiles({
+      name: "falsa.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("esto no es una imagen"),
+    });
+    await expect(
+      page.locator("p[role=alert]").filter({ hasText: "no es una imagen" }),
+    ).toBeVisible();
+    await picker.setInputFiles({
+      name: "vector.svg",
+      mimeType: "image/svg+xml",
+      buffer: Buffer.from("<svg/>"),
+    });
+    await expect(
+      page.locator("p[role=alert]").filter({ hasText: "Formato no admitido" }),
+    ).toBeVisible();
+    const big = Buffer.concat([makePng(), Buffer.alloc(2 * 1024 * 1024 + 10)]);
+    await picker.setInputFiles({ name: "enorme.png", mimeType: "image/png", buffer: big });
+    await expect(
+      page.locator("p[role=alert]").filter({ hasText: "supera los 2 MB" }),
+    ).toBeVisible();
+
+    // Una imagen valida se guarda y reemplaza las iniciales.
+    await picker.setInputFiles({
+      name: "yo.png",
+      mimeType: "image/png",
+      buffer: makePng(300, 200),
+    });
+    // Antes de guardar se ajusta el encuadre en una vista previa.
+    const crop = page.getByRole("dialog", { name: "Ajusta tu foto" });
+    await expect(crop).toBeVisible();
+    await crop.getByRole("slider", { name: "Zoom" }).fill("2");
+    await crop.getByRole("button", { name: "Guardar foto" }).click();
+    await expect(page.getByText("Foto de perfil actualizada.").first()).toBeVisible();
+    await expect(page.locator('main img[src*="/avatars/"]')).toBeVisible();
+    await expect(page.locator('header img[src*="/avatars/"]:visible').first()).toBeVisible();
+    const first = await page.locator('main img[src*="/avatars/"]').getAttribute("src");
+
+    // Cambiarla deja una URL nueva (sin cache vieja).
+    await picker.setInputFiles({
+      name: "otra.png",
+      mimeType: "image/png",
+      buffer: makePng(80, 80, [233, 80, 0]),
+    });
+    await page
+      .getByRole("dialog", { name: "Ajusta tu foto" })
+      .getByRole("button", { name: "Guardar foto" })
+      .click();
+    await expect(page.locator(`main img[src*="/avatars/"]:not([src="${first}"])`)).toBeVisible();
+
+    // Quitarla vuelve a las iniciales.
+    await page.getByRole("button", { name: "Quitar foto" }).click();
+    await expect(page.getByText("Foto de perfil eliminada.").first()).toBeVisible();
+    await expect(page.locator('img[src*="/avatars/"]')).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Subir foto" })).toBeVisible();
   });
 
   test("el perfil se abre desde la barra superior y actualiza el telefono", async ({ page }) => {
@@ -205,6 +277,57 @@ test.describe("corredor", () => {
 test.describe("superadmin", () => {
   test.use({ storageState: USERS.admin.state });
 
+  test("el estado de una propiedad se refleja en la web: solo Activa se muestra", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const TITLE = "Casa de demostración en Providencia";
+    let current = "Activa";
+    const setStatus = async (label: string) => {
+      await page.goto("/panel/propiedades");
+      await page.getByRole("button", { name: new RegExp(`Cambiar estado de ${TITLE}`) }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: new RegExp(`^${label}`) })
+        .click();
+      await expect(page.getByText(`Estado: ${label}.`).first()).toBeVisible();
+      current = label;
+    };
+    const onWeb = async () => {
+      await page.goto("/");
+      const visibleOnHome = await page
+        .locator("#propiedades")
+        .getByRole("link", { name: /Casa de demostración en Providencia/ })
+        .count();
+      await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
+      const detail = await page.getByText(/no encontrada|no existe/i).count();
+      const sitemap = await (await page.request.get("/sitemap.xml")).text();
+      return {
+        home: visibleOnHome > 0,
+        detail: detail === 0,
+        sitemap: sitemap.includes(SEED_PROPERTY_SLUG),
+      };
+    };
+    try {
+      for (const hidden of ["Pausada", "Vendida", "Arrendada", "Archivada", "Borrador"]) {
+        await setStatus(hidden);
+        expect(await onWeb(), `en estado ${hidden} no debe verse en la web`).toEqual({
+          home: false,
+          detail: false,
+          sitemap: false,
+        });
+      }
+      await setStatus("Activa");
+      expect(await onWeb(), "al volver a Activa se muestra de nuevo").toEqual({
+        home: true,
+        detail: true,
+        sitemap: true,
+      });
+    } finally {
+      if (current !== "Activa") await setStatus("Activa");
+    }
+  });
+
   test("solicitudes de contacto: pestanas y filtro por fecha", async ({ page }) => {
     await page.goto("/panel/solicitudes-contacto");
     await expect(
@@ -221,13 +344,13 @@ test.describe("superadmin", () => {
     await expect(page).toHaveURL(/rango=semana/);
   });
 
-  test("ve todos los mensajes y puede filtrarlos por corredor", async ({ page }) => {
+  test("ve todos los mensajes y puede filtrarlos por ejecutivo", async ({ page }) => {
     await page.goto("/panel/solicitudes");
     await expect(page).toHaveURL(/\/panel\/solicitudes-contacto\?tab=propiedades$/);
     await expect(
       page.getByRole("heading", { level: 1, name: "Solicitudes de contacto" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Corredor", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Ejecutivo", { exact: true })).toBeVisible();
   });
 
   test("crea un usuario con teléfono y contraseña propia, y este ingresa", async ({
@@ -245,12 +368,23 @@ test.describe("superadmin", () => {
     await page.getByLabel("Apellido").fill("De Prueba");
     await page.getByLabel("Correo", { exact: true }).fill(email);
     await page.getByLabel("Teléfono de contacto").fill("9 8765 4321");
+    // Foto opcional al crear la cuenta; se ve en la lista de usuarios.
+    await page
+      .getByLabel("Elegir foto de perfil")
+      .setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: makePng() });
+    await page
+      .getByRole("dialog", { name: "Ajusta tu foto" })
+      .getByRole("button", { name: "Guardar foto" })
+      .click();
+    await expect(page.locator("form img").first()).toBeVisible();
     await page.getByRole("button", { name: "Rol" }).click();
-    await page.getByRole("option", { name: "Corredor" }).click();
+    await page.getByRole("option", { name: "Ejecutivo" }).click();
     await page.getByRole("button", { name: "Escribirla" }).click();
     await page.getByLabel("Contraseña del usuario").fill(password);
     await page.getByRole("button", { name: "Crear usuario", exact: true }).click();
     await expect(page.getByText(/Cuenta creada para/)).toBeVisible();
+    await page.goto("/panel/usuarios?q=Invitada");
+    await expect(page.locator('main img[src*="/avatars/"]').first()).toBeVisible();
 
     // Sin invitacion por correo: la persona entra directo con la contrasena definida.
     const ctx = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });

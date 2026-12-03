@@ -73,3 +73,16 @@ export async function deleteObjects(keys: string[]): Promise<void> {
     );
   }
 }
+
+/** Sube un objeto desde el servidor (avatares: archivos chicos ya validados). */
+export async function putObject(key: string, body: Uint8Array, contentType: string): Promise<void> {
+  await client.send(
+    new PutObjectCommand({
+      Bucket,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      CacheControl: UPLOAD_HEADERS["Cache-Control"],
+    }),
+  );
+}

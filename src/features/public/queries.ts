@@ -141,7 +141,7 @@ export type PublicPropertyDetail = Omit<PublicProperty, "images" | "highlighted"
   longitude: number | null;
   images: { id: string; prefix: string; width: number | null; height: number | null }[];
   broker: string | null;
-  /** Telefono publico del corredor que publico la propiedad. */
+  /** Telefono publico del ejecutivo que publico la propiedad. */
   broker_phone: string | null;
 };
 
@@ -172,8 +172,8 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     .select("first_name, last_name")
     .eq("id", p.owner_id)
     .maybeSingle();
-  // Telefono y correo del corredor: la ficha los usa para WhatsApp, llamada y correo. Se leen en el servidor
-  // (los perfiles no son legibles por el rol anonimo) y solo de corredores activos con esta propiedad publicada.
+  // Telefono y correo del ejecutivo: la ficha los usa para WhatsApp, llamada y correo. Se leen en el servidor
+  // (los perfiles no son legibles por el rol anonimo) y solo de ejecutivos activos con esta propiedad publicada.
   const { data: brokerContact } = await createAdminClient()
     .from("profiles")
     .select("phone")

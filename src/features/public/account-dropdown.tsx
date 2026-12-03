@@ -20,7 +20,7 @@ function Content({ user, onNavigate }: { user: AccountUser | null; onNavigate?: 
         <div className="px-3 pt-2 pb-1">
           <p className="text-ink text-sm font-semibold">Acceso de equipo</p>
           <p className="text-muted text-xs leading-snug">
-            Para corredores y administradores de la plataforma.
+            Para ejecutivos y administradores de la plataforma.
           </p>
         </div>
         <Link href="/ingresar" onClick={onNavigate} className={item}>

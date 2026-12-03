@@ -21,7 +21,7 @@ const SERVICES = [
 const LEGAL = [
   { href: "/terminos", label: "Términos y condiciones" },
   { href: "/privacidad", label: "Política de privacidad" },
-  { href: "/ingresar", label: "Acceso corredores" },
+  { href: "/ingresar", label: "Acceso ejecutivos" },
 ];
 
 const link =
@@ -88,7 +88,7 @@ export default async function SiteFooter() {
                 ¿Listo para encontrar tu próxima propiedad?
               </p>
               <p className="mt-2 text-sm text-white/75">
-                Cuéntanos qué necesitas y un corredor te acompaña de principio a fin.
+                Cuéntanos qué necesitas y un ejecutivo te acompaña de principio a fin.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

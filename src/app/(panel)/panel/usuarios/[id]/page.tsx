@@ -20,6 +20,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { can, requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import ActionForm from "@/shared/components/ui/action-form";
+import Avatar from "@/shared/components/ui/avatar";
 import Badge from "@/shared/components/ui/badge";
 import PageHeader from "@/shared/components/ui/page-header";
 
@@ -34,7 +35,7 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
   const { data: user } = await supabase
     .from("profiles")
     .select(
-      "id, email, first_name, last_name, phone, status, created_at, role_id, role:roles(name)",
+      "id, email, first_name, last_name, avatar_key, phone, status, created_at, role_id, role:roles(name)",
     )
     .eq("id", id.data)
     .maybeSingle();
@@ -74,6 +75,12 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
 
   return (
     <>
+      <Avatar
+        avatarKey={user.avatar_key}
+        firstName={user.first_name}
+        lastName={user.last_name}
+        className="size-20 text-2xl"
+      />
       <PageHeader
         back={{ href: "/panel/usuarios", label: "Volver a usuarios" }}
         title={`${user.first_name} ${user.last_name}`}
@@ -112,7 +119,7 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
 
       <section aria-labelledby="actividad" className="flex flex-col gap-4">
         <h2 id="actividad" className="font-display text-ink text-xl">
-          Actividad del corredor
+          Actividad del ejecutivo
         </h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <div className="border-line shadow-card rounded-2xl border bg-white p-4">
@@ -166,12 +173,12 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
           </ul>
         ) : (
           <p className="text-muted border-line rounded-2xl border border-dashed p-6 text-center text-sm">
-            Este corredor aún no tiene propiedades.
+            Este ejecutivo aún no tiene propiedades.
           </p>
         )}
         {properties.length > 12 ? (
           <Link
-            href={`/panel/propiedades?corredor=${user.id}`}
+            href={`/panel/propiedades?ejecutivo=${user.id}`}
             className="text-brand-blue-text text-sm font-medium underline"
           >
             Ver las {properties.length} propiedades

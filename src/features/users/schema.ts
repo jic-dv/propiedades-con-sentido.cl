@@ -17,7 +17,7 @@ export const PASSWORD_MAX = 72;
 /**
  * Datos para crear un usuario desde el panel. Queda activo y con el correo ya confirmado: quien lo crea define
  * una contrasena manual o pide que se genere una. El telefono es obligatorio porque es el contacto publico
- * del corredor para los clientes.
+ * del ejecutivo para los clientes.
  */
 export const createUserSchema = z
   .object({

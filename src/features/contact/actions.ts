@@ -83,7 +83,7 @@ export async function submitContactAction(_p: FormState, formData: FormData): Pr
     return { ok: true, message: "¡Gracias! Te responderemos a la brevedad." };
   }
 
-  // El contacto va al corredor de la propiedad; si es general (o la propiedad ya no esta publicada), al superadmin.
+  // El contacto va al ejecutivo de la propiedad; si es general (o la propiedad ya no esta publicada), al superadmin.
   let ownerId: string | null = null;
   let linkedProperty: string | null = null;
   if (propertyId) {
@@ -97,6 +97,14 @@ export async function submitContactAction(_p: FormState, formData: FormData): Pr
     if (data) {
       ownerId = data.owner_id;
       linkedProperty = data.id;
+    } else {
+      // Pausada, vendida, arrendada, archivada o eliminada: ya no recibe consultas por la web.
+      return {
+        ok: false,
+        message:
+          "Esta propiedad ya no está disponible. Puedes escribirnos desde el formulario de contacto del inicio.",
+        values: raw,
+      };
     }
   }
   if (!ownerId) {

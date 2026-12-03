@@ -23,7 +23,7 @@ export const PRIVACY: LegalDocument = {
       heading: "2. Qué datos tratamos",
       items: [
         "Formulario de contacto: nombre, correo, teléfono (opcional), mensaje y la propiedad por la que consultas.",
-        "Cuentas de corredores: nombre, apellido, correo, contraseña (guardada de forma cifrada por nuestro proveedor de autenticación) y la versión de estos textos que aceptaste, con su fecha.",
+        "Cuentas de ejecutivos: nombre, apellido, correo, contraseña (guardada de forma cifrada por nuestro proveedor de autenticación) y la versión de estos textos que aceptaste, con su fecha.",
         "Datos técnicos: información de sesión necesaria para mantener tu acceso y registros de seguridad de nuestros proveedores (por ejemplo, dirección IP).",
       ],
     },
@@ -31,8 +31,8 @@ export const PRIVACY: LegalDocument = {
       id: "finalidades",
       heading: "3. Para qué los usamos y con qué fundamento",
       items: [
-        "Responder tu consulta y ponerte en contacto con el corredor a cargo de la propiedad. Fundamento: tu consentimiento, que das al enviar el formulario y puedes retirar cuando quieras.",
-        "Administrar las cuentas de corredores y su acceso al panel. Fundamento: la relación con el corredor y nuestro interés legítimo en la seguridad del sistema.",
+        "Responder tu consulta y ponerte en contacto con el ejecutivo a cargo de la propiedad. Fundamento: tu consentimiento, que das al enviar el formulario y puedes retirar cuando quieras.",
+        "Administrar las cuentas de ejecutivos y su acceso al panel. Fundamento: la relación con el ejecutivo y nuestro interés legítimo en la seguridad del sistema.",
         "Proteger el sitio frente a abusos (captcha y registros de seguridad). Fundamento: interés legítimo.",
       ],
       paragraphs: ["No usamos tus datos para publicidad ni los vendemos."],
@@ -41,7 +41,7 @@ export const PRIVACY: LegalDocument = {
       id: "destinatarios",
       heading: "4. Con quién los compartimos",
       items: [
-        "El corredor asignado a tu consulta, que verá tus datos de contacto y tu mensaje.",
+        "El ejecutivo asignado a tu consulta, que verá tus datos de contacto y tu mensaje.",
         "Proveedores que nos prestan servicios técnicos: Supabase (base de datos y autenticación), Cloudflare (verificación anti-bots y almacenamiento de imágenes) y nuestro proveedor de hosting <PROVEEDOR_DE_HOSTING>.",
         "Autoridades, cuando la ley lo exija.",
       ],
@@ -57,7 +57,7 @@ export const PRIVACY: LegalDocument = {
       id: "plazos",
       heading: "6. Cuánto tiempo los conservamos",
       paragraphs: [
-        `Conservamos los datos de contacto mientras sea necesario para atender tu consulta y, como máximo, ${E.retention}. Los datos de cuentas de corredores se conservan mientras la cuenta esté activa. Luego se eliminan o se anonimizan, salvo que la ley exija conservarlos.`,
+        `Conservamos los datos de contacto mientras sea necesario para atender tu consulta y, como máximo, ${E.retention}. Los datos de cuentas de ejecutivos se conservan mientras la cuenta esté activa. Luego se eliminan o se anonimizan, salvo que la ley exija conservarlos.`,
       ],
     },
     {
@@ -72,7 +72,7 @@ export const PRIVACY: LegalDocument = {
       id: "cookies",
       heading: "8. Cookies y tecnologías similares",
       paragraphs: [
-        "Usamos únicamente cookies esenciales: la de sesión que mantiene el acceso de los corredores al panel. No usamos cookies de publicidad ni de análisis.",
+        "Usamos únicamente cookies esenciales: la de sesión que mantiene el acceso de los ejecutivos al panel. No usamos cookies de publicidad ni de análisis.",
         "El formulario de contacto y el acceso al panel cargan la verificación anti-bots de Cloudflare (Turnstile), que puede usar recursos del navegador para distinguir personas de programas automáticos.",
       ],
     },
@@ -95,13 +95,13 @@ export const PRIVACY: LegalDocument = {
 
 export const TERMS: LegalDocument = {
   title: "Términos y condiciones",
-  intro: "Reglas para usar este sitio y las cuentas de corredores.",
+  intro: "Reglas para usar este sitio y las cuentas de ejecutivos.",
   sections: [
     {
       id: "objeto",
       heading: "1. Objeto y aceptación",
       paragraphs: [
-        `Este sitio, operado por ${E.name} (RUT ${E.rut}), muestra propiedades en venta y arriendo y permite contactar a nuestros corredores. Al usarlo o al crear una cuenta aceptas estos términos y la política de privacidad.`,
+        `Este sitio, operado por ${E.name} (RUT ${E.rut}), muestra propiedades en venta y arriendo y permite contactar a nuestros ejecutivos. Al usarlo o al crear una cuenta aceptas estos términos y la política de privacidad.`,
       ],
     },
     {
@@ -115,7 +115,7 @@ export const TERMS: LegalDocument = {
     },
     {
       id: "cuentas",
-      heading: "3. Cuentas de corredores",
+      heading: "3. Cuentas de ejecutivos",
       items: [
         "Las cuentas las crea un administrador, que también puede deshabilitarlas o eliminarlas.",
         "Eres responsable de mantener la confidencialidad de tu contraseña y de la actividad realizada con tu cuenta.",
@@ -124,7 +124,7 @@ export const TERMS: LegalDocument = {
     },
     {
       id: "contenido",
-      heading: "4. Contenido publicado por corredores",
+      heading: "4. Contenido publicado por ejecutivos",
       paragraphs: [
         "Quien publica una propiedad declara tener derecho a usar y mostrar sus textos e imágenes, y nos autoriza a exhibirlos en este sitio mientras la publicación esté activa. Podemos retirar contenido que sea falso, ilícito o infrinja derechos de terceros.",
       ],

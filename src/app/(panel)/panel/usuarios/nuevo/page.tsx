@@ -21,7 +21,7 @@ export default function Page() {
       <PageHeader
         back={{ href: "/panel/usuarios", label: "Volver a usuarios" }}
         title="Crear usuario"
-        description="Da de alta a un corredor o administrador. La cuenta queda activa y recibe una invitación por correo."
+        description="Da de alta a un ejecutivo o administrador. La cuenta queda activa y recibe una invitación por correo."
       />
       <Suspense fallback={<FormSkeleton />}>
         <Form />

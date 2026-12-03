@@ -6,9 +6,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/dal";
 import { adminSetPasswordSchema } from "@/lib/auth/schemas";
+import { deleteObjects } from "@/lib/storage/s3";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
+import { saveAvatar } from "@/features/profile/avatar-server";
 import { createUserSchema } from "./schema";
 
 const idSchema = z.uuid();
@@ -108,6 +110,11 @@ export async function deleteUserAction(_p: FormState, formData: FormData): Promi
     };
   }
 
+  const { data: target } = await supabase
+    .from("profiles")
+    .select("avatar_key")
+    .eq("id", parsed.data.userId)
+    .maybeSingle();
   const { error } = await createAdminClient().auth.admin.deleteUser(parsed.data.userId);
   if (error) {
     return {
@@ -115,6 +122,8 @@ export async function deleteUserAction(_p: FormState, formData: FormData): Promi
       message: "No se pudo eliminar. Verifica que no sea el único superadministrador.",
     };
   }
+  // Su foto ya no tiene dueno: se borra del almacenamiento.
+  if (target?.avatar_key) await deleteObjects([target.avatar_key]).catch(() => undefined);
   redirect("/panel/usuarios?mensaje=usuario-eliminado");
 }
 
@@ -126,7 +135,7 @@ function generatePassword(): string {
 }
 
 /**
- * Crea la cuenta de un corredor o administrador, ya activa y con el correo confirmado (no hay correo de
+ * Crea la cuenta de un ejecutivo o administrador, ya activa y con el correo confirmado (no hay correo de
  * invitacion). La contrasena es la que escribe quien crea o una generada que se muestra una sola vez.
  * Es la unica forma de dar de alta usuarios: el registro publico esta deshabilitado.
  */
@@ -174,7 +183,7 @@ export async function createUserAction(_p: FormState, formData: FormData): Promi
     return { ok: false, message: GENERIC, values: safeValues };
   }
 
-  // El perfil nace pendiente y como corredor: quien crea decide el rol, el telefono publico y lo deja activo.
+  // El perfil nace pendiente y como ejecutivo: quien crea decide el rol, el telefono publico y lo deja activo.
   // Se hace con la sesion de quien crea para que las reglas de la base sigan aplicando.
   const supabase = await createClient();
   const { error: profileError } = await supabase
@@ -188,9 +197,16 @@ export async function createUserAction(_p: FormState, formData: FormData): Promi
       message: `La cuenta de ${email} se creó, pero no se pudo asignar rol y teléfono. Ábrela en Usuarios y corrígela.`,
     };
   }
+  // Foto opcional: si falla, la cuenta ya existe y se puede subir despues desde su perfil.
+  const avatar = formData.get("avatar");
+  let avatarNote = "";
+  if (avatar instanceof File && avatar.size > 0) {
+    const saved = await saveAvatar(data.user.id, avatar);
+    if (!saved.ok) avatarNote = " No se pudo guardar la foto: súbela luego desde su perfil.";
+  }
   return {
     ok: true,
-    message: `Cuenta creada para ${email}.`,
+    message: `Cuenta creada para ${email}.${avatarNote}`,
     secret: passwordMode === "generate" ? password : undefined,
   };
 }

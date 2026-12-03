@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/shared/components/ui/avatar";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LuChevronDown, LuLogOut, LuUserRound } from "react-icons/lu";
@@ -9,11 +10,15 @@ import { signOutAction } from "@/features/auth/actions";
 export default function TopBar({
   name,
   role,
-  initials,
+  firstName,
+  lastName,
+  avatarKey,
 }: {
   name: string;
   role: string;
-  initials: string;
+  firstName: string;
+  lastName: string;
+  avatarKey: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -45,12 +50,13 @@ export default function TopBar({
           aria-expanded={open}
           className="hover:bg-surface-2 flex items-center gap-3 rounded-full py-1 pr-3 pl-1 transition-colors"
         >
-          <span
-            aria-hidden="true"
-            className="bg-accent grid size-10 place-items-center rounded-full text-sm font-semibold text-white"
-          >
-            {initials}
-          </span>
+          <Avatar
+            avatarKey={avatarKey}
+            firstName={firstName}
+            lastName={lastName}
+            tone="brand"
+            className="size-10 text-sm"
+          />
           <span className="flex flex-col items-start text-left leading-tight">
             <span className="text-ink max-w-48 truncate text-sm font-medium">{name}</span>
             <span className="text-muted text-xs">{role}</span>

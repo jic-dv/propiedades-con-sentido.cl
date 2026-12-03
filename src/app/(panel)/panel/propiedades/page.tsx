@@ -47,8 +47,8 @@ async function PropertyList({
   });
   const estado = z.enum(propertyStatuses).optional().catch(undefined).parse(firstParam(raw.estado));
   const canEditStatus = all || can(user, "properties.publish");
-  const corredor = all
-    ? z.uuid().optional().catch(undefined).parse(firstParam(raw.corredor))
+  const ejecutivo = all
+    ? z.uuid().optional().catch(undefined).parse(firstParam(raw.ejecutivo))
     : undefined;
 
   const supabase = await createClient();
@@ -65,7 +65,7 @@ async function PropertyList({
     .range((pagina - 1) * por, pagina * por - 1);
   // Sin manage_all la RLS ya limita a las propias; el filtro explicito evita depender de eso para la UI.
   if (!all) query = query.eq("owner_id", user.id);
-  if (corredor) query = query.eq("owner_id", corredor);
+  if (ejecutivo) query = query.eq("owner_id", ejecutivo);
   if (estado) query = query.eq("status", estado);
   if (q) query = query.ilike("title", `%${q}%`);
   const { data: rows, count } = await query;
@@ -81,7 +81,7 @@ async function PropertyList({
     : [];
 
   const href = (extra: Record<string, string | number | undefined>) =>
-    buildHref(BASE, { q, estado, corredor, vista, pagina, por, ...extra });
+    buildHref(BASE, { q, estado, ejecutivo, vista, pagina, por, ...extra });
   const ownerName = (r: NonNullable<typeof rows>[number]) =>
     r.owner ? `${r.owner.first_name} ${r.owner.last_name}` : "-";
 
@@ -122,13 +122,13 @@ async function PropertyList({
         </div>
         {all ? (
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="corredor" className="text-sm font-medium">
-              Corredor
+            <label htmlFor="ejecutivo" className="text-sm font-medium">
+              Ejecutivo
             </label>
             <SelectInput
-              id="corredor"
-              name="corredor"
-              defaultValue={corredor ?? ""}
+              id="ejecutivo"
+              name="ejecutivo"
+              defaultValue={ejecutivo ?? ""}
               options={[
                 { value: "", label: "Todos" },
                 ...brokers.map((b) => ({ value: b.id, label: `${b.first_name} ${b.last_name}` })),

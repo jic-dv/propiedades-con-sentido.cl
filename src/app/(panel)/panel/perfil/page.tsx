@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import AvatarEditor from "@/features/profile/avatar-editor";
 import PasswordForm from "@/features/profile/password-form";
 import ProfileForm from "@/features/profile/profile-form";
 import { requireActiveUser } from "@/lib/auth/dal";
@@ -27,6 +28,14 @@ async function Profile() {
         <h2 id="datos" className="font-display text-ink mb-4 text-xl">
           Mis datos
         </h2>
+        <div className="mb-6">
+          <AvatarEditor
+            mode="instant"
+            firstName={user.firstName}
+            lastName={user.lastName}
+            avatarKey={user.avatarKey}
+          />
+        </div>
         <ProfileForm
           firstName={user.firstName}
           lastName={user.lastName}

@@ -24,7 +24,6 @@ async function Shell({ children }: { children: React.ReactNode }) {
     }),
   );
   const name = `${user.firstName} ${user.lastName}`.trim();
-  const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-white lg:flex-row print:bg-white">
@@ -32,10 +31,30 @@ async function Shell({ children }: { children: React.ReactNode }) {
         <FlashToast />
       </Suspense>
       <AutoRefresh pending={newRequests} />
-      <MobileNav items={items} name={name} role={user.role.name} initials={initials} />
-      <Sidebar items={items} name={name} role={user.role.name} initials={initials} />
+      <MobileNav
+        items={items}
+        name={name}
+        role={user.role.name}
+        firstName={user.firstName}
+        lastName={user.lastName}
+        avatarKey={user.avatarKey}
+      />
+      <Sidebar
+        items={items}
+        name={name}
+        role={user.role.name}
+        firstName={user.firstName}
+        lastName={user.lastName}
+        avatarKey={user.avatarKey}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar name={name} role={user.role.name} initials={initials} />
+        <TopBar
+          name={name}
+          role={user.role.name}
+          firstName={user.firstName}
+          lastName={user.lastName}
+          avatarKey={user.avatarKey}
+        />
         <main className="mx-auto w-full max-w-6xl flex-1 animate-[auth-in_0.5s_cubic-bezier(0.22,1,0.36,1)_both] px-4 py-6 lg:px-8 lg:py-10 print:max-w-none print:animate-none print:p-0">
           {children}
         </main>

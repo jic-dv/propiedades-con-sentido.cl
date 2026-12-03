@@ -210,7 +210,7 @@ test.describe("web publica", () => {
   test("el formulario de contacto exige consentimiento y luego envia", async ({ page }) => {
     await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
     await expect(page.locator("main form")).toHaveCount(0);
-    await page.getByRole("button", { name: "Contactar corredor/a" }).click();
+    await page.getByRole("button", { name: "Contactar ejecutivo/a" }).click();
     const dialog = page.getByRole("dialog", { name: "Consulta por esta propiedad" });
     const form = dialog.locator("form");
     await form.getByLabel("Nombre").fill("Persona de Prueba");
@@ -218,7 +218,7 @@ test.describe("web publica", () => {
     await form.getByLabel("Mensaje").fill("Quisiera coordinar una visita, gracias.");
     await waitForCaptcha(page, "[role=dialog] form");
 
-    // En una consulta por una propiedad el telefono es obligatorio: llega a la bandeja del corredor.
+    // En una consulta por una propiedad el telefono es obligatorio: llega a la bandeja del ejecutivo.
     await form.getByRole("button", { name: "Enviar mensaje" }).click();
     await expect(form.getByText("Ingresa un teléfono de contacto")).toBeVisible();
     await expect(form.getByText("Debes aceptar para poder contactarte")).toBeVisible();
@@ -265,7 +265,7 @@ test.describe("politica de seguridad de contenido (CSP)", () => {
       const res = await page.goto(path);
       expect(res?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
       if (path.startsWith("/propiedades/"))
-        await page.getByRole("button", { name: "Contactar corredor/a" }).click();
+        await page.getByRole("button", { name: "Contactar ejecutivo/a" }).click();
       await page.locator("input[name=captchaToken]").first().waitFor({ state: "attached" });
       await waitForCaptcha(page, "form");
       expect(violations).toEqual([]);

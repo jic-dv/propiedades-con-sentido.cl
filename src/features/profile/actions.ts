@@ -7,6 +7,7 @@ import { requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { optionalPhoneSchema } from "@/shared/lib/phone-schema";
 import type { FormState } from "@/shared/types/form-state";
+import { saveAvatar } from "./avatar-server";
 
 const NAME_PATTERN = /^[\p{L}][\p{L}\p{M}' .-]*$/u;
 const personName = (label: string) =>
@@ -101,4 +102,22 @@ export async function changePasswordAction(_p: FormState, formData: FormData): P
   // Cierra el resto de las sesiones (otros dispositivos); esta se mantiene.
   await supabase.auth.signOut({ scope: "others" });
   return { ok: true, message: "Contraseña actualizada. Se cerraron tus otras sesiones." };
+}
+
+/** Cambia el avatar de quien tiene la sesion. Recibe el archivo ya reducido a WebP por el navegador. */
+export async function setAvatarAction(
+  formData: FormData,
+): Promise<{ ok: boolean; message: string }> {
+  const user = await requireActiveUser();
+  const file = formData.get("avatar");
+  if (!(file instanceof File)) return { ok: false, message: "Elige una imagen." };
+  const res = await saveAvatar(user.id, file);
+  return res.ok ? { ok: true, message: "Foto de perfil actualizada." } : res;
+}
+
+/** Quita el avatar: vuelven a verse las iniciales. */
+export async function removeAvatarAction(): Promise<{ ok: boolean; message: string }> {
+  const user = await requireActiveUser();
+  const res = await saveAvatar(user.id, null);
+  return res.ok ? { ok: true, message: "Foto de perfil eliminada." } : res;
 }

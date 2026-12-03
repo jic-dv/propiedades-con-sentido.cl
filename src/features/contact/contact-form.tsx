@@ -102,7 +102,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
       <FormMessage ok={state.ok} message={state.message} signal={state} />
       {propertyId ? (
         <p className="text-muted -mt-1 text-sm">
-          Tu consulta llega directo al corredor de esta propiedad, que te contactará con los datos
+          Tu consulta llega directo al ejecutivo de esta propiedad, que te contactará con los datos
           que dejes aquí.
         </p>
       ) : null}

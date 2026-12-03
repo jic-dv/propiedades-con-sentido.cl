@@ -49,15 +49,15 @@ async function Requests({
     q: firstParam(raw.q),
     pagina: firstParam(raw.pagina),
   });
-  // El corredor solo ve los mensajes de sus propiedades; el formulario del inicio es de la administracion.
+  // El ejecutivo solo ve los mensajes de sus propiedades; el formulario del inicio es de la administracion.
   const tab = all && firstParam(raw.tab) !== "propiedades" ? "formulario" : "propiedades";
   const rango: Range = rangeSchema.parse(firstParam(raw.rango));
   const desde = rangeStart(rango);
   const estado = z.enum(clientStatuses).optional().catch(undefined).parse(firstParam(raw.estado));
   const operacion = z.enum(operations).optional().catch(undefined).parse(firstParam(raw.operacion));
   const tipo = z.enum(propertyTypes).optional().catch(undefined).parse(firstParam(raw.tipo));
-  const corredor = all
-    ? z.uuid().optional().catch(undefined).parse(firstParam(raw.corredor))
+  const ejecutivo = all
+    ? z.uuid().optional().catch(undefined).parse(firstParam(raw.ejecutivo))
     : undefined;
 
   const split = await countUnreadSplit({ all, userId: user.id });
@@ -73,7 +73,7 @@ async function Requests({
           estado,
           operacion,
           tipo,
-          corredor,
+          ejecutivo,
           q,
           page: pagina,
           pageSize: por,
@@ -102,7 +102,7 @@ async function Requests({
       estado,
       operacion,
       tipo,
-      corredor,
+      ejecutivo,
       pagina,
       por,
       ...extra,
@@ -228,14 +228,14 @@ async function Requests({
           </div>
           {all ? (
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="corredor" className="text-sm font-medium">
-                Corredor
+              <label htmlFor="ejecutivo" className="text-sm font-medium">
+                Ejecutivo
               </label>
               <SelectInput
                 className="w-full lg:min-w-48"
-                id="corredor"
-                name="corredor"
-                defaultValue={corredor ?? ""}
+                id="ejecutivo"
+                name="ejecutivo"
+                defaultValue={ejecutivo ?? ""}
                 options={[
                   { value: "", label: "Todos" },
                   ...brokers.map((b) => ({

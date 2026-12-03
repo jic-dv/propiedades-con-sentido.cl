@@ -10,6 +10,7 @@ import FormMessage from "@/features/auth/components/form-message";
 import { STATUS_LABEL, STATUS_TONE, statusFilterValues } from "@/features/users/status";
 import { can, requireActiveUser, requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import Avatar from "@/shared/components/ui/avatar";
 import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
 import FilterButton from "@/shared/components/ui/filter-button";
@@ -45,7 +46,7 @@ async function UsersList({
   const supabase = await createClient();
   let query = supabase
     .from("profiles")
-    .select("id, email, first_name, last_name, status, created_at, role:roles(name)", {
+    .select("id, email, first_name, last_name, avatar_key, status, created_at, role:roles(name)", {
       count: "exact",
     })
     .order("created_at", { ascending: false })
@@ -134,9 +135,17 @@ async function UsersList({
                   className="border-line hover:bg-accent-soft/60 border-t transition-colors"
                 >
                   <td className="px-4 py-3">
-                    <Link href={`${BASE}/${u.id}`} className="font-medium underline">
-                      {u.first_name} {u.last_name}
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <Avatar
+                        avatarKey={u.avatar_key}
+                        firstName={u.first_name}
+                        lastName={u.last_name}
+                        className="size-9 text-xs"
+                      />
+                      <Link href={`${BASE}/${u.id}`} className="font-medium underline">
+                        {u.first_name} {u.last_name}
+                      </Link>
+                    </div>
                   </td>
                   <td className="px-4 py-3">{u.email}</td>
                   <td className="px-4 py-3">{u.role?.name}</td>
@@ -166,9 +175,17 @@ async function UsersList({
               className="border-line shadow-card shadow-card rounded-2xl border bg-white p-4"
             >
               <div className="mb-2 flex items-start justify-between gap-2">
-                <Link href={`${BASE}/${u.id}`} className="font-medium underline">
-                  {u.first_name} {u.last_name}
-                </Link>
+                <div className="flex items-center gap-3">
+                  <Avatar
+                    avatarKey={u.avatar_key}
+                    firstName={u.first_name}
+                    lastName={u.last_name}
+                    className="size-9 text-xs"
+                  />
+                  <Link href={`${BASE}/${u.id}`} className="font-medium underline">
+                    {u.first_name} {u.last_name}
+                  </Link>
+                </div>
                 <Badge tone={STATUS_TONE[u.status]}>{STATUS_LABEL[u.status]}</Badge>
               </div>
               <p className="text-muted text-sm break-all">{u.email}</p>

@@ -8,6 +8,7 @@ export type AuthUser = {
   email: string;
   firstName: string;
   lastName: string;
+  avatarKey: string | null;
   status: "pending" | "active" | "disabled";
   role: { key: string; name: string };
   permissions: ReadonlySet<string>;
@@ -24,7 +25,7 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, email, first_name, last_name, status, role:roles(key, name, role_permissions(permission_key))",
+      "id, email, first_name, last_name, avatar_key, status, role:roles(key, name, role_permissions(permission_key))",
     )
     .eq("id", auth.user.id)
     .single();
@@ -40,6 +41,7 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
     email: profile.email,
     firstName: profile.first_name,
     lastName: profile.last_name,
+    avatarKey: profile.avatar_key,
     status: profile.status,
     role: { key: profile.role.key, name: profile.role.name },
     permissions,

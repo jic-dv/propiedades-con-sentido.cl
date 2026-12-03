@@ -183,8 +183,8 @@ function priceParts(price: number, currency: Currency) {
 }
 
 async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string }) {
-  // Solo hay dos canales de contacto: el formulario (llega a la bandeja del corredor) y su telefono.
-  // `phone` ya es el del corredor de la propiedad (o, si no tiene, el general de la corredora).
+  // Solo hay dos canales de contacto: el formulario (llega a la bandeja del ejecutivo) y su telefono.
+  // `phone` ya es el del ejecutivo de la propiedad (o, si no tiene, el general de la corredora).
   const rates = await getIndicators();
   const converted = rates ? convertPrice(p.price, p.currency, rates) : null;
   const main = priceParts(p.price, p.currency);
@@ -327,7 +327,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
   const p = await load(params);
   if (!p) notFound();
   const base = clientEnv.NEXT_PUBLIC_IMAGES_BASE_URL;
-  // WhatsApp y llamada van al corredor que publico la propiedad; si su perfil no tiene telefono, al general.
+  // WhatsApp y llamada van al ejecutivo que publico la propiedad; si su perfil no tiene telefono, al general.
   const contact = await getSection("inicio", "contact");
   const brokerPhone = p.broker_phone ?? contact.content.phone ?? "";
   const TypeIcon = TYPE_ICON[p.type];
@@ -576,7 +576,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
             </SectionCard>
           ) : null}
 
-          {p.broker ? <p className="text-muted text-sm">Corredor a cargo: {p.broker}</p> : null}
+          {p.broker ? <p className="text-muted text-sm">Ejecutivo a cargo: {p.broker}</p> : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">

@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/shared/components/ui/avatar";
 import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { LuLogOut, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
@@ -40,12 +41,16 @@ export default function Sidebar({
   items,
   name,
   role,
-  initials,
+  firstName,
+  lastName,
+  avatarKey,
 }: {
   items: { href: string; label: string; badge?: number }[];
   name: string;
   role: string;
-  initials: string;
+  firstName: string;
+  lastName: string;
+  avatarKey: string | null;
 }) {
   const collapsed = useSyncExternalStore(subscribe, read, () => false);
   const toggle = useCallback(() => {
@@ -95,12 +100,13 @@ export default function Sidebar({
       <div className="mt-auto flex flex-col gap-3 border-t border-white/15 pt-4">
         {collapsed ? (
           <span className="group/tip relative mx-auto" tabIndex={0} aria-label={`${name}, ${role}`}>
-            <span
-              aria-hidden="true"
-              className="text-accent grid size-11 place-items-center rounded-full bg-white text-sm font-semibold"
-            >
-              {initials}
-            </span>
+            <Avatar
+              avatarKey={avatarKey}
+              firstName={firstName}
+              lastName={lastName}
+              tone="light"
+              className="size-11 text-sm"
+            />
             <Tip label={`${name} · ${role}`} />
           </span>
         ) : (
@@ -108,12 +114,13 @@ export default function Sidebar({
             href="/panel/perfil"
             className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition-colors hover:bg-white/20"
           >
-            <span
-              aria-hidden="true"
-              className="text-accent grid size-10 shrink-0 place-items-center rounded-full bg-white text-sm font-semibold"
-            >
-              {initials}
-            </span>
+            <Avatar
+              avatarKey={avatarKey}
+              firstName={firstName}
+              lastName={lastName}
+              tone="light"
+              className="size-10 text-sm"
+            />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{name}</p>
               <p className="truncate text-xs text-white/85">{role}</p>

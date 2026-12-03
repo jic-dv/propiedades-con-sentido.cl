@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/shared/components/ui/avatar";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,11 +16,13 @@ type Props = {
   items: { href: string; label: string; badge?: number }[];
   name: string;
   role: string;
-  initials: string;
+  firstName: string;
+  lastName: string;
+  avatarKey: string | null;
 };
 
 /** Barra superior azul con boton de menu y cajon lateral para pantallas pequenas. */
-export default function MobileNav({ items, name, role, initials }: Props) {
+export default function MobileNav({ items, name, role, firstName, lastName, avatarKey }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [seen, setSeen] = useState(pathname);
@@ -103,12 +106,13 @@ export default function MobileNav({ items, name, role, initials }: Props) {
                   href="/panel/perfil"
                   className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition-colors hover:bg-white/20"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="text-accent grid size-10 shrink-0 place-items-center rounded-full bg-white text-sm font-semibold"
-                  >
-                    {initials}
-                  </span>
+                  <Avatar
+                    avatarKey={avatarKey}
+                    firstName={firstName}
+                    lastName={lastName}
+                    tone="light"
+                    className="size-10 text-sm"
+                  />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{name}</p>
                     <p className="truncate text-xs text-white/85">{role}</p>

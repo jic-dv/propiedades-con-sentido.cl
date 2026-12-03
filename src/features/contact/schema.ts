@@ -22,7 +22,7 @@ export const contactSchema = z
       .pipe(z.uuid().nullable()),
     consent: z.literal("on", "Debes aceptar para poder contactarte"),
   })
-  // Una consulta por una propiedad llega a la bandeja del corredor: necesita nombre, correo y telefono.
+  // Una consulta por una propiedad llega a la bandeja del ejecutivo: necesita nombre, correo y telefono.
   // `when` la ejecuta aunque otro campo (el consentimiento) ya tenga error, para mostrar todos los avisos juntos.
   .refine((v) => !(v.propertyId && !v.phone), {
     path: ["phone"],

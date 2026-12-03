@@ -19,7 +19,7 @@ import { deletePropertyAction } from "./actions";
 
 export type OwnerInfo = { name: string; email: string | null; phone: string | null };
 
-/** Acciones de una propiedad en la tabla: actualizar, subir fotos, ficha, corredor dueño y eliminar. */
+/** Acciones de una propiedad en la tabla: actualizar, subir fotos, ficha, ejecutivo dueño y eliminar. */
 export default function PropertyRowActions({
   id,
   title,
@@ -42,7 +42,7 @@ export default function PropertyRowActions({
         target="_blank"
       />
       <ActionButton
-        label="Detalles del corredor"
+        label="Detalles del ejecutivo"
         icon={LuUserRound}
         onClick={() => setDialog("owner")}
       />
@@ -56,7 +56,7 @@ export default function PropertyRowActions({
       <Modal
         open={dialog === "owner"}
         onClose={close}
-        title="Corredor dueño"
+        title="Ejecutivo dueño"
         icon={<LuUserRound aria-hidden="true" className="size-4" />}
       >
         {owner ? (
@@ -91,7 +91,7 @@ export default function PropertyRowActions({
             </ul>
           </>
         ) : (
-          <p className="text-muted text-sm">No hay datos del corredor disponibles.</p>
+          <p className="text-muted text-sm">No hay datos del ejecutivo disponibles.</p>
         )}
       </Modal>
 
