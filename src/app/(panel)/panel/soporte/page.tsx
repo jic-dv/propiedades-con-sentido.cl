@@ -13,7 +13,7 @@ import { buttonClasses } from "@/shared/components/ui/button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
-import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
+import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
 
 export const metadata: Metadata = { title: "Soporte" };
 
@@ -31,7 +31,8 @@ async function TicketList({
   }
 
   const raw = await searchParams;
-  const { vista, pagina } = listParamsSchema.parse({
+  const { vista, pagina, por } = listParamsSchema.parse({
+    por: firstParam(raw.por),
     vista: firstParam(raw.vista),
     pagina: firstParam(raw.pagina),
   });
@@ -45,12 +46,12 @@ async function TicketList({
     })
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .range((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE - 1);
+    .range((pagina - 1) * por, pagina * por - 1);
   if (estado) query = query.eq("status", estado);
   const { data: tickets, count } = await query;
 
   const href = (extra: Record<string, string | number | undefined>) =>
-    buildHref(BASE, { estado, vista, pagina, ...extra });
+    buildHref(BASE, { estado, vista, pagina, por, ...extra });
   const author = (t: NonNullable<typeof tickets>[number]) =>
     t.author ? `${t.author.first_name} ${t.author.last_name}` : "Usuario";
 
@@ -158,8 +159,9 @@ async function TicketList({
       <Pagination
         page={pagina}
         total={count ?? 0}
-        pageSize={PAGE_SIZE}
+        pageSize={por}
         hrefFor={(p) => href({ pagina: p })}
+        hrefForSize={(n) => href({ por: n, pagina: 1 })}
       />
     </>
   );

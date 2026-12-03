@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { PAGE_SIZE } from "@/shared/lib/list-params";
+import { DEFAULT_PAGE_SIZE } from "@/shared/lib/list-params";
 import type { ClientStatus } from "@/features/clients/constants";
 
 // Solicitudes de clientes = todo lo que llega por el formulario web. Si el visitante escribio desde la ficha de una
@@ -10,7 +10,7 @@ import type { ClientStatus } from "@/features/clients/constants";
 // y quien gestiona todo (administrador) todas, que puede filtrar por corredor.
 
 const SELECT =
-  "id, first_name, last_name, email, phone, message, status, created_at, property:properties(id, title, slug, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position)), owner:profiles!clients_owner_id_fkey(first_name, last_name)";
+  "id, first_name, last_name, email, phone, message, status, created_at, property:properties!clients_property_id_fkey(id, title, slug, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position)), owner:profiles!clients_owner_id_fkey(first_name, last_name)";
 
 export type RequestFilters = {
   /** Cuando es false, se limita al propio usuario (ademas de la RLS). */
@@ -26,7 +26,7 @@ export type RequestFilters = {
 export async function listRequests(f: RequestFilters) {
   const supabase = await createClient();
   const page = f.page ?? 1;
-  const size = f.pageSize ?? PAGE_SIZE;
+  const size = f.pageSize ?? DEFAULT_PAGE_SIZE;
   let query = supabase
     .from("clients")
     .select(SELECT, { count: "exact" })

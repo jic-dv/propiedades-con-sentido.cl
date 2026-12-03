@@ -11,6 +11,7 @@ import {
   LuFileText,
   LuLayoutDashboard,
   LuLifeBuoy,
+  LuMessageSquareText,
   LuShieldCheck,
   LuUserCog,
   LuUsers,
@@ -20,6 +21,7 @@ const ICONS: Record<string, IconType> = {
   "/panel": LuLayoutDashboard,
   "/panel/propiedades": LuBuilding2,
   "/panel/clientes": LuUsers,
+  "/panel/mensajes": LuMessageSquareText,
   "/panel/contenidos": LuFileText,
   "/panel/actividad": LuActivity,
   "/panel/usuarios": LuUserCog,
@@ -75,7 +77,7 @@ export default function PanelNav({
                     className="size-2.5 rounded-full bg-red-500 ring-2 ring-white/90"
                   />
                   <span className="sr-only">
-                    {item.badge === 1 ? "1 solicitud nueva" : `${item.badge} solicitudes nuevas`}
+                    {item.badge === 1 ? "1 mensaje nuevo" : `${item.badge} mensajes nuevos`}
                   </span>
                 </span>
               ) : null}

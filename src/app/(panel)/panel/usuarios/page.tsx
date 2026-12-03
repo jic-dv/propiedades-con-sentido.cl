@@ -14,7 +14,7 @@ import { buttonClasses } from "@/shared/components/ui/button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
-import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
+import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
 
 export const metadata: Metadata = { title: "Usuarios" };
 
@@ -28,7 +28,8 @@ async function UsersList({
   const actor = await requirePermission("users.read");
   const manage = can(actor, "users.manage");
   const raw = await searchParams;
-  const { q, vista, pagina } = listParamsSchema.parse({
+  const { q, vista, pagina, por } = listParamsSchema.parse({
+    por: firstParam(raw.por),
     q: firstParam(raw.q),
     vista: firstParam(raw.vista),
     pagina: firstParam(raw.pagina),
@@ -47,13 +48,13 @@ async function UsersList({
     })
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .range((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE - 1);
+    .range((pagina - 1) * por, pagina * por - 1);
   if (estado) query = query.eq("status", estado);
   if (q) query = query.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%`);
   const { data: users, count, error } = await query;
 
   const href = (extra: Record<string, string | number | undefined>) =>
-    buildHref(BASE, { q, estado, vista, pagina, ...extra });
+    buildHref(BASE, { q, estado, vista, pagina, por, ...extra });
 
   return (
     <>
@@ -180,8 +181,9 @@ async function UsersList({
       <Pagination
         page={pagina}
         total={count ?? 0}
-        pageSize={PAGE_SIZE}
+        pageSize={por}
         hrefFor={(p) => href({ pagina: p })}
+        hrefForSize={(n) => href({ por: n, pagina: 1 })}
       />
     </>
   );

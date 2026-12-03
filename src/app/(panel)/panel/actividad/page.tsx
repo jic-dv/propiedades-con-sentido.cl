@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import RefreshRequests from "@/features/requests/refresh-button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
-import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
+import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
 
 export const metadata: Metadata = { title: "Actividad" };
 
@@ -16,7 +16,10 @@ async function Content({
   searchParams: PageProps<"/panel/actividad">["searchParams"];
 }) {
   const user = await requireActiveUser();
-  const { pagina } = listParamsSchema.parse({ pagina: firstParam((await searchParams).pagina) });
+  const { pagina, por } = listParamsSchema.parse({
+    por: firstParam((await searchParams).por),
+    pagina: firstParam((await searchParams).pagina),
+  });
   const supabase = await createClient();
   // La RLS entrega solo lo propio, o todo con activity.read_all.
   const { data, count } = await supabase
@@ -29,7 +32,7 @@ async function Content({
     )
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .range((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE - 1);
+    .range((pagina - 1) * por, pagina * por - 1);
 
   return (
     <>
@@ -42,8 +45,9 @@ async function Content({
       <Pagination
         page={pagina}
         total={count ?? 0}
-        pageSize={PAGE_SIZE}
-        hrefFor={(p) => buildHref("/panel/actividad", { pagina: p })}
+        pageSize={por}
+        hrefFor={(p) => buildHref("/panel/actividad", { pagina: p, por })}
+        hrefForSize={(n) => buildHref("/panel/actividad", { por: n })}
       />
     </>
   );

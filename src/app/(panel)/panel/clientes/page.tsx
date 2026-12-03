@@ -3,10 +3,6 @@ import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
 import { LuPlus } from "react-icons/lu";
-import { countNewRequests } from "@/features/requests/queries";
-import RefreshRequests from "@/features/requests/refresh-button";
-import RequestsPanel from "@/features/requests/requests-panel";
-import TabsNav from "@/shared/components/ui/tabs-nav";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
@@ -16,6 +12,7 @@ import {
   SOURCE_LABEL,
   clientStatuses,
 } from "@/features/clients/constants";
+import { PropertyCell } from "@/features/requests/property-cell";
 import ClientRowActions from "@/features/clients/client-row-actions";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -24,11 +21,21 @@ import { buttonClasses } from "@/shared/components/ui/button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
-import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
+import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
 
 export const metadata: Metadata = { title: "Clientes" };
 
 const BASE = "/panel/clientes";
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("es-CL", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Santiago",
+  });
 
 async function ClientList({
   searchParams,
@@ -42,7 +49,8 @@ async function ClientList({
   }
 
   const raw = await searchParams;
-  const { q, vista, pagina } = listParamsSchema.parse({
+  const { q, vista, pagina, por } = listParamsSchema.parse({
+    por: firstParam(raw.por),
     q: firstParam(raw.q),
     vista: firstParam(raw.vista),
     pagina: firstParam(raw.pagina),
@@ -56,13 +64,13 @@ async function ClientList({
   let query = supabase
     .from("clients")
     .select(
-      "id, first_name, last_name, email, phone, status, source, created_at, owner:profiles!clients_owner_id_fkey(first_name, last_name)",
+      "id, first_name, last_name, email, phone, status, source, created_at, owner:profiles!clients_owner_id_fkey(first_name, last_name), property:properties!clients_property_id_fkey(id, title, slug, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position))",
       { count: "exact" },
     )
     .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .range((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE - 1);
+    .range((pagina - 1) * por, pagina * por - 1);
   if (!all) query = query.eq("owner_id", user.id);
   if (corredor) query = query.eq("owner_id", corredor);
   if (estado) query = query.eq("status", estado);
@@ -94,7 +102,7 @@ async function ClientList({
     : [];
 
   const href = (extra: Record<string, string | number | undefined>) =>
-    buildHref(BASE, { q, estado, corredor, vista, pagina, ...extra });
+    buildHref(BASE, { q, estado, corredor, vista, pagina, por, ...extra });
   const fullName = (r: { first_name: string; last_name: string | null }) =>
     `${r.first_name} ${r.last_name ?? ""}`.trim();
   const ownerName = (r: NonNullable<typeof rows>[number]) => (r.owner ? fullName(r.owner) : "-");
@@ -179,7 +187,13 @@ async function ClientList({
                   Estado
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
+                  Propiedad que consulta
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
                   Origen
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Fecha y hora
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
                   Acciones
@@ -204,7 +218,15 @@ async function ClientList({
                       {CLIENT_STATUS_LABEL[r.status]}
                     </Badge>
                   </td>
+                  <td className="px-4 py-3">
+                    {r.property ? (
+                      <PropertyCell p={r.property} />
+                    ) : (
+                      <span className="text-muted">-</span>
+                    )}
+                  </td>
                   <td className="text-muted px-4 py-3">{SOURCE_LABEL[r.source]}</td>
+                  <td className="text-muted px-4 py-3 whitespace-nowrap">{when(r.created_at)}</td>
                   <td className="px-4 py-3">
                     <ClientRowActions id={r.id} name={fullName(r)} linked={linkedOf(r.id)} />
                   </td>
@@ -228,7 +250,14 @@ async function ClientList({
               </div>
               <p className="text-sm">{contact(r)}</p>
               {all ? <p className="text-muted text-sm">{ownerName(r)}</p> : null}
-              <p className="text-muted text-sm">{SOURCE_LABEL[r.source]}</p>
+              <p className="text-muted text-sm">
+                {SOURCE_LABEL[r.source]} · {when(r.created_at)}
+              </p>
+              {r.property ? (
+                <div className="mt-1">
+                  <PropertyCell p={r.property} />
+                </div>
+              ) : null}
               <div className="border-line mt-2 border-t pt-2">
                 <ClientRowActions id={r.id} name={fullName(r)} linked={linkedOf(r.id)} />
               </div>
@@ -240,52 +269,10 @@ async function ClientList({
       <Pagination
         page={pagina}
         total={count ?? 0}
-        pageSize={PAGE_SIZE}
+        pageSize={por}
         hrefFor={(p) => href({ pagina: p })}
+        hrefForSize={(n) => href({ por: n, pagina: 1 })}
       />
-    </>
-  );
-}
-
-async function Tabs({
-  searchParams,
-}: {
-  searchParams: PageProps<"/panel/clientes">["searchParams"];
-}) {
-  const user = await requireActiveUser();
-  const all = can(user, "clients.manage_all");
-  const seesClients = all || can(user, "clients.manage_own");
-  const tab = firstParam((await searchParams).tab) === "solicitudes" ? "solicitudes" : "clientes";
-  const news = seesClients ? await countNewRequests({ all, userId: user.id }) : 0;
-  return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <TabsNav
-          label="Secciones de clientes"
-          active={tab}
-          tabs={[
-            { key: "clientes", label: "Clientes", href: BASE },
-            {
-              key: "solicitudes",
-              label: "Solicitudes de clientes",
-              href: `${BASE}?tab=solicitudes`,
-              badge: news,
-            },
-          ]}
-        />
-        {tab === "solicitudes" ? <RefreshRequests /> : null}
-      </div>
-      {tab === "solicitudes" ? (
-        <Suspense fallback={<p className="text-muted">Cargando solicitudes...</p>}>
-          <RequestsPanel
-            searchParams={searchParams}
-            base={BASE}
-            tabParams={{ tab: "solicitudes" }}
-          />
-        </Suspense>
-      ) : (
-        <ClientList searchParams={searchParams} />
-      )}
     </>
   );
 }
@@ -295,7 +282,7 @@ export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Clientes"
-        description="Tus clientes y las solicitudes que llegan por el formulario web, con la propiedad desde la que te contactaron."
+        description="Tus clientes y los que te escriben por el formulario web, con la propiedad por la que consultan."
         actions={
           <Link href={`${BASE}/nuevo`} className={buttonClasses("primary")}>
             <LuPlus aria-hidden="true" className="size-4" />
@@ -304,7 +291,7 @@ export default function Page({ searchParams }: PageProps<"/panel/clientes">) {
         }
       />
       <Suspense fallback={<p className="text-muted">Cargando clientes...</p>}>
-        <Tabs searchParams={searchParams} />
+        <ClientList searchParams={searchParams} />
       </Suspense>
     </div>
   );

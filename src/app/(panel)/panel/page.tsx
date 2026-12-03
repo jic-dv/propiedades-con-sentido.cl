@@ -16,7 +16,7 @@ import {
 } from "@/features/properties/constants";
 import { countNewRequests, listRequests } from "@/features/requests/queries";
 import RefreshRequests from "@/features/requests/refresh-button";
-import RequestTable from "@/features/requests/request-table";
+import MessageList from "@/features/requests/message-list";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/shared/components/ui/page-header";
@@ -74,7 +74,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
   const seesClients = can(user, "clients.manage_own") || can(user, "clients.manage_all");
   const wanted = (await searchParams).tab;
   const tab =
-    wanted === "actividad" || (wanted === "solicitudes" && seesClients) ? wanted : "estadisticas";
+    wanted === "actividad" || (wanted === "mensajes" && seesClients) ? wanted : "estadisticas";
   const stats = tab === "estadisticas";
   // Alcance de las cifras: globales solo con dashboard.read_all; si no, solo lo propio.
   const scope = <T extends { eq: (c: string, v: string) => T }>(q: T) =>
@@ -127,7 +127,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
           .limit(25)
       : null,
     seesClients ? countNewRequests({ all: global, userId: user.id }) : null,
-    tab === "solicitudes" && seesClients
+    tab === "mensajes" && seesClients
       ? listRequests({ all: global, userId: user.id, pageSize: 10 })
       : null,
     stats && seesClients
@@ -181,17 +181,17 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
 
   const tabs = [
     { key: "estadisticas", label: "Estadísticas", href: "/panel" },
-    { key: "actividad", label: "Actividad", href: "/panel?tab=actividad" },
     ...(seesClients
       ? [
           {
-            key: "solicitudes",
-            label: "Solicitudes de clientes",
-            href: "/panel?tab=solicitudes",
+            key: "mensajes",
+            label: "Mensajes",
+            href: "/panel?tab=mensajes",
             badge: newRequests ?? 0,
           },
         ]
       : []),
+    { key: "actividad", label: "Actividad", href: "/panel?tab=actividad" },
   ];
 
   return (
@@ -201,7 +201,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
         description={
           global
             ? "Resumen de toda la plataforma."
-            : "Resumen de tus propiedades, clientes y solicitudes."
+            : "Resumen de tus propiedades, clientes y mensajes."
         }
       />
       <TabsNav label="Secciones del resumen" active={tab} tabs={tabs} />
@@ -277,11 +277,11 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
           <ActivityList rows={(activity?.data ?? []) as ActivityRow[]} currentUserId={user.id} />
         </section>
       ) : null}
-      {tab === "solicitudes" && latestRequests ? (
+      {tab === "mensajes" && latestRequests ? (
         <section aria-labelledby="requests" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="requests" className="font-display text-ink flex items-center gap-2 text-xl">
-              Solicitudes de clientes
+              Mensajes
               {newRequests ? (
                 <span className="bg-accent rounded-full px-2.5 py-0.5 text-xs font-medium text-white">
                   {newRequests} {newRequests === 1 ? "nueva" : "nuevas"}
@@ -290,16 +290,16 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
             </h2>
             <div className="flex items-center gap-3">
               <RefreshRequests />
-              <Link href="/panel/clientes?tab=solicitudes" className="text-sm underline">
+              <Link href="/panel/mensajes" className="text-sm underline">
                 Ver todas
               </Link>
             </div>
           </div>
           {latestRequests.rows.length ? (
-            <RequestTable rows={latestRequests.rows} showBroker={global} />
+            <MessageList rows={latestRequests.rows} showBroker={global} />
           ) : (
             <p className="border-line text-muted rounded-2xl border border-dashed p-6 text-center text-sm">
-              Aún no hay solicitudes. Cuando alguien consulte por una propiedad, aparecerá aquí.
+              Aún no hay mensajes. Cuando alguien te escriba desde el formulario, aparecerá aquí.
             </p>
           )}
         </section>

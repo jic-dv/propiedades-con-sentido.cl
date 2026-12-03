@@ -6,13 +6,8 @@ import { LuPlus } from "react-icons/lu";
 import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
-import {
-  STATUS_LABEL,
-  TYPE_LABEL,
-  OPERATION_LABEL,
-  formatPrice,
-  propertyStatuses,
-} from "@/features/properties/constants";
+import { STATUS_LABEL, formatPrice, propertyStatuses } from "@/features/properties/constants";
+import PropertyListCard, { type PropertyListItem } from "@/features/properties/property-list-card";
 import StatusEditor from "@/features/properties/status-editor";
 import PropertyRowActions, { type OwnerInfo } from "@/features/properties/property-row-actions";
 import PropertyImage from "@/features/properties/property-image";
@@ -22,7 +17,7 @@ import { buttonClasses } from "@/shared/components/ui/button";
 import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import ViewToggle from "@/shared/components/ui/view-toggle";
-import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
+import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
 
 export const metadata: Metadata = { title: "Propiedades" };
 
@@ -40,7 +35,8 @@ async function PropertyList({
   }
 
   const raw = await searchParams;
-  const { q, vista, pagina } = listParamsSchema.parse({
+  const { q, vista, pagina, por } = listParamsSchema.parse({
+    por: firstParam(raw.por),
     q: firstParam(raw.q),
     vista: firstParam(raw.vista),
     pagina: firstParam(raw.pagina),
@@ -55,14 +51,14 @@ async function PropertyList({
   let query = supabase
     .from("properties")
     .select(
-      "id, title, status, operation, type, price, currency, updated_at, owner:profiles!properties_owner_id_fkey(first_name, last_name, email, phone), cover:property_images(storage_key, width, height)",
+      "id, title, status, operation, type, price, currency, updated_at, highlighted, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, commune:communes(name), inquiries:clients!clients_property_id_fkey(count), owner:profiles!properties_owner_id_fkey(first_name, last_name, email, phone), cover:property_images(storage_key, width, height)",
       { count: "exact" },
     )
     .is("deleted_at", null)
     .eq("cover.position", 0)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: false })
-    .range((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE - 1);
+    .range((pagina - 1) * por, pagina * por - 1);
   // Sin manage_all la RLS ya limita a las propias; el filtro explicito evita depender de eso para la UI.
   if (!all) query = query.eq("owner_id", user.id);
   if (corredor) query = query.eq("owner_id", corredor);
@@ -81,7 +77,7 @@ async function PropertyList({
     : [];
 
   const href = (extra: Record<string, string | number | undefined>) =>
-    buildHref(BASE, { q, estado, corredor, vista, pagina, ...extra });
+    buildHref(BASE, { q, estado, corredor, vista, pagina, por, ...extra });
   const ownerName = (r: NonNullable<typeof rows>[number]) =>
     r.owner ? `${r.owner.first_name} ${r.owner.last_name}` : "-";
 
@@ -143,81 +139,25 @@ async function PropertyList({
           No hay propiedades con estos filtros.
         </p>
       ) : vista === "tabla" ? (
-        <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">Propiedades</caption>
-            <thead className="bg-accent text-white">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Propiedad
-                </th>
-                {all ? (
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Corredor
-                  </th>
-                ) : null}
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Precio
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Estado
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const cover = r.cover[0];
-                return (
-                  <tr
-                    key={r.id}
-                    className="border-line hover:bg-accent-soft/60 border-t transition-colors"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {cover ? (
-                          <PropertyImage
-                            prefix={cover.storage_key}
-                            variant="thumb"
-                            alt=""
-                            width={56}
-                            height={42}
-                            className="h-[42px] w-14 rounded object-cover"
-                          />
-                        ) : (
-                          <span className="bg-surface-2 h-[42px] w-14 rounded" aria-hidden />
-                        )}
-                        <div>
-                          <Link href={`${BASE}/${r.id}`} className="font-medium underline">
-                            {r.title}
-                          </Link>
-                          <p className="text-muted">
-                            {TYPE_LABEL[r.type]} en {OPERATION_LABEL[r.operation].toLowerCase()}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    {all ? <td className="px-4 py-3">{ownerName(r)}</td> : null}
-                    <td className="px-4 py-3">{formatPrice(r.price, r.currency)}</td>
-                    <td className="px-4 py-3">
-                      <StatusEditor
-                        id={r.id}
-                        title={r.title}
-                        status={r.status}
-                        editable={canEditStatus}
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <PropertyRowActions id={r.id} title={r.title} owner={ownerInfo(r)} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul className="flex flex-col gap-4">
+          {rows.map((r) => (
+            <PropertyListCard
+              key={r.id}
+              p={r as unknown as PropertyListItem}
+              href={`${BASE}/${r.id}`}
+              ownerName={all ? ownerName(r) : null}
+              actions={<PropertyRowActions id={r.id} title={r.title} owner={ownerInfo(r)} />}
+              status={
+                <StatusEditor
+                  id={r.id}
+                  title={r.title}
+                  status={r.status}
+                  editable={canEditStatus}
+                />
+              }
+            />
+          ))}
+        </ul>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => {
@@ -268,8 +208,9 @@ async function PropertyList({
       <Pagination
         page={pagina}
         total={count ?? 0}
-        pageSize={PAGE_SIZE}
+        pageSize={por}
         hrefFor={(p) => href({ pagina: p })}
+        hrefForSize={(n) => href({ por: n, pagina: 1 })}
       />
     </>
   );

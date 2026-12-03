@@ -1,34 +1,38 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
+import { listRequests } from "@/features/requests/queries";
+import MessageList from "@/features/requests/message-list";
+import RefreshRequests from "@/features/requests/refresh-button";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { buttonClasses } from "@/shared/components/ui/button";
 import { inputClass } from "@/shared/components/ui/input-class";
+import PageHeader from "@/shared/components/ui/page-header";
 import Pagination from "@/shared/components/ui/pagination";
 import SelectInput from "@/shared/components/ui/select-input";
-import { PAGE_SIZE, buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
-import { listRequests } from "./queries";
-import RequestTable from "./request-table";
+import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-params";
 
-/** Solicitudes de clientes con filtros y paginacion; vive como pestana de Clientes (`base` + `?tab=solicitudes`). */
-export default async function RequestsPanel({
+export const metadata: Metadata = { title: "Mensajes" };
+
+const BASE = "/panel/mensajes";
+
+async function Messages({
   searchParams,
-  base,
-  tabParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-  base: string;
-  tabParams: Record<string, string>;
+  searchParams: PageProps<"/panel/mensajes">["searchParams"];
 }) {
   const user = await requireActiveUser();
   const all = can(user, "clients.manage_all");
   if (!all && !can(user, "clients.manage_own")) {
-    return <FormMessage ok={false} message="No tienes acceso a solicitudes." />;
+    return <FormMessage ok={false} message="No tienes acceso a mensajes." />;
   }
 
   const raw = await searchParams;
-  const { q, pagina } = listParamsSchema.parse({
+  const { q, pagina, por } = listParamsSchema.parse({
+    por: firstParam(raw.por),
     q: firstParam(raw.q),
     pagina: firstParam(raw.pagina),
   });
@@ -45,6 +49,7 @@ export default async function RequestsPanel({
     corredor,
     q,
     page: pagina,
+    pageSize: por,
   });
   const brokers = all
     ? ((
@@ -59,14 +64,11 @@ export default async function RequestsPanel({
     : [];
 
   const href = (extra: Record<string, string | number | undefined>) =>
-    buildHref(base, { ...tabParams, q, estado, corredor, pagina, ...extra });
+    buildHref(BASE, { q, estado, corredor, pagina, por, ...extra });
 
   return (
     <>
-      <form action={base} className="flex flex-wrap items-end gap-3">
-        {Object.entries(tabParams).map(([k, v]) => (
-          <input key={k} type="hidden" name={k} value={v} />
-        ))}
+      <form action={BASE} className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="q" className="text-sm font-medium">
             Buscar
@@ -116,18 +118,34 @@ export default async function RequestsPanel({
 
       {!rows.length ? (
         <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
-          No hay solicitudes con estos filtros.
+          No hay mensajes con estos filtros.
         </p>
       ) : (
-        <RequestTable rows={rows} showBroker={all} />
+        <MessageList rows={rows} showBroker={all} />
       )}
 
       <Pagination
         page={pagina}
         total={count}
-        pageSize={PAGE_SIZE}
+        pageSize={por}
         hrefFor={(p) => href({ pagina: p })}
+        hrefForSize={(n) => href({ por: n, pagina: 1 })}
       />
     </>
+  );
+}
+
+export default function Page({ searchParams }: PageProps<"/panel/mensajes">) {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Mensajes"
+        description="Solicitudes de contacto que llegan por el formulario web. Respóndelas por WhatsApp o correo y actualiza su estado."
+        actions={<RefreshRequests />}
+      />
+      <Suspense fallback={<p className="text-muted">Cargando mensajes...</p>}>
+        <Messages searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }

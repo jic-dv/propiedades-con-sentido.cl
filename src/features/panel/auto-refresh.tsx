@@ -19,11 +19,11 @@ export default function AutoRefresh({ pending }: { pending: number }) {
     if (pending > last.current) {
       notify({
         tone: "success",
-        title: "Nueva solicitud",
+        title: "Nuevo mensaje",
         message:
           pending - last.current === 1
-            ? "Llegó una solicitud de contacto."
-            : `Llegaron ${pending - last.current} solicitudes de contacto.`,
+            ? "Llegó un mensaje de contacto."
+            : `Llegaron ${pending - last.current} mensajes de contacto.`,
         key: `new-request-${pending}`,
       });
     }

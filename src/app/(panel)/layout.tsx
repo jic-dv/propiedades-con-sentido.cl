@@ -22,7 +22,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     ({ href, label }) => ({
       href,
       label,
-      badge: href === "/panel/clientes" ? newRequests : 0,
+      badge: href === "/panel/mensajes" ? newRequests : 0,
     }),
   );
   const name = `${user.firstName} ${user.lastName}`.trim();

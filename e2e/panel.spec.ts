@@ -42,23 +42,28 @@ test.describe("corredor", () => {
     await expect(nav.getByRole("link", { name: "Roles y permisos" })).toHaveCount(0);
   });
 
-  test("ve sus solicitudes de propiedades, sin filtro por corredor, y puede actualizarlas", async ({
+  test("ve sus mensajes en el resumen y en su modulo, sin filtro por corredor", async ({
     page,
   }) => {
     await page.goto("/panel");
     const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByRole("link", { name: /^Mensajes/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Solicitudes", exact: true })).toHaveCount(0);
-    // El resumen tiene pestanas; la de solicitudes trae un boton para volver a pedirlas.
-    await page.getByRole("link", { name: /^Solicitudes de clientes/ }).click();
-    await expect(page.getByRole("heading", { name: "Solicitudes de clientes" })).toBeVisible();
+    // En el resumen, Mensajes es la segunda pestana y trae un boton para volver a pedirlos.
+    const tabs = page.getByRole("navigation", { name: "Secciones del resumen" });
+    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Mensajes/);
+    await tabs.getByRole("link", { name: /^Mensajes/ }).click();
+    await expect(page.getByRole("heading", { name: /^Mensajes/ })).toBeVisible();
     await page.getByRole("button", { name: "Actualizar" }).click();
     await expect(page.getByRole("button", { name: "Actualizar" })).toBeEnabled();
 
-    // En Clientes, la pestana de solicitudes no ofrece filtro por corredor a quien solo ve las suyas.
-    await nav.getByRole("link", { name: "Clientes" }).click();
-    await page.getByRole("link", { name: /^Solicitudes de clientes/ }).click();
-    await expect(page).toHaveURL(/tab=solicitudes/);
+    await nav.getByRole("link", { name: /^Mensajes/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Mensajes" })).toBeVisible();
     await expect(page.getByLabel("Corredor")).toHaveCount(0);
+    // Cada mensaje trae sus acciones de respuesta.
+    await expect(page.getByRole("link", { name: "Responder por WhatsApp" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Responder por correo" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copiar correo" }).first()).toBeVisible();
   });
 
   test("una URL de administracion le es negada en el servidor", async ({ page }) => {
@@ -129,10 +134,10 @@ test.describe("corredor", () => {
 test.describe("superadmin", () => {
   test.use({ storageState: USERS.admin.state });
 
-  test("ve todas las solicitudes y puede filtrarlas por corredor", async ({ page }) => {
+  test("ve todos los mensajes y puede filtrarlos por corredor", async ({ page }) => {
     await page.goto("/panel/solicitudes");
-    await expect(page).toHaveURL(/\/panel\/clientes\?tab=solicitudes/);
-    await expect(page.getByRole("link", { name: /^Solicitudes de clientes/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/panel\/mensajes$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Mensajes" })).toBeVisible();
     await expect(page.getByLabel("Corredor")).toBeVisible();
   });
 

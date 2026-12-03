@@ -6,6 +6,7 @@ import { z } from "zod";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
+import { CLIENT_STATUS_LABEL, clientStatuses } from "./constants";
 import { clientSchema, readClientForm } from "./schema";
 
 const GENERIC = "No se pudo guardar. Inténtalo de nuevo.";
@@ -92,4 +93,25 @@ export async function deleteClientAction(_p: FormState, formData: FormData): Pro
   if (error || !data?.length) return { ok: false, message: GENERIC };
   revalidatePath("/panel/clientes");
   redirect("/panel/clientes?mensaje=cliente-eliminado");
+}
+
+const statusSchema = z.object({ id: z.uuid(), status: z.enum(clientStatuses) });
+
+/** Cambia solo el estado de un cliente o mensaje. La RLS limita a quien puede gestionarlo. */
+export async function updateClientStatusAction(
+  input: unknown,
+): Promise<{ ok: boolean; message: string }> {
+  await requireClientAccess();
+  const parsed = statusSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: GENERIC };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ status: parsed.data.status })
+    .eq("id", parsed.data.id)
+    .is("deleted_at", null)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: "No se pudo actualizar el estado." };
+  revalidatePath("/panel", "layout");
+  return { ok: true, message: `Estado: ${CLIENT_STATUS_LABEL[parsed.data.status]}.` };
 }
