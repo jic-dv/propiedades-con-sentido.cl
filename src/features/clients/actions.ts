@@ -107,11 +107,71 @@ export async function updateClientStatusAction(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clients")
-    .update({ status: parsed.data.status })
+    // Cambiar el estado fuera de "nuevo" implica que ya se leyo el mensaje.
+    .update(
+      parsed.data.status === "nuevo"
+        ? { status: parsed.data.status }
+        : { status: parsed.data.status, read_at: new Date().toISOString() },
+    )
     .eq("id", parsed.data.id)
     .is("deleted_at", null)
     .select("id");
   if (error || !data?.length) return { ok: false, message: "No se pudo actualizar el estado." };
   revalidatePath("/panel", "layout");
   return { ok: true, message: `Estado: ${CLIENT_STATUS_LABEL[parsed.data.status]}.` };
+}
+
+const readSchema = z.object({ id: z.uuid(), read: z.boolean() });
+
+/** Marca un mensaje como leido (o vuelve a dejarlo sin leer). */
+export async function setMessageReadAction(
+  input: unknown,
+): Promise<{ ok: boolean; message: string }> {
+  await requireClientAccess();
+  const parsed = readSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: GENERIC };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ read_at: parsed.data.read ? new Date().toISOString() : null })
+    .eq("id", parsed.data.id)
+    .is("deleted_at", null)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: "No se pudo actualizar el mensaje." };
+  revalidatePath("/panel", "layout");
+  return {
+    ok: true,
+    message: parsed.data.read ? "Mensaje marcado como leído." : "Mensaje marcado como no leído.",
+  };
+}
+
+/** Marca como leidos todos los mensajes web sin leer que la persona puede ver (la RLS acota el alcance). */
+export async function markAllMessagesReadAction(): Promise<{
+  ok: boolean;
+  message: string;
+  count: number;
+}> {
+  const user = await requireClientAccess();
+  const supabase = await createClient();
+  let query = supabase
+    .from("clients")
+    .update({ read_at: new Date().toISOString() })
+    .eq("source", "web")
+    .is("read_at", null)
+    .is("deleted_at", null);
+  if (!can(user, "clients.manage_all")) query = query.eq("owner_id", user.id);
+  const { data, error } = await query.select("id");
+  if (error) return { ok: false, message: "No se pudo actualizar los mensajes.", count: 0 };
+  revalidatePath("/panel", "layout");
+  const count = data?.length ?? 0;
+  return {
+    ok: true,
+    count,
+    message:
+      count === 0
+        ? "No hay mensajes sin leer."
+        : count === 1
+          ? "1 mensaje marcado como leído."
+          : `${count} mensajes marcados como leídos.`,
+  };
 }

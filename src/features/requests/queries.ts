@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_PAGE_SIZE } from "@/shared/lib/list-params";
 import type { ClientStatus } from "@/features/clients/constants";
+import type { Operation, PropertyType } from "@/features/properties/constants";
 
 // Solicitudes de clientes = todo lo que llega por el formulario web. Si el visitante escribio desde la ficha de una
 // propiedad, el servidor guarda ese vinculo (property_id) y asi el corredor ve al cliente junto a la propiedad.
@@ -10,7 +11,7 @@ import type { ClientStatus } from "@/features/clients/constants";
 // y quien gestiona todo (administrador) todas, que puede filtrar por corredor.
 
 const SELECT =
-  "id, first_name, last_name, email, phone, message, status, created_at, property:properties!clients_property_id_fkey(id, title, slug, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position)), owner:profiles!clients_owner_id_fkey(first_name, last_name)";
+  "id, first_name, last_name, email, phone, message, status, created_at, read_at, property:properties!clients_property_id_fkey(id, title, slug, type, operation, price, currency, commune:communes(name), cover:property_images(storage_key, width, height, position)), owner:profiles!clients_owner_id_fkey(first_name, last_name)";
 
 export type RequestFilters = {
   /** Cuando es false, se limita al propio usuario (ademas de la RLS). */
@@ -18,6 +19,9 @@ export type RequestFilters = {
   userId: string;
   estado?: ClientStatus;
   corredor?: string;
+  /** Filtros por la propiedad consultada. */
+  operacion?: Operation;
+  tipo?: PropertyType;
   q?: string;
   page?: number;
   pageSize?: number;
@@ -25,6 +29,15 @@ export type RequestFilters = {
 
 export async function listRequests(f: RequestFilters) {
   const supabase = await createClient();
+  // Operacion y tipo viven en la propiedad: se buscan sus ids y se filtra por ellos.
+  let propertyIds: string[] | null = null;
+  if (f.operacion || f.tipo) {
+    let pq = supabase.from("properties").select("id").is("deleted_at", null).limit(2000);
+    if (f.operacion) pq = pq.eq("operation", f.operacion);
+    if (f.tipo) pq = pq.eq("type", f.tipo);
+    propertyIds = ((await pq).data ?? []).map((p) => p.id);
+    if (propertyIds.length === 0) return { rows: [], count: 0 };
+  }
   const page = f.page ?? 1;
   const size = f.pageSize ?? DEFAULT_PAGE_SIZE;
   let query = supabase
@@ -38,6 +51,7 @@ export async function listRequests(f: RequestFilters) {
   if (!f.all) query = query.eq("owner_id", f.userId);
   if (f.corredor) query = query.eq("owner_id", f.corredor);
   if (f.estado) query = query.eq("status", f.estado);
+  if (propertyIds) query = query.in("property_id", propertyIds);
   if (f.q)
     query = query.or(`first_name.ilike.%${f.q}%,last_name.ilike.%${f.q}%,email.ilike.%${f.q}%`);
   const { data, count } = await query;
@@ -46,7 +60,7 @@ export async function listRequests(f: RequestFilters) {
 
 export type RequestRow = Awaited<ReturnType<typeof listRequests>>["rows"][number];
 
-/** Solicitudes sin atender (estado "nuevo"), con el mismo alcance por rol. */
+/** Mensajes web sin leer (read_at nulo), con el mismo alcance por rol. */
 export async function countNewRequests(f: Pick<RequestFilters, "all" | "userId">): Promise<number> {
   const supabase = await createClient();
   let query = supabase
@@ -54,7 +68,7 @@ export async function countNewRequests(f: Pick<RequestFilters, "all" | "userId">
     .select("id", { count: "exact", head: true })
     .is("deleted_at", null)
     .eq("source", "web")
-    .eq("status", "nuevo");
+    .is("read_at", null);
   if (!f.all) query = query.eq("owner_id", f.userId);
   return (await query).count ?? 0;
 }

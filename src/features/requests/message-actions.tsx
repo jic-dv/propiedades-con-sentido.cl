@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
-import { LuMail, LuUserRound } from "react-icons/lu";
-import { updateClientStatusAction } from "@/features/clients/actions";
+import { LuCheckCheck, LuMail, LuMailOpen, LuUserRound } from "react-icons/lu";
+import { setMessageReadAction, updateClientStatusAction } from "@/features/clients/actions";
 import {
   CLIENT_STATUS_LABEL,
   clientStatuses,
@@ -26,6 +26,7 @@ export default function MessageActions({
   email,
   phone,
   status,
+  read,
   propertyTitle,
 }: {
   id: string;
@@ -33,6 +34,8 @@ export default function MessageActions({
   email: string | null;
   phone: string | null;
   status: ClientStatus;
+  /** Si el mensaje ya se leyo. */
+  read: boolean;
   propertyTitle: string | null;
 }) {
   const router = useRouter();
@@ -50,6 +53,18 @@ export default function MessageActions({
         tone: res.ok ? "success" : "error",
         message: res.message,
         key: `msg-status-${id}-${next}`,
+      });
+      router.refresh();
+    });
+  }
+
+  function toggleRead() {
+    start(async () => {
+      const res = await setMessageReadAction({ id, read: !read });
+      notify({
+        tone: res.ok ? "success" : "error",
+        message: res.message,
+        key: `msg-read-${id}-${read}`,
       });
       router.refresh();
     });
@@ -106,6 +121,19 @@ export default function MessageActions({
             Responder por correo
           </a>
         ) : null}
+        <button
+          type="button"
+          onClick={toggleRead}
+          disabled={pending}
+          className={`${BTN} border-line hover:bg-surface-2 border disabled:opacity-60`}
+        >
+          {read ? (
+            <LuMailOpen aria-hidden="true" className="size-4" />
+          ) : (
+            <LuCheckCheck aria-hidden="true" className="size-4" />
+          )}
+          {read ? "Marcar como no leído" : "Marcar como leído"}
+        </button>
         <Link
           href={`/panel/clientes/${id}`}
           className={`${BTN} border-line hover:bg-surface-2 border`}

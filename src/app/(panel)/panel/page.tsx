@@ -16,6 +16,7 @@ import {
   propertyTypes,
 } from "@/features/properties/constants";
 import { countNewRequests, listRequests } from "@/features/requests/queries";
+import MarkAllRead from "@/features/requests/mark-all-read";
 import RefreshRequests from "@/features/requests/refresh-button";
 import MessageList from "@/features/requests/message-list";
 import { can, requireActiveUser } from "@/lib/auth/dal";
@@ -291,6 +292,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
             </h2>
             <div className="flex items-center gap-3">
               <RefreshRequests />
+              <MarkAllRead unread={newRequests ?? 0} />
               <Link href="/panel/mensajes" className="text-sm underline">
                 Ver todas
               </Link>

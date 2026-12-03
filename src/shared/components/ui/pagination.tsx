@@ -23,8 +23,7 @@ export default function Pagination({
   hrefFor: (page: number) => string;
   hrefForSize: (size: number) => string;
 }) {
-  // Con 5 resultados o menos no hay nada que paginar ni que elegir.
-  if (total <= PAGE_SIZES[0]) return null;
+  if (total <= 0) return null;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(page, pages);
   const from = (current - 1) * pageSize + 1;

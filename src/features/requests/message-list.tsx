@@ -30,7 +30,7 @@ export default function MessageList({
   return (
     <ul className="flex flex-col gap-4">
       {rows.map((r) => {
-        const isNew = r.status === "nuevo";
+        const isNew = r.read_at === null;
         const name = fullName(r);
         return (
           <li
@@ -86,6 +86,7 @@ export default function MessageList({
               email={r.email}
               phone={r.phone}
               status={r.status}
+              read={!isNew}
               propertyTitle={r.property?.title ?? null}
             />
           </li>

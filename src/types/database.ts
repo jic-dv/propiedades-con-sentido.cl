@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"clients": {
                   Row: {
-                    "consent_at": string | null,"consent_version": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string | null,"message": string | null,"notes": string | null,"owner_id": string,"phone": string | null,"property_id": string | null,"source": Database["public"]['Enums']["client_source"],"status": Database["public"]['Enums']["client_status"],"updated_at": string
+                    "consent_at": string | null,"consent_version": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string | null,"message": string | null,"notes": string | null,"owner_id": string,"phone": string | null,"property_id": string | null,"read_at": string | null,"source": Database["public"]['Enums']["client_source"],"status": Database["public"]['Enums']["client_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name"?: string | null,"message"?: string | null,"notes"?: string | null,"owner_id": string,"phone"?: string | null,"property_id"?: string | null,"source"?: Database["public"]['Enums']["client_source"],"status"?: Database["public"]['Enums']["client_status"],"updated_at"?: string
+                    "consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name"?: string | null,"message"?: string | null,"notes"?: string | null,"owner_id": string,"phone"?: string | null,"property_id"?: string | null,"read_at"?: string | null,"source"?: Database["public"]['Enums']["client_source"],"status"?: Database["public"]['Enums']["client_status"],"updated_at"?: string
                   }
                   Update: {
-                    "consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string | null,"message"?: string | null,"notes"?: string | null,"owner_id"?: string,"phone"?: string | null,"property_id"?: string | null,"source"?: Database["public"]['Enums']["client_source"],"status"?: Database["public"]['Enums']["client_status"],"updated_at"?: string
+                    "consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string | null,"message"?: string | null,"notes"?: string | null,"owner_id"?: string,"phone"?: string | null,"property_id"?: string | null,"read_at"?: string | null,"source"?: Database["public"]['Enums']["client_source"],"status"?: Database["public"]['Enums']["client_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {

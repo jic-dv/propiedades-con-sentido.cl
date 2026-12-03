@@ -66,6 +66,42 @@ test.describe("corredor", () => {
     await expect(page.getByRole("button", { name: "Copiar correo" }).first()).toBeVisible();
   });
 
+  test("marcar los mensajes como leidos apaga el aviso hasta que llegue uno nuevo", async ({
+    page,
+  }) => {
+    await page.goto("/panel/mensajes");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    const markAll = page.getByRole("button", { name: /Marcar todos como leídos/ });
+    if (await markAll.isVisible()) {
+      await markAll.click();
+      await expect(page.getByText(/mensajes? marcados? como leídos?/).first()).toBeVisible();
+    }
+    await expect(markAll).toHaveCount(0);
+    await expect(nav.getByText(/mensajes? nuevos?/)).toHaveCount(0);
+    // Un mensaje leido se puede volver a dejar sin leer, y eso enciende el aviso otra vez.
+    const unread = page.getByRole("button", { name: "Marcar como no leído" }).first();
+    if (await unread.isVisible()) {
+      await unread.click();
+      await expect(markAll).toBeVisible();
+      await markAll.click();
+      await expect(markAll).toHaveCount(0);
+    }
+  });
+
+  test("el menu lateral se contrae a iconos y recuerda la preferencia", async ({ page }) => {
+    await page.goto("/panel");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByText("Propiedades", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Contraer menú" }).click();
+    // Contraido solo quedan iconos; cada enlace conserva su nombre accesible.
+    await expect(page.locator("aside[data-collapsed=true]")).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Propiedades" })).toBeVisible();
+    await page.reload();
+    await expect(page.locator("aside[data-collapsed=true]")).toBeVisible();
+    await page.getByRole("button", { name: "Expandir menú" }).click();
+    await expect(page.locator("aside[data-collapsed=false]")).toBeVisible();
+  });
+
   test("una URL de administracion le es negada en el servidor", async ({ page }) => {
     await page.goto("/panel/usuarios");
     await expect(page).toHaveURL(/\/panel\?motivo=sin-permiso/);
