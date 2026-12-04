@@ -38,6 +38,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Agenda de visitas",
     anyOf: ["clients.manage_own", "clients.manage_all"],
   },
+  {
+    href: "/panel/archivos",
+    label: "Archivos",
+    group: "Gestión",
+    anyOf: ["drive.read"],
+  },
   { href: "/panel/contenidos", group: "Sitio web", label: "Contenidos", anyOf: ["cms.manage"] },
   { href: "/panel/actividad", group: "Administración", label: "Actividad" },
   { href: "/panel/usuarios", group: "Administración", label: "Usuarios", anyOf: ["users.read"] },

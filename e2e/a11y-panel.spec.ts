@@ -21,6 +21,8 @@ const PAGES = [
   "/panel/roles",
   "/panel/soporte",
   "/panel/soporte/nuevo",
+  "/panel/archivos",
+  "/panel/archivos?tab=archivos&vista=grilla",
 ];
 
 test.use({ storageState: USERS.admin.state });

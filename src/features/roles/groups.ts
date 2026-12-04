@@ -7,6 +7,7 @@ export const PERMISSION_GROUP_LABEL: Record<string, string> = {
   support: "Soporte",
   activity: "Actividad",
   dashboard: "Estadísticas",
+  drive: "Archivos (Drive)",
 };
 
 export function groupPermissions<T extends { key: string }>(permissions: T[]) {

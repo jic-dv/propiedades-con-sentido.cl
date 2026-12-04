@@ -15,6 +15,7 @@ import {
   LuLifeBuoy,
   LuBadgeCheck,
   LuChevronDown,
+  LuFolderOpen,
   LuGlobe,
   LuBriefcase,
   LuSettings,
@@ -29,6 +30,7 @@ const ICONS: Record<string, IconType> = {
   "/panel/clientes": LuUsers,
   "/panel/solicitudes-contacto": LuInbox,
   "/panel/agenda-visitas": LuCalendarDays,
+  "/panel/archivos": LuFolderOpen,
   "/panel/contenidos": LuFileText,
   "/panel/actividad": LuActivity,
   "/panel/usuarios": LuUserCog,
@@ -170,7 +172,7 @@ export default function PanelNav({
           const Icon = GROUP_ICONS[entry.name];
           const panelId = `${group}-g${entries.indexOf(entry)}`;
           return (
-            <div key={entry.name} className="flex flex-col gap-1">
+            <div key={entry.name} className="flex flex-col">
               <button
                 type="button"
                 aria-expanded={open}
@@ -187,15 +189,27 @@ export default function PanelNav({
                 ) : null}
                 <LuChevronDown
                   aria-hidden="true"
-                  className={`ml-auto size-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                  className={`ml-auto size-4 shrink-0 transition-transform duration-300 ease-out ${open ? "rotate-180" : ""}`}
                 />
               </button>
+              {/* Altura animada con grid 0fr -> 1fr; cerrado queda invisible (sin foco ni lectura) al terminar. */}
               <div
                 id={panelId}
-                hidden={!open}
-                className="ml-4 flex flex-col gap-1 border-l border-white/15 pl-2"
+                aria-hidden={!open}
+                className={`grid motion-reduce:transition-none ${
+                  open
+                    ? "visible grid-rows-[1fr] opacity-100"
+                    : "invisible grid-rows-[0fr] opacity-0"
+                }`}
+                style={{
+                  transition: `grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, visibility 0s linear ${open ? "0s" : "280ms"}`,
+                }}
               >
-                {entry.items.map((i) => renderLink(i, true))}
+                <div className="overflow-hidden">
+                  <div className="ml-4 flex flex-col gap-1 border-l border-white/15 py-0.5 pl-2">
+                    {entry.items.map((i) => renderLink(i, true))}
+                  </div>
+                </div>
               </div>
             </div>
           );

@@ -144,6 +144,11 @@
         "allowed_mime_types": ["image/webp"],
         // Fotos ficticias de la propiedad de demostracion (se suben con `pnpm db:buckets`).
         "objects_path": "./seed-images"
+      },
+      // Documentos del Drive: bucket PRIVADO (se descargan con URL firmada tras verificar el permiso).
+      "documentos": {
+        "public": false,
+        "file_size_limit": "15MiB"
       }
     },
 

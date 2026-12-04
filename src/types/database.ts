@@ -155,6 +155,70 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"drive_files": {
+                  Row: {
+                    "created_at": string,"ext": string,"folder_id": string | null,"id": string,"name": string,"owner_id": string | null,"owner_name": string,"section": Database["public"]['Enums']["drive_section"],"size_bytes": number,"storage_key": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ext": string,"folder_id"?: string | null,"id"?: string,"name": string,"owner_id"?: string | null,"owner_name": string,"section": Database["public"]['Enums']["drive_section"],"size_bytes": number,"storage_key": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"ext"?: string,"folder_id"?: string | null,"id"?: string,"name"?: string,"owner_id"?: string | null,"owner_name"?: string,"section"?: Database["public"]['Enums']["drive_section"],"size_bytes"?: number,"storage_key"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drive_files_folder_id_fkey"
+      columns: ["folder_id"]
+isOneToOne: false
+      referencedRelation: "drive_folders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drive_files_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drive_files_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"drive_folders": {
+                  Row: {
+                    "color": string,"created_at": string,"id": string,"name": string,"owner_id": string | null,"owner_name": string,"parent_id": string | null,"section": Database["public"]['Enums']["drive_section"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string,"created_at"?: string,"id"?: string,"name": string,"owner_id"?: string | null,"owner_name": string,"parent_id"?: string | null,"section": Database["public"]['Enums']["drive_section"],"updated_at"?: string
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"id"?: string,"name"?: string,"owner_id"?: string | null,"owner_name"?: string,"parent_id"?: string | null,"section"?: Database["public"]['Enums']["drive_section"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drive_folders_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drive_folders_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drive_folders_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "drive_folders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "description": string,"key": string
@@ -457,7 +521,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo"|"arriendo_temporal","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"campo"|"oficina"|"local"|"local_comercial"|"bodega"|"estacionamiento"|"sepultura"|"sitio"|"agricola","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado","visit_status": "pendiente"|"confirmada"|"realizada"|"cancelada"
+            "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","drive_section": "links"|"archivos","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo"|"arriendo_temporal","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"campo"|"oficina"|"local"|"local_comercial"|"bodega"|"estacionamiento"|"sepultura"|"sitio"|"agricola","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado","visit_status": "pendiente"|"confirmada"|"realizada"|"cancelada"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -577,7 +641,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "client_source": ["manual", "web"],"client_status": ["nuevo", "contactado", "en_proceso", "cerrado", "descartado"],"price_currency": ["CLP", "UF", "USD"],"profile_status": ["pending", "active", "disabled"],"property_operation": ["venta", "arriendo", "arriendo_temporal"],"property_status": ["borrador", "publicada", "pausada", "vendida", "arrendada", "archivada"],"property_type": ["casa", "departamento", "terreno", "parcela", "campo", "oficina", "local", "local_comercial", "bodega", "estacionamiento", "sepultura", "sitio", "agricola"],"ticket_status": ["abierto", "en_curso", "resuelto", "cerrado"],"visit_status": ["pendiente", "confirmada", "realizada", "cancelada"]
+            "client_source": ["manual", "web"],"client_status": ["nuevo", "contactado", "en_proceso", "cerrado", "descartado"],"drive_section": ["links", "archivos"],"price_currency": ["CLP", "UF", "USD"],"profile_status": ["pending", "active", "disabled"],"property_operation": ["venta", "arriendo", "arriendo_temporal"],"property_status": ["borrador", "publicada", "pausada", "vendida", "arrendada", "archivada"],"property_type": ["casa", "departamento", "terreno", "parcela", "campo", "oficina", "local", "local_comercial", "bodega", "estacionamiento", "sepultura", "sitio", "agricola"],"ticket_status": ["abierto", "en_curso", "resuelto", "cerrado"],"visit_status": ["pendiente", "confirmada", "realizada", "cancelada"]
           }
         }
 } as const

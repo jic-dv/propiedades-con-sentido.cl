@@ -35,6 +35,16 @@ Necesario para el PUT directo desde el navegador:
 
 La lectura publica de imagenes no requiere CORS.
 
+## 3b. Bucket privado de documentos (Drive)
+
+El modulo Archivos guarda documentos en un segundo bucket, **privado** (sin dominio publico ni acceso `r2.dev`):
+
+- Crear el bucket `documentos` (o el nombre que se defina en `STORAGE_DOCUMENTS_BUCKET`).
+- El token de la seccion 2 debe tener **Object Read & Write** sobre ambos buckets.
+- CORS del bucket `documentos`: igual al de arriba pero con `"AllowedHeaders": ["content-type"]`.
+- Las descargas usan URLs firmadas de 2 minutos emitidas tras verificar el permiso `drive.read`.
+- Limite por archivo: 15 MB, validado en el servidor (formato y contenido real).
+
 ## 4. Mantenimiento
 
 - Las imagenes llevan `Cache-Control: public, max-age=31536000, immutable`. Cada subida usa un id nuevo, asi que nunca se invalida cache.
