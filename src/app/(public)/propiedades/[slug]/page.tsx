@@ -1,5 +1,6 @@
 import { PublicDetailSkeleton, Skeleton } from "@/shared/components/ui/skeleton";
 import ContactDialog from "@/features/contact/contact-dialog";
+import VisitDialog from "@/features/visits/visit-dialog";
 import {
   LAND_TYPES,
   OPERATION_LABEL,
@@ -283,6 +284,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
               </a>
             ) : null}
             <ContactDialog propertyId={p.id} broker={p.broker} />
+            <VisitDialog propertyId={p.id} />
           </div>
         </div>
       </section>

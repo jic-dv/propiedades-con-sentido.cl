@@ -359,6 +359,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visit_requests": {
+                  Row: {
+                    "consent_at": string,"consent_version": string,"created_at": string,"email": string,"id": string,"message": string | null,"name": string,"owner_id": string,"phone": string,"property_id": string | null,"property_title": string,"read_at": string | null,"slot_id": string,"status": Database["public"]['Enums']["visit_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_at"?: string,"consent_version": string,"created_at"?: string,"email": string,"id"?: string,"message"?: string | null,"name": string,"owner_id": string,"phone": string,"property_id"?: string | null,"property_title": string,"read_at"?: string | null,"slot_id": string,"status"?: Database["public"]['Enums']["visit_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "consent_at"?: string,"consent_version"?: string,"created_at"?: string,"email"?: string,"id"?: string,"message"?: string | null,"name"?: string,"owner_id"?: string,"phone"?: string,"property_id"?: string | null,"property_title"?: string,"read_at"?: string | null,"slot_id"?: string,"status"?: Database["public"]['Enums']["visit_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_requests_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_requests_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_requests_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_requests_slot_id_fkey"
+      columns: ["slot_id"]
+isOneToOne: false
+      referencedRelation: "visit_slots"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"visit_slots": {
+                  Row: {
+                    "created_at": string,"ends_at": string,"id": string,"owner_id": string,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ends_at": string,"id"?: string,"owner_id": string,"starts_at": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ends_at"?: string,"id"?: string,"owner_id"?: string,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_slots_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_slots_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -393,7 +457,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo"|"arriendo_temporal","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"campo"|"oficina"|"local"|"local_comercial"|"bodega"|"estacionamiento"|"sepultura"|"sitio"|"agricola","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado"
+            "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo"|"arriendo_temporal","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"campo"|"oficina"|"local"|"local_comercial"|"bodega"|"estacionamiento"|"sepultura"|"sitio"|"agricola","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado","visit_status": "pendiente"|"confirmada"|"realizada"|"cancelada"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -513,7 +577,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "client_source": ["manual", "web"],"client_status": ["nuevo", "contactado", "en_proceso", "cerrado", "descartado"],"price_currency": ["CLP", "UF", "USD"],"profile_status": ["pending", "active", "disabled"],"property_operation": ["venta", "arriendo", "arriendo_temporal"],"property_status": ["borrador", "publicada", "pausada", "vendida", "arrendada", "archivada"],"property_type": ["casa", "departamento", "terreno", "parcela", "campo", "oficina", "local", "local_comercial", "bodega", "estacionamiento", "sepultura", "sitio", "agricola"],"ticket_status": ["abierto", "en_curso", "resuelto", "cerrado"]
+            "client_source": ["manual", "web"],"client_status": ["nuevo", "contactado", "en_proceso", "cerrado", "descartado"],"price_currency": ["CLP", "UF", "USD"],"profile_status": ["pending", "active", "disabled"],"property_operation": ["venta", "arriendo", "arriendo_temporal"],"property_status": ["borrador", "publicada", "pausada", "vendida", "arrendada", "archivada"],"property_type": ["casa", "departamento", "terreno", "parcela", "campo", "oficina", "local", "local_comercial", "bodega", "estacionamiento", "sepultura", "sitio", "agricola"],"ticket_status": ["abierto", "en_curso", "resuelto", "cerrado"],"visit_status": ["pendiente", "confirmada", "realizada", "cancelada"]
           }
         }
 } as const

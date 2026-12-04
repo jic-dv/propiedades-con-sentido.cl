@@ -6,6 +6,7 @@ import Indicators from "@/features/indicators/indicators";
 import TopBar from "@/features/panel/top-bar";
 import Sidebar from "@/features/panel/sidebar";
 import { countNewRequests } from "@/features/requests/queries";
+import { countUnreadVisits } from "@/features/visits/queries";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import AutoRefresh from "@/features/panel/auto-refresh";
 import FlashToast from "@/shared/components/ui/flash-toast";
@@ -17,11 +18,17 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const all = can(user, "clients.manage_all");
   const seesRequests = all || can(user, "clients.manage_own");
   const newRequests = seesRequests ? await countNewRequests({ all, userId: user.id }) : 0;
+  const newVisits = seesRequests ? await countUnreadVisits({ all, userId: user.id }) : 0;
   const items = NAV_ITEMS.filter((i) => !i.anyOf || i.anyOf.some((p) => can(user, p))).map(
     ({ href, label }) => ({
       href,
       label,
-      badge: href === "/panel/solicitudes-contacto" ? newRequests : 0,
+      badge:
+        href === "/panel/solicitudes-contacto"
+          ? newRequests
+          : href === "/panel/agenda-visitas"
+            ? newVisits
+            : 0,
     }),
   );
   const name = `${user.firstName} ${user.lastName}`.trim();
@@ -31,7 +38,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <Suspense>
         <FlashToast />
       </Suspense>
-      <AutoRefresh pending={newRequests} />
+      <AutoRefresh pending={newRequests + newVisits} />
       <MobileNav
         items={items}
         name={name}

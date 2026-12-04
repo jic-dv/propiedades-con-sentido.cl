@@ -7,6 +7,7 @@ import { useId } from "react";
 import type { IconType } from "react-icons";
 import {
   LuActivity,
+  LuCalendarDays,
   LuBuilding2,
   LuFileText,
   LuLayoutDashboard,
@@ -23,6 +24,7 @@ const ICONS: Record<string, IconType> = {
   "/panel/propiedades": LuBuilding2,
   "/panel/clientes": LuUsers,
   "/panel/solicitudes-contacto": LuInbox,
+  "/panel/agenda-visitas": LuCalendarDays,
   "/panel/contenidos": LuFileText,
   "/panel/actividad": LuActivity,
   "/panel/usuarios": LuUserCog,

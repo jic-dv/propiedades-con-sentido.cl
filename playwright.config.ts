@@ -36,7 +36,7 @@ export default defineConfig({
     },
     {
       name: "panel",
-      testMatch: /(panel|a11y-panel)\.spec\.ts/,
+      testMatch: /(panel|visits|a11y-panel)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
     },
