@@ -65,7 +65,7 @@ select is((select count(*)::int from public.profiles), 1, 'solo ve su propio per
 select throws_ok($$insert into public.activity_log (action, entity_type) values ('x', 'y')$$, '42501', null, 'no escribe en actividad');
 select lives_ok($$update public.roles set name = 'Hack' where key = 'corredor'$$, 'update de roles no falla pero no afecta filas');
 reset role;
-select is((select name from public.roles where key = 'corredor'), 'Corredor', 'rol intacto');
+select is((select name from public.roles where key = 'corredor'), 'Ejecutivo', 'rol intacto');
 select is((select title from public.properties where id = '10000000-0000-0000-0000-000000000003'), 'Depto de Carla publicado', 'BOLA: propiedad ajena intacta');
 
 -- 4. Usuario pendiente: sin permisos.
