@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import { LuLogOut, LuMenu, LuX } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
 import BrandLogo from "@/features/public/brand-logo";
+import { sidebarStyle, type SidebarThemeKey } from "./sidebar-theme";
+import { useSidebarTheme } from "./use-sidebar-theme";
 import PanelNav, { type NavLinkItem } from "./panel-nav";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -19,10 +21,20 @@ type Props = {
   firstName: string;
   lastName: string;
   avatarKey: string | null;
+  initialTheme: SidebarThemeKey;
 };
 
 /** Barra superior azul con boton de menu y cajon lateral para pantallas pequenas. */
-export default function MobileNav({ items, name, role, firstName, lastName, avatarKey }: Props) {
+export default function MobileNav({
+  items,
+  name,
+  role,
+  firstName,
+  lastName,
+  avatarKey,
+  initialTheme,
+}: Props) {
+  const [theme] = useSidebarTheme(initialTheme);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [seen, setSeen] = useState(pathname);
@@ -47,20 +59,25 @@ export default function MobileNav({ items, name, role, firstName, lastName, avat
 
   return (
     <div className="lg:hidden print:hidden">
-      <header className="bg-accent sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2.5 text-white shadow-md">
-        <BrandLogo tone="light" />
+      <header
+        style={sidebarStyle(theme)}
+        className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-[var(--sb-bg)] px-4 py-2.5 text-[var(--sb-fg)] shadow-md"
+      >
+        <span className="rounded-xl bg-white px-2.5 py-1.5 shadow-sm">
+          <BrandLogo />
+        </span>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir menú"
           aria-expanded={open}
-          className="relative grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+          className="relative grid size-11 place-items-center rounded-full bg-[var(--sb-soft)] transition-colors hover:bg-[var(--sb-soft-2)]"
         >
           <LuMenu aria-hidden="true" className="size-5" />
           {items.some((i) => i.badge) ? (
             <span
               aria-hidden="true"
-              className="absolute top-2 right-2 size-2.5 rounded-full bg-red-500 ring-2 ring-[var(--color-accent)]"
+              className="absolute top-2 right-2 size-2.5 rounded-full bg-red-500 ring-2 ring-[var(--sb-bg)]"
             />
           ) : null}
         </button>
@@ -87,24 +104,27 @@ export default function MobileNav({ items, name, role, firstName, lastName, avat
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.34, ease: EASE }}
-              className="bg-accent absolute inset-y-0 left-0 flex w-[19rem] max-w-[85vw] flex-col gap-5 overflow-y-auto p-5 text-white shadow-2xl"
+              style={sidebarStyle(theme)}
+              className="absolute inset-y-0 left-0 flex w-[19rem] max-w-[85vw] flex-col gap-5 overflow-y-auto bg-[var(--sb-bg)] p-5 text-[var(--sb-fg)] shadow-2xl"
             >
               <div className="flex items-center justify-between">
-                <BrandLogo tone="light" />
+                <span className="rounded-2xl bg-white p-3 shadow-md">
+                  <BrandLogo tagline="Corredora boutique" />
+                </span>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Cerrar menú"
-                  className="grid size-10 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+                  className="grid size-10 place-items-center rounded-full bg-[var(--sb-soft)] transition-colors hover:bg-[var(--sb-soft-2)]"
                 >
                   <LuX aria-hidden="true" className="size-5" />
                 </button>
               </div>
               <PanelNav items={items} onNavigate={() => setOpen(false)} />
-              <div className="mt-auto flex flex-col gap-3 border-t border-white/15 pt-4">
+              <div className="mt-auto flex flex-col gap-3 border-t border-[var(--sb-line)] pt-4">
                 <Link
                   href="/panel/perfil"
-                  className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition-colors hover:bg-white/20"
+                  className="flex items-center gap-3 rounded-2xl bg-[var(--sb-soft)] p-3 transition-colors hover:bg-[var(--sb-soft-2)]"
                 >
                   <Avatar
                     avatarKey={avatarKey}
@@ -115,14 +135,14 @@ export default function MobileNav({ items, name, role, firstName, lastName, avat
                   />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{name}</p>
-                    <p className="truncate text-xs text-white/85">{role}</p>
+                    <p className="truncate text-xs">{role}</p>
                     <span className="sr-only">Ver mi perfil</span>
                   </div>
                 </Link>
                 <form action={signOutAction}>
                   <button
                     type="submit"
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/30 text-sm font-medium transition-colors hover:bg-white/10"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--sb-line)] text-sm font-medium transition-colors hover:bg-[var(--sb-soft)]"
                   >
                     <LuLogOut aria-hidden="true" className="size-4" />
                     Cerrar sesión

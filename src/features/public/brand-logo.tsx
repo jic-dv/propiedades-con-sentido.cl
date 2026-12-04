@@ -76,7 +76,9 @@ export default function BrandLogo({
       {tagline ? (
         <span className="flex items-center gap-3" aria-hidden="true">
           <span className="bg-ink/30 h-px flex-1" />
-          <span className="text-ink text-xs font-medium tracking-[0.3em] whitespace-nowrap uppercase sm:text-sm">
+          <span
+            className={`text-ink font-medium whitespace-nowrap uppercase ${lg ? "text-xs tracking-[0.3em] sm:text-sm" : "text-[0.6rem] tracking-[0.22em]"}`}
+          >
             {tagline}
           </span>
           <span className="bg-ink/30 h-px flex-1" />

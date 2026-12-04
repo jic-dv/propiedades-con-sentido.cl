@@ -5,6 +5,9 @@ import { NAV_ITEMS } from "@/features/panel/nav";
 import Indicators from "@/features/indicators/indicators";
 import TopBar from "@/features/panel/top-bar";
 import Sidebar from "@/features/panel/sidebar";
+import SidebarThemePicker from "@/features/panel/sidebar-theme-picker";
+import { SIDEBAR_COOKIE, parseSidebarTheme } from "@/features/panel/sidebar-theme";
+import { cookies } from "next/headers";
 import { countNewRequests } from "@/features/requests/queries";
 import { countUnreadVisits } from "@/features/visits/queries";
 import { can, requireActiveUser } from "@/lib/auth/dal";
@@ -32,6 +35,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             : 0,
     }),
   );
+  const theme = parseSidebarTheme((await cookies()).get(SIDEBAR_COOKIE)?.value);
   const name = `${user.firstName} ${user.lastName}`.trim();
 
   return (
@@ -47,6 +51,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         firstName={user.firstName}
         lastName={user.lastName}
         avatarKey={user.avatarKey}
+        initialTheme={theme}
       />
       <Sidebar
         items={items}
@@ -55,7 +60,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
         firstName={user.firstName}
         lastName={user.lastName}
         avatarKey={user.avatarKey}
+        initialTheme={theme}
       />
+      <SidebarThemePicker initial={theme} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           name={name}

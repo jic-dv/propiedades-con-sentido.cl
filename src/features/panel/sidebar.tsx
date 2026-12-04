@@ -6,6 +6,8 @@ import { useCallback, useSyncExternalStore } from "react";
 import { LuLogOut, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
 import BrandLogo, { BrandMark } from "@/features/public/brand-logo";
+import { sidebarStyle, type SidebarThemeKey } from "./sidebar-theme";
+import { useSidebarTheme } from "./use-sidebar-theme";
 import PanelNav, { type NavLinkItem } from "./panel-nav";
 
 const KEY = "panel-sidebar-collapsed";
@@ -44,6 +46,7 @@ export default function Sidebar({
   firstName,
   lastName,
   avatarKey,
+  initialTheme,
 }: {
   items: NavLinkItem[];
   name: string;
@@ -51,17 +54,41 @@ export default function Sidebar({
   firstName: string;
   lastName: string;
   avatarKey: string | null;
+  initialTheme: SidebarThemeKey;
 }) {
+  const [theme] = useSidebarTheme(initialTheme);
   const collapsed = useSyncExternalStore(subscribe, read, () => false);
   const toggle = useCallback(() => {
     window.localStorage.setItem(KEY, collapsed ? "0" : "1");
     window.dispatchEvent(new Event(EVENT));
   }, [collapsed]);
 
+  const toggleButton = (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-expanded={!collapsed}
+      aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
+      className={`group/tip relative grid shrink-0 place-items-center rounded-full transition-colors ${
+        collapsed
+          ? "size-10 bg-[var(--sb-soft)] hover:bg-[var(--sb-soft-2)]"
+          : "bg-surface-2 text-ink hover:bg-line size-8"
+      }`}
+    >
+      {collapsed ? (
+        <LuPanelLeftOpen aria-hidden="true" className="size-5" />
+      ) : (
+        <LuPanelLeftClose aria-hidden="true" className="size-4" />
+      )}
+      {collapsed ? <Tip label="Expandir menú" /> : null}
+    </button>
+  );
+
   return (
     <aside
       data-collapsed={collapsed}
-      className={`bg-accent relative hidden flex-col gap-6 p-4 text-white transition-[width] duration-300 ease-out lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 print:hidden ${
+      style={sidebarStyle(theme)}
+      className={`relative hidden flex-col gap-6 bg-[var(--sb-bg)] p-4 text-[var(--sb-fg)] transition-[width] duration-300 ease-out lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 print:hidden ${
         collapsed ? "lg:w-[5.25rem] lg:overflow-visible" : "lg:w-72 lg:overflow-y-auto lg:p-5"
       }`}
     >
@@ -69,35 +96,24 @@ export default function Sidebar({
         aria-hidden="true"
         className="from-brand-blue via-brand-green to-brand-pink absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r"
       />
-      <div
-        className={`flex pt-2 ${collapsed ? "flex-col items-center gap-3" : "items-center justify-between gap-2 px-2"}`}
-      >
-        {collapsed ? (
+      {collapsed ? (
+        <div className="flex flex-col items-center gap-3 pt-2">
           <span className="grid size-11 place-items-center rounded-2xl bg-white p-1.5 shadow-md">
             <BrandMark className="size-full" />
           </span>
-        ) : (
-          <BrandLogo tone="light" />
-        )}
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
-          className="group/tip relative grid size-10 shrink-0 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
-        >
-          {collapsed ? (
-            <LuPanelLeftOpen aria-hidden="true" className="size-5" />
-          ) : (
-            <LuPanelLeftClose aria-hidden="true" className="size-5" />
-          )}
-          {collapsed ? <Tip label="Expandir menú" /> : null}
-        </button>
-      </div>
+          {toggleButton}
+        </div>
+      ) : (
+        // El logo original va sobre una placa blanca: conserva sus colores y contrasta con cualquier tema.
+        <div className="relative mt-2 rounded-2xl bg-white p-3 pr-12 shadow-md">
+          <BrandLogo tagline="Corredora boutique" />
+          <div className="absolute top-2 right-2">{toggleButton}</div>
+        </div>
+      )}
 
       <PanelNav items={items} collapsed={collapsed} />
 
-      <div className="mt-auto flex flex-col gap-3 border-t border-white/15 pt-4">
+      <div className="mt-auto flex flex-col gap-3 border-t border-[var(--sb-line)] pt-4">
         {collapsed ? (
           <span className="group/tip relative mx-auto" tabIndex={0} aria-label={`${name}, ${role}`}>
             <Avatar
@@ -112,7 +128,7 @@ export default function Sidebar({
         ) : (
           <Link
             href="/panel/perfil"
-            className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition-colors hover:bg-white/20"
+            className="flex items-center gap-3 rounded-2xl bg-[var(--sb-soft)] p-3 transition-colors hover:bg-[var(--sb-soft-2)]"
           >
             <Avatar
               avatarKey={avatarKey}
@@ -123,7 +139,7 @@ export default function Sidebar({
             />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{name}</p>
-              <p className="truncate text-xs text-white/85">{role}</p>
+              <p className="truncate text-xs">{role}</p>
               <span className="sr-only">Ver mi perfil</span>
             </div>
           </Link>
@@ -132,7 +148,7 @@ export default function Sidebar({
           <button
             type="submit"
             aria-label="Cerrar sesión"
-            className={`group/tip relative flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/30 text-sm font-medium transition-colors hover:bg-white/10 ${
+            className={`group/tip relative flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--sb-line)] text-sm font-medium transition-colors hover:bg-[var(--sb-soft)] ${
               collapsed ? "mx-auto size-11" : "w-full"
             }`}
           >

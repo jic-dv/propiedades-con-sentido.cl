@@ -107,7 +107,7 @@ export default function PanelNav({
         }
         className={`group relative flex min-h-11 items-center rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
           collapsed ? "justify-center px-0" : nested ? "gap-3 pr-4 pl-5" : "gap-3 px-4"
-        } ${active ? "text-accent" : "text-white/85 hover:bg-white/10 hover:text-white"}`}
+        } ${active ? "text-accent" : "hover:bg-[var(--sb-soft)]"}`}
       >
         {active ? (
           <motion.span
@@ -160,7 +160,7 @@ export default function PanelNav({
             return (
               <div
                 key={entry.name}
-                className="mt-1 flex flex-col gap-1 border-t border-white/15 pt-2"
+                className="mt-1 flex flex-col gap-1 border-t border-[var(--sb-line)] pt-2"
               >
                 {entry.items.map((i) => renderLink(i))}
               </div>
@@ -178,8 +178,8 @@ export default function PanelNav({
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setToggled((t) => ({ ...t, [entry.name]: !open }))}
-                className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors hover:bg-white/10 ${
-                  hasActive && !open ? "bg-white/15 text-white" : "text-white/85"
+                className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors hover:bg-[var(--sb-soft)] ${
+                  hasActive && !open ? "bg-[var(--sb-soft-2)]" : ""
                 }`}
               >
                 {Icon ? <Icon aria-hidden="true" className="size-[1.1rem] shrink-0" /> : null}
@@ -206,7 +206,7 @@ export default function PanelNav({
                 }}
               >
                 <div className="overflow-hidden">
-                  <div className="ml-4 flex flex-col gap-1 border-l border-white/15 py-0.5 pl-2">
+                  <div className="ml-4 flex flex-col gap-1 border-l border-[var(--sb-line)] py-0.5 pl-2">
                     {entry.items.map((i) => renderLink(i, true))}
                   </div>
                 </div>
