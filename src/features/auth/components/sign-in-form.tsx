@@ -23,6 +23,7 @@ export default function SignInForm({ next }: { next?: string }) {
         label="Correo electrónico"
         type="email"
         autoComplete="email"
+        placeholder="nombre@correo.cl"
         required
         icon={<LuMail className="size-4" />}
         defaultValue={state.values?.email}
@@ -33,6 +34,7 @@ export default function SignInForm({ next }: { next?: string }) {
         label="Contraseña"
         type={show ? "text" : "password"}
         autoComplete="current-password"
+        placeholder="Ingresa tu contraseña"
         required
         icon={<LuLock className="size-4" />}
         errors={state.fieldErrors?.password}

@@ -19,6 +19,7 @@ export default function UpdatePasswordForm() {
         label="Nueva contraseña"
         type="password"
         autoComplete="new-password"
+        placeholder="Mínimo 12 caracteres"
         hint="Mínimo 12 caracteres."
         required
         minLength={12}
@@ -29,6 +30,7 @@ export default function UpdatePasswordForm() {
         label="Repite la nueva contraseña"
         type="password"
         autoComplete="new-password"
+        placeholder="Escríbela de nuevo"
         required
         errors={state.fieldErrors?.confirmPassword}
       />
