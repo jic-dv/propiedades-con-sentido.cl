@@ -203,6 +203,22 @@ export const CMS_PAGES: PageDef[] = [
         },
       },
       {
+        key: "team",
+        label: "Nuestro equipo",
+        description:
+          "Encabezado de la sección con los ejecutivos verificados. Quién aparece se administra en Equipo.",
+        fields: [
+          { key: "eyebrow", label: "Etiqueta superior", type: "text", max: 40 },
+          { key: "title", label: "Título", type: "text", max: 80 },
+          { key: "intro", label: "Introducción", type: "textarea", max: 300 },
+        ],
+        defaults: {
+          eyebrow: "Equipo",
+          title: "Nuestro equipo",
+          intro: "Profesionales que te acompañan en tus decisiones inmobiliarias.",
+        },
+      },
+      {
         key: "values",
         label: "Valores",
         description: "Lo que guía a la corredora. Uno por línea.",

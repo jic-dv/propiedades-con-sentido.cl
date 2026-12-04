@@ -171,14 +171,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_key": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"phone": string | null,"role_id": string,"status": Database["public"]['Enums']["profile_status"],"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
+                    "avatar_key": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"phone": string | null,"role_id": string,"status": Database["public"]['Enums']["profile_status"],"team_code": string | null,"team_communes": (string)[],"team_email": string | null,"team_form": boolean,"team_position": number,"team_title": string | null,"team_verified_at": string | null,"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_key"?: string | null,"created_at"?: string,"email": string,"first_name": string,"id": string,"last_name": string,"phone"?: string | null,"role_id": string,"status"?: Database["public"]['Enums']["profile_status"],"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
+                    "avatar_key"?: string | null,"created_at"?: string,"email": string,"first_name": string,"id": string,"last_name": string,"phone"?: string | null,"role_id": string,"status"?: Database["public"]['Enums']["profile_status"],"team_code"?: string | null,"team_communes"?: (string)[],"team_email"?: string | null,"team_form"?: boolean,"team_position"?: number,"team_title"?: string | null,"team_verified_at"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_key"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"phone"?: string | null,"role_id"?: string,"status"?: Database["public"]['Enums']["profile_status"],"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
+                    "avatar_key"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"phone"?: string | null,"role_id"?: string,"status"?: Database["public"]['Enums']["profile_status"],"team_code"?: string | null,"team_communes"?: (string)[],"team_email"?: string | null,"team_form"?: boolean,"team_position"?: number,"team_title"?: string | null,"team_verified_at"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

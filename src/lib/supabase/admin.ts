@@ -9,5 +9,8 @@ import type { Database } from "@/types/database";
 export function createAdminClient() {
   return createClient<Database>(clientEnv.NEXT_PUBLIC_SUPABASE_URL, serverEnv.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // Sin cache de fetch de Next: el cache de la web publica lo manejan "use cache" y sus etiquetas. Con el cache de
+    // fetch (que se guarda en disco y sobrevive a reinicios) una lectura puede devolver datos viejos.
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
   });
 }

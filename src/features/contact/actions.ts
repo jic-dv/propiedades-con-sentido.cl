@@ -59,10 +59,31 @@ export async function submitContactAction(_p: FormState, formData: FormData): Pr
   }
 
   const db = createAdminClient();
-  const { name, email, phone, message, propertyId } = parsed.data;
+  const { name, email, phone, message, propertyId, executiveId } = parsed.data;
+
+  // Mensaje directo a un integrante del equipo: solo si esta verificado, activo y recibe por el formulario.
+  let teamOwner: string | null = null;
+  if (executiveId && !propertyId) {
+    const { data: member } = await db
+      .from("profiles")
+      .select("id")
+      .eq("id", executiveId)
+      .eq("status", "active")
+      .eq("team_form", true)
+      .not("team_verified_at", "is", null)
+      .maybeSingle();
+    if (!member) {
+      return {
+        ok: false,
+        message: "Este ejecutivo ya no recibe mensajes por la web. Escríbenos desde el inicio.",
+        values: raw,
+      };
+    }
+    teamOwner = member.id;
+  }
 
   // Contacto general (sin propiedad): llega a la administracion, en "Solicitudes de contacto".
-  if (!propertyId) {
+  if (!propertyId && !teamOwner) {
     const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
     const { data: dupe } = await db
       .from("contact_requests")
@@ -84,7 +105,7 @@ export async function submitContactAction(_p: FormState, formData: FormData): Pr
   }
 
   // El contacto va al ejecutivo de la propiedad; si es general (o la propiedad ya no esta publicada), al superadmin.
-  let ownerId: string | null = null;
+  let ownerId: string | null = teamOwner;
   let linkedProperty: string | null = null;
   if (propertyId) {
     const { data } = await db
@@ -124,6 +145,7 @@ export async function submitContactAction(_p: FormState, formData: FormData): Pr
   const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
   let dup = db.from("clients").select("id").eq("email", email).gte("created_at", since).limit(1);
   dup = linkedProperty ? dup.eq("property_id", linkedProperty) : dup.is("property_id", null);
+  if (teamOwner) dup = dup.eq("owner_id", teamOwner);
   const { data: existing } = await dup;
   if (existing?.length) return { ok: true, message: "¡Gracias! Te responderemos a la brevedad." };
 

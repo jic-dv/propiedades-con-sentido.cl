@@ -8,7 +8,7 @@ import PhoneField from "@/shared/components/ui/phone-field";
 import { inputClass } from "@/shared/components/ui/input-class";
 import type { FormState } from "@/shared/types/form-state";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   LuCircleCheck,
@@ -71,8 +71,16 @@ function Submit() {
   );
 }
 
-export default function ContactForm({ propertyId }: { propertyId?: string }) {
+export default function ContactForm({
+  propertyId,
+  executiveId,
+}: {
+  propertyId?: string;
+  /** Escribe directo a un integrante del equipo (seccion Nuestro equipo). */
+  executiveId?: string;
+}) {
   const [state, action] = useActionState(submitContactAction, initial);
+  const uid = useId();
   const v = (k: string) => state.values?.[k] ?? "";
   const err = (k: string) => state.fieldErrors?.[k];
   const [message, setMessage] = useState(() => v("message"));
@@ -106,7 +114,13 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
           que dejes aquí.
         </p>
       ) : null}
+      {executiveId ? (
+        <p className="text-muted -mt-1 text-sm">
+          Tu mensaje llega directo a este ejecutivo, que te responderá con los datos que dejes aquí.
+        </p>
+      ) : null}
       {propertyId ? <input type="hidden" name="propertyId" value={propertyId} /> : null}
+      {executiveId ? <input type="hidden" name="executiveId" value={executiveId} /> : null}
       {/* Campo trampa para bots: oculto a personas y a lectores de pantalla. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -115,7 +129,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
         </label>
       </div>
 
-      {!propertyId ? (
+      {!propertyId && !executiveId ? (
         <fieldset className="flex flex-col gap-2.5">
           <legend className="text-ink mb-2.5 text-sm font-medium">¿En qué te ayudamos?</legend>
           <div className="flex flex-wrap gap-2">
@@ -146,6 +160,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
       ) : null}
 
       <Field
+        id={`${uid}-name`}
         name="name"
         label="Nombre"
         required
@@ -158,6 +173,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
       />
       <div className="grid gap-5">
         <Field
+          id={`${uid}-email`}
           name="email"
           label="Correo"
           type="email"
@@ -170,6 +186,7 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
           errors={err("email")}
         />
         <PhoneField
+          idPrefix={`${uid}-phone`}
           label={propertyId ? "Teléfono" : "Teléfono (opcional)"}
           required={Boolean(propertyId)}
           defaultValue={v("phone")}
@@ -177,11 +194,11 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="message" className="text-sm font-medium">
+        <label htmlFor={`${uid}-message`} className="text-sm font-medium">
           Mensaje
         </label>
         <textarea
-          id="message"
+          id={`${uid}-message`}
           name="message"
           rows={5}
           required
@@ -190,11 +207,11 @@ export default function ContactForm({ propertyId }: { propertyId?: string }) {
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Cuéntanos sobre la propiedad o lo que buscas."
           aria-invalid={err("message") ? true : undefined}
-          aria-describedby={err("message") ? "message-error" : undefined}
+          aria-describedby={err("message") ? `${uid}-message-error` : undefined}
           className={`${inputClass} resize-y py-3`}
         />
         {err("message") ? (
-          <p id="message-error" className="text-danger text-sm">
+          <p id={`${uid}-message-error`} className="text-danger text-sm">
             {err("message")?.[0]}
           </p>
         ) : null}

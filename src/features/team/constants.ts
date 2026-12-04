@@ -1,0 +1,48 @@
+// Seccion "Nuestro equipo": ejecutivos verificados por la administracion. Solo se publican datos
+// profesionales autorizados (nombre, foto, cargo, comunas, codigo y correo institucional).
+
+export const TEAM_TITLES = {
+  ejecutivo: {
+    label: "Ejecutivo Inmobiliario PCS",
+    heading: "Ejecutivo PCS",
+    badge: "Ejecutivo verificado",
+  },
+  ejecutiva: {
+    label: "Ejecutiva Inmobiliaria PCS",
+    heading: "Ejecutiva PCS",
+    badge: "Ejecutiva verificada",
+  },
+} as const;
+
+export type TeamTitle = keyof typeof TEAM_TITLES;
+export const teamTitles = Object.keys(TEAM_TITLES) as TeamTitle[];
+
+/** "Providencia, Las Condes ; Ñuñoa" -> ["Providencia", "Las Condes", "Ñuñoa"] sin repetidos. */
+export function parseCommunes(text: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of text.split(/[,;\n]/)) {
+    const name = part.trim().replace(/\s+/g, " ");
+    const key = name.toLowerCase();
+    if (name && !seen.has(key)) {
+      seen.add(key);
+      out.push(name);
+    }
+  }
+  return out;
+}
+
+const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Devuelve los nombres oficiales de las comunas reconocidas y los que no existen. */
+export function matchCommunes(input: string[], official: string[]) {
+  const byKey = new Map(official.map((n) => [fold(n), n]));
+  const valid: string[] = [];
+  const unknown: string[] = [];
+  for (const n of input) {
+    const hit = byKey.get(fold(n));
+    if (hit) valid.push(hit);
+    else unknown.push(n);
+  }
+  return { valid, unknown };
+}

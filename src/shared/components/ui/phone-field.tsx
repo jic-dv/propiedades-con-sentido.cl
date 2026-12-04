@@ -19,6 +19,7 @@ import Listbox from "./listbox";
  */
 export default function PhoneField({
   name = "phone",
+  idPrefix,
   label = "Teléfono",
   defaultValue,
   errors,
@@ -26,6 +27,8 @@ export default function PhoneField({
   hint = PHONE_HINT,
 }: {
   name?: string;
+  /** Prefijo de los ids cuando hay varios formularios iguales en la pagina. */
+  idPrefix?: string;
   label?: string;
   /** E.164 guardado, para precargar. */
   defaultValue?: string;
@@ -42,7 +45,7 @@ export default function PhoneField({
     initial ? formatNational(initial.dial, initial.national) : "",
   );
   const digits = text.replace(/\D/g, "");
-  const id = `${name}-national`;
+  const id = `${idPrefix ?? name}-national`;
   const error = errors?.[0];
 
   return (
@@ -53,7 +56,7 @@ export default function PhoneField({
       <input type="hidden" name={name} value={digits ? `+${country.dial}${digits}` : ""} />
       <div className="flex gap-2">
         <Listbox
-          id={`${name}-country`}
+          id={`${idPrefix ?? name}-country`}
           variant="field"
           label="Código de país"
           value={code}

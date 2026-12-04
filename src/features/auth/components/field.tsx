@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { inputClass } from "@/shared/components/ui/input-class";
 
-type FieldProps = Omit<ComponentProps<"input">, "id" | "name"> & {
+type FieldProps = Omit<ComponentProps<"input">, "name"> & {
   name: string;
   label: string;
   hint?: string;
@@ -13,6 +13,7 @@ type FieldProps = Omit<ComponentProps<"input">, "id" | "name"> & {
 };
 
 export default function Field({
+  id,
   name,
   label,
   hint,
@@ -22,15 +23,17 @@ export default function Field({
   className,
   ...input
 }: FieldProps) {
-  const hintId = `${name}-hint`;
-  const errorId = `${name}-error`;
+  // `id` permite varias instancias del mismo formulario en una pagina sin ids repetidos.
+  const fieldId = id ?? name;
+  const hintId = `${fieldId}-hint`;
+  const errorId = `${fieldId}-error`;
   const describedBy = [hint ? hintId : null, errors?.length ? errorId : null]
     .filter(Boolean)
     .join(" ");
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={fieldId} className="text-sm font-medium">
         {label}
       </label>
       <div className="relative">
@@ -43,7 +46,7 @@ export default function Field({
           </span>
         ) : null}
         <input
-          id={name}
+          id={fieldId}
           name={name}
           aria-invalid={errors?.length ? true : undefined}
           aria-describedby={describedBy || undefined}

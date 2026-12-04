@@ -12,6 +12,7 @@ import {
   LuLayoutDashboard,
   LuInbox,
   LuLifeBuoy,
+  LuBadgeCheck,
   LuShieldCheck,
   LuUserCog,
   LuUsers,
@@ -25,6 +26,7 @@ const ICONS: Record<string, IconType> = {
   "/panel/contenidos": LuFileText,
   "/panel/actividad": LuActivity,
   "/panel/usuarios": LuUserCog,
+  "/panel/equipo": LuBadgeCheck,
   "/panel/roles": LuShieldCheck,
   "/panel/soporte": LuLifeBuoy,
 };

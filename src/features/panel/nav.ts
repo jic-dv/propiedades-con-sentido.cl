@@ -27,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/panel/contenidos", label: "Contenidos", anyOf: ["cms.manage"] },
   { href: "/panel/actividad", label: "Actividad" },
   { href: "/panel/usuarios", label: "Usuarios", anyOf: ["users.read"] },
+  { href: "/panel/equipo", label: "Equipo", anyOf: ["users.manage"] },
   { href: "/panel/roles", label: "Roles y permisos", anyOf: ["roles.manage"] },
   { href: "/panel/soporte", label: "Soporte", anyOf: ["support.create", "support.manage"] },
 ];

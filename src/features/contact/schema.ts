@@ -20,6 +20,12 @@ export const contactSchema = z
       .trim()
       .transform((v) => (v === "" ? null : v))
       .pipe(z.uuid().nullable()),
+    executiveId: z
+      .string()
+      .trim()
+      .default("")
+      .transform((v) => (v === "" ? null : v))
+      .pipe(z.uuid().nullable()),
     consent: z.literal("on", "Debes aceptar para poder contactarte"),
   })
   // Una consulta por una propiedad llega a la bandeja del ejecutivo: necesita nombre, correo y telefono.
@@ -36,6 +42,7 @@ export const CONTACT_FIELDS = [
   "phone",
   "message",
   "propertyId",
+  "executiveId",
   "consent",
 ] as const;
 

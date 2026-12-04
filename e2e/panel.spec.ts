@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, makePng } from "./helpers";
+import { login, makePng, waitForCaptcha } from "./helpers";
 import { SEED_PROPERTY_SLUG, USERS } from "./users";
 
 test.describe("sin sesion", () => {
@@ -76,6 +76,10 @@ test.describe("ejecutivo", () => {
     await page.goto("/panel/solicitudes-contacto");
     const nav = page.getByRole("navigation", { name: "Principal" });
     const markAll = page.getByRole("button", { name: /Marcar todos como leídos/ });
+    // La lista llega en streaming: se espera a que haya mensajes antes de decidir si hay algo por marcar.
+    await expect(
+      page.getByRole("button", { name: /^Más opciones del mensaje/ }).first(),
+    ).toBeVisible();
     if (await markAll.isVisible()) {
       await markAll.click();
       await expect(page.getByText(/mensajes? marcados? como leídos?/).first()).toBeVisible();
@@ -378,7 +382,7 @@ test.describe("superadmin", () => {
       .click();
     await expect(page.locator("form img").first()).toBeVisible();
     await page.getByRole("button", { name: "Rol" }).click();
-    await page.getByRole("option", { name: "Ejecutivo" }).click();
+    await page.getByRole("option", { name: "Ejecutivo", exact: true }).click();
     await page.getByRole("button", { name: "Escribirla" }).click();
     await page.getByLabel("Contraseña del usuario").fill(password);
     await page.getByRole("button", { name: "Crear usuario", exact: true }).click();
@@ -402,6 +406,85 @@ test.describe("superadmin", () => {
     await page.getByLabel("Entiendo que esta acción no se puede deshacer.").check();
     await page.getByRole("button", { name: "Eliminar usuario" }).click();
     await expect(page.getByText("Usuario eliminado.")).toBeVisible();
+  });
+
+  test("el equipo se administra desde el panel y se publica solo con datos profesionales", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.goto("/panel/equipo");
+    const openTeamList = async () => {
+      await page.goto("/panel/equipo");
+      // La lista llega en streaming: se espera a que muestre la tabla o el aviso de vacio antes de contar.
+      await expect(
+        page.getByRole("table").or(page.getByText(/Aún no hay ejecutivos/)),
+      ).toBeVisible();
+    };
+    const removeIfListed = async () => {
+      await openTeamList();
+      const row = page.getByRole("link", { name: "Carlos Ejecutivo" });
+      if (await row.count()) {
+        await row.click();
+        await page.getByRole("button", { name: "Retirar del equipo" }).click();
+        await expect(page.getByText("Ejecutivo retirado del equipo.")).toBeVisible();
+      }
+    };
+    await removeIfListed();
+    try {
+      await page.goto("/");
+      await expect(page.locator("#equipo")).toHaveCount(0);
+
+      // Alta: las comunas se validan contra el catalogo de Chile.
+      await page.goto("/panel/equipo/nuevo");
+      await page.getByRole("button", { name: "Persona" }).click();
+      await page.getByRole("option", { name: /Carlos Ejecutivo/ }).click();
+      await page.getByLabel("Comunas donde trabaja").fill("Providencia, Narnia");
+      await page.getByLabel("Correo institucional").fill("carlos@propiedadesconsentido.cl");
+      await page.getByRole("button", { name: "Agregar al equipo" }).click();
+      await expect(page.getByText("No reconocemos: Narnia")).toBeVisible();
+      await page.getByLabel("Comunas donde trabaja").fill("providencia, Las Condes");
+      await page.getByLabel("Código de identificación").fill("pcs-e2e1");
+      await page.getByRole("button", { name: "Agregar al equipo" }).click();
+      await expect(page).toHaveURL(/\/panel\/equipo/);
+      await expect(page.getByText("Ejecutivo agregado al equipo.")).toBeVisible();
+      await expect(page.getByText("PCS-E2E1")).toBeVisible();
+
+      // En la web: foto/iniciales, cargo, badge, comunas, codigo y correo institucional. Nada personal.
+      await page.goto("/");
+      const card = page.locator("#equipo").getByRole("article", { name: "Carlos Ejecutivo" });
+      await expect(
+        page.locator("#equipo").getByRole("heading", { name: "Nuestro equipo" }),
+      ).toBeVisible();
+      await expect(card.getByText("Ejecutiva verificada")).toBeVisible();
+      await expect(card.getByText("Providencia, Las Condes")).toBeVisible();
+      await expect(card.getByText("PCS-E2E1")).toBeVisible();
+      await expect(
+        card.getByRole("link", { name: "carlos@propiedadesconsentido.cl" }),
+      ).toBeVisible();
+      await expect(card).not.toContainText("corredor@example.com");
+      await expect(card).not.toContainText("+56");
+
+      // Escribirle por la plataforma: el mensaje llega a su bandeja.
+      await card.getByRole("button", { name: /Escribirle/ }).click();
+      const dialog = page.getByRole("dialog", { name: /Escríbele a Carlos Ejecutivo/ });
+      const form = dialog.locator("form");
+      await form.getByLabel("Nombre").fill("Persona del equipo");
+      await form.getByLabel("Correo").fill(`equipo+${Date.now()}@example.com`);
+      await form.getByLabel("Mensaje").fill("Quiero conversar sobre vender mi casa.");
+      await form.getByRole("checkbox").check();
+      await waitForCaptcha(page, "[role=dialog] form");
+      await form.getByRole("button", { name: "Enviar mensaje" }).click();
+      await expect(dialog.getByRole("status")).toContainText("Gracias");
+
+      // Retirarlo lo saca de la web.
+      await removeIfListed();
+      await openTeamList();
+      await expect(page.getByRole("link", { name: "Carlos Ejecutivo" })).toHaveCount(0);
+      await page.goto("/");
+      await expect(page.locator("#equipo")).toHaveCount(0);
+    } finally {
+      await removeIfListed();
+    }
   });
 
   test("ve estadisticas globales y la administracion", async ({ page }) => {

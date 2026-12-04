@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import type { IconType } from "react-icons";
 import { FaWhatsapp } from "react-icons/fa6";
 import {
@@ -20,6 +21,7 @@ import JsonLd from "@/features/public/json-ld";
 import { Reveal, RevealItem } from "@/features/public/motion/reveal";
 import OperationStrip from "@/features/public/operation-strip";
 import PropertyExplorer from "@/features/public/property-explorer";
+import TeamSection from "@/features/team/team-section";
 import PublicShell from "@/features/public/public-shell";
 import { getSection, listPublishedProperties } from "@/features/public/queries";
 import Specialties from "@/features/public/specialty";
@@ -454,6 +456,11 @@ export default async function Page() {
             </div>
           </section>
         ) : null}
+
+        {/* NUESTRO EQUIPO */}
+        <Suspense fallback={null}>
+          <TeamSection />
+        </Suspense>
 
         {/* CONTACTO */}
         {contact.visible ? (

@@ -14,6 +14,8 @@ const FLASH: Record<string, { tone: ToastTone; message: string }> = {
   },
   "cliente-eliminado": { tone: "success", message: "Cliente eliminado." },
   "cliente-creado": { tone: "success", message: "Cliente creado." },
+  "equipo-agregado": { tone: "success", message: "Ejecutivo agregado al equipo." },
+  "equipo-retirado": { tone: "success", message: "Ejecutivo retirado del equipo." },
 };
 
 /** Muestra el aviso del parametro `mensaje` y lo quita de la URL para que no se repita al recargar. */

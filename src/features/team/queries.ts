@@ -1,0 +1,98 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import type { TeamTitle } from "./constants";
+
+export type PublicTeamMember = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  avatarKey: string | null;
+  title: TeamTitle;
+  communes: string[];
+  code: string;
+  email: string | null;
+  form: boolean;
+};
+
+/**
+ * Equipo visible en la web. Se lee en el servidor con la clave de servicio y solo con las columnas
+ * autorizadas: jamas el telefono ni el correo personal. Solo cuentas activas y verificadas.
+ */
+export async function listPublicTeam(): Promise<PublicTeamMember[]> {
+  // Sin cache: se consulta en cada visita (dentro de Suspense) para que retirar o agregar a alguien se vea al instante.
+  const { data } = await createAdminClient()
+    .from("profiles")
+    .select(
+      "id, first_name, last_name, avatar_key, team_title, team_communes, team_code, team_email, team_form",
+    )
+    .eq("status", "active")
+    .not("team_verified_at", "is", null)
+    .order("team_position", { ascending: true })
+    .order("first_name", { ascending: true });
+  return (data ?? []).flatMap((p) =>
+    p.team_title && p.team_code
+      ? [
+          {
+            id: p.id,
+            firstName: p.first_name,
+            lastName: p.last_name,
+            avatarKey: p.avatar_key,
+            title: p.team_title as TeamTitle,
+            communes: p.team_communes,
+            code: p.team_code,
+            email: p.team_email,
+            form: p.team_form,
+          },
+        ]
+      : [],
+  );
+}
+
+const ADMIN_SELECT =
+  "id, first_name, last_name, email, avatar_key, status, team_verified_at, team_title, team_communes, team_code, team_email, team_form, team_position";
+
+export async function listTeamMembers(f: { q?: string; page: number; size: number }) {
+  const supabase = await createClient();
+  let query = supabase
+    .from("profiles")
+    .select(ADMIN_SELECT, { count: "exact" })
+    .not("team_verified_at", "is", null)
+    .order("team_position", { ascending: true })
+    .order("first_name", { ascending: true })
+    .range((f.page - 1) * f.size, f.page * f.size - 1);
+  if (f.q) {
+    query = query.or(
+      `first_name.ilike.%${f.q}%,last_name.ilike.%${f.q}%,team_code.ilike.%${f.q}%,team_email.ilike.%${f.q}%`,
+    );
+  }
+  const { data, count } = await query;
+  return { rows: data ?? [], count: count ?? 0 };
+}
+
+export type TeamMemberRow = Awaited<ReturnType<typeof listTeamMembers>>["rows"][number];
+
+export async function getTeamMember(id: string) {
+  const { data } = await (
+    await createClient()
+  )
+    .from("profiles")
+    .select(ADMIN_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+  return data;
+}
+
+/** Usuarios activos que aun no estan en el equipo: candidatos para agregar. */
+export async function listCandidates() {
+  const { data } = await (
+    await createClient()
+  )
+    .from("profiles")
+    .select("id, first_name, last_name, email")
+    .eq("status", "active")
+    .is("team_verified_at", null)
+    .order("first_name", { ascending: true })
+    .limit(500);
+  return data ?? [];
+}

@@ -14,6 +14,7 @@ describe("contactSchema", () => {
     const r = contactSchema.parse(base);
     expect(r.phone).toBeNull();
     expect(r.propertyId).toBeNull();
+    expect(r.executiveId).toBeNull();
   });
   it("exige consentimiento explicito", () => {
     expect(contactSchema.safeParse({ ...base, consent: "" }).success).toBe(false);
