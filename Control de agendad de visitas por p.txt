@@ -1,0 +1,33 @@
+
+Desarrolla el modulo de Agenda de visitas.
+Se trata que sera una opcion en el apartado derecho del detalle de la propiedad, por debajo de "Contactar ejecutivo/a". Este boton abrira un modal donde se listaran las fechas disponibles establecidas por el corredor. Es decir el corredor puede administrar sus propios dias y horas para hacer publico esta calendario. El cliente selecciona una fecha y hora establecida libre por el ejecutivo y se envia, este llegara a un apartado de mensajes llamado "Agenda de visitas". Se listara todo el detalle de esa orden Hora Fecha, quien la emitio, el detalle de esa propiedad de la orden, etc. Ojo que el administrador Tambien puede intervedir en el control de ordendes de visita de cada corredor. Puede crear y gestionar el calendario Tambien. Debe ser un calendario de maximo un mes y luego se tiene que volver a crear. Pero que pasa si una hora de orden de visita de ese dia es tomada por un cliente, otro cliente deberia verla en el calnedario publico como que ya fue tomada, o solamente mostra las fecha y horas habiles. Complementa esta idea y referenciate de portales que tengan esta accion. Mejorandola y que sea consistente en datos y almacenado. (PROCESO)
+
+El perfil mostrar indicadores el valor de la UF  y dolar diaria. (PROCESO)
+
+Blog de interes mediante links por medio del administrador. Carga de documentos y video.
+Dejar mas cuadrada la imagen en el formato Lista. (Enviar captura)
+Borde a las fotos del color fuxia
+
+Las microcards por debajo del carrusel y detalle del carrusel mas grandes (todo en mayuscula) y el numero en color fuxia y verdes
+
+Definir 3 propuesta para el sidebar del CRM
+Crear orden de visita de una propiedad. 
+Crear ficha de la propiedad con logos y colores.
+Contrato de exclusividad en la carga de archivos de ventas y arriendo y carta canje. 
+Meterle mas fuxia a los elementos
+Agrandar las letras del dashboard y las letras de los dashboard mas azules oscuros
+Probar con un gris en el sidebar, jugar con los colores del logo.
+PARA LOS MENSJAE DEL ADMIN COLO FUXIA Y EL EJECUTIVO VERDE, PARA EL NOMBRE DEL MENSAJE
+Limitar las propiedades a 50 con 30 imagenes cada una.
+El color de texto de las cards de las propoiedades en el panle con color negro.
+Gris grafito para todas las propiedades y agrandar las letras. Manejar en colo gris oscuro todas las tarjetas de propeidades tanto publico como CRM.
+Quitar el input de telefono al ejecutivo. Para que no lo actualize. Poner contacto a la brevedad. 
+@importantes que al contactarse por WhatsApp le llehue un respaldo a la duena.
+EN el estatus de la propiedad utilizar le verde del logo
+ Superficie total constuida. En tipo de operacion "Arriendo con administracion" y liego un input donde se ingrese el % del arriendo con admin, este sera un valor numerico. Crear un input de tipo check que diga "COn eclusividada".
+Dejar maximo 30 Imágenes.
+En el asunto darle una lista de opciones. 
+El chatbot deberia tener un segmento de notificaciones.
+Debajo dle logo poner "Corredora boutique" en todos los logos
+Hacer videos para corredore y admin
+
