@@ -491,6 +491,8 @@ test.describe("superadmin", () => {
     await page.goto("/panel");
     await expect(page.getByText("Resumen de toda la plataforma.")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Principal" });
+    await nav.getByRole("button", { name: "Administración" }).click();
+    await nav.getByRole("button", { name: "Sitio web" }).click();
     for (const name of ["Usuarios", "Roles y permisos", "Contenidos"]) {
       await expect(nav.getByRole("link", { name })).toBeVisible();
     }

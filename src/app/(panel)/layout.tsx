@@ -20,9 +20,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const newRequests = seesRequests ? await countNewRequests({ all, userId: user.id }) : 0;
   const newVisits = seesRequests ? await countUnreadVisits({ all, userId: user.id }) : 0;
   const items = NAV_ITEMS.filter((i) => !i.anyOf || i.anyOf.some((p) => can(user, p))).map(
-    ({ href, label }) => ({
+    ({ href, label, group }) => ({
       href,
       label,
+      group,
       badge:
         href === "/panel/solicitudes-contacto"
           ? newRequests

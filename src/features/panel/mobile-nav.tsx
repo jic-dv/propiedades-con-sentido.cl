@@ -8,12 +8,12 @@ import { useEffect, useState } from "react";
 import { LuLogOut, LuMenu, LuX } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
 import BrandLogo from "@/features/public/brand-logo";
-import PanelNav from "./panel-nav";
+import PanelNav, { type NavLinkItem } from "./panel-nav";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 type Props = {
-  items: { href: string; label: string; badge?: number }[];
+  items: NavLinkItem[];
   name: string;
   role: string;
   firstName: string;

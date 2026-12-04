@@ -6,7 +6,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import { LuLogOut, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
 import BrandLogo, { BrandMark } from "@/features/public/brand-logo";
-import PanelNav from "./panel-nav";
+import PanelNav, { type NavLinkItem } from "./panel-nav";
 
 const KEY = "panel-sidebar-collapsed";
 const EVENT = "panel-sidebar-change";
@@ -45,7 +45,7 @@ export default function Sidebar({
   lastName,
   avatarKey,
 }: {
-  items: { href: string; label: string; badge?: number }[];
+  items: NavLinkItem[];
   name: string;
   role: string;
   firstName: string;
