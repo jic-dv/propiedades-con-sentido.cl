@@ -39,6 +39,9 @@ jobs:
       # Claves de prueba publicas de Cloudflare Turnstile (siempre aprueban). No son secretos.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
       TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      # Supabase Auth local verifica el captcha con este secreto (config.jsonc lo lee de la variable de entorno;
+      # en local viene de supabase/.env, que no se sube). Es la clave de prueba publica: siempre aprueba.
+      SUPABASE_AUTH_CAPTCHA_SECRET: 1x0000000000000000000000000000000AA
       STORAGE_REGION: local
       STORAGE_BUCKET: propiedades
     steps:
