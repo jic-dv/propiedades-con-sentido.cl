@@ -102,21 +102,27 @@ function Booking({
 
       <fieldset className="flex flex-col gap-2.5">
         <legend className="text-ink mb-2 text-sm font-medium">1. Elige el día</legend>
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label="Días">
+        <div
+          className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6"
+          role="group"
+          aria-label="Días"
+        >
           {days.map((d) => {
             const full = d.free.length === 0;
             const on = d.date === day;
+            const [wd, num, mon] = dayLabel(d.date).replace(",", "").split(" ");
             return (
               <button
                 key={d.date}
                 type="button"
                 disabled={full}
                 aria-pressed={on}
+                aria-label={`${dayLabel(d.date, "long")}, ${full ? "completo" : `${d.free.length} horarios libres`}`}
                 onClick={() => {
                   setDay(d.date);
                   setSlotId("");
                 }}
-                className={`flex min-h-16 w-24 shrink-0 flex-col items-center justify-center rounded-2xl border px-2 text-sm transition-colors ${
+                className={`flex min-h-16 flex-col items-center justify-center rounded-xl border px-1 py-1.5 transition-colors ${
                   on
                     ? "border-brand-blue bg-brand-blue text-white"
                     : full
@@ -124,9 +130,12 @@ function Booking({
                       : "border-line hover:border-brand-blue/50 bg-white"
                 }`}
               >
-                <span className="font-semibold capitalize">{dayLabel(d.date)}</span>
-                <span className={`text-xs ${on ? "text-white/85" : "text-muted"}`}>
-                  {full ? "Completo" : `${d.free.length} libre${d.free.length === 1 ? "" : "s"}`}
+                <span className="text-xs capitalize">{wd}</span>
+                <span className="text-lg leading-tight font-semibold tabular-nums">{num}</span>
+                <span
+                  className={`text-[0.68rem] capitalize ${on ? "text-white/85" : "text-muted"}`}
+                >
+                  {full ? "Completo" : mon}
                 </span>
               </button>
             );
@@ -141,22 +150,34 @@ function Booking({
             ({dayLabel(current.date, "long")})
           </span>
         </legend>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="group" aria-label="Horas">
-          {current.free.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={s.id === slotId}
-              onClick={() => setSlotId(s.id)}
-              className={`min-h-11 rounded-xl border px-2 text-sm font-medium tabular-nums transition-colors ${
-                s.id === slotId
-                  ? "border-brand-blue bg-brand-blue text-white"
-                  : "border-line hover:border-brand-blue/50 bg-white"
-              }`}
-            >
-              {s.time}
-            </button>
-          ))}
+        <div className="flex flex-col gap-3" role="group" aria-label="Horas">
+          {[
+            { label: "Mañana", items: current.free.filter((s) => s.time < "13:00") },
+            { label: "Tarde", items: current.free.filter((s) => s.time >= "13:00") },
+          ]
+            .filter((g) => g.items.length > 0)
+            .map((g) => (
+              <div key={g.label} className="flex flex-col gap-1.5">
+                <p className="text-muted text-xs font-medium tracking-wide uppercase">{g.label}</p>
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                  {g.items.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-pressed={s.id === slotId}
+                      onClick={() => setSlotId(s.id)}
+                      className={`min-h-10 rounded-lg border px-1 text-sm font-medium tabular-nums transition-colors ${
+                        s.id === slotId
+                          ? "border-brand-blue bg-brand-blue text-white"
+                          : "border-line hover:border-brand-blue/50 bg-white"
+                      }`}
+                    >
+                      {s.time}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
         </div>
         {current.taken > 0 ? (
           <p className="text-muted text-xs">

@@ -92,8 +92,12 @@ export default function Modal({
                 <LuX aria-hidden="true" className="size-4" />
               </button>
             </header>
-            <div className="flex flex-col gap-4 overflow-y-auto p-5 [&_[data-sticky]]:-mx-5 [&_[data-sticky]]:-mb-5 [&_[data-sticky]]:px-5 [&_[data-sticky]]:pb-4">
-              {children}
+            {/* Sin relleno inferior en el area con scroll: asi la barra de acciones (data-sticky) queda pegada al borde
+                del dialogo y el contenido no se asoma por debajo. El relleno va en el contenedor interior. */}
+            <div className="overflow-y-auto px-5 pt-5">
+              <div className="flex flex-col gap-4 pb-5 [&_[data-sticky]]:-mx-5 [&_[data-sticky]]:-mb-5 [&_[data-sticky]]:px-5 [&_[data-sticky]]:pb-4">
+                {children}
+              </div>
             </div>
           </motion.div>
         </motion.div>
