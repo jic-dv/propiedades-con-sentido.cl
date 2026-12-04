@@ -13,12 +13,15 @@ export default function TopBar({
   firstName,
   lastName,
   avatarKey,
+  indicators,
 }: {
   name: string;
   role: string;
   firstName: string;
   lastName: string;
   avatarKey: string | null;
+  /** UF y dolar del dia, a la izquierda del perfil. */
+  indicators?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -42,6 +45,7 @@ export default function TopBar({
 
   return (
     <header className="border-line sticky top-0 z-20 hidden items-center justify-end border-b bg-white/90 px-8 py-2.5 backdrop-blur lg:flex print:hidden">
+      {indicators}
       <div ref={root} className="relative">
         <button
           type="button"
