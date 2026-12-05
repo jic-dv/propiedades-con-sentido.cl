@@ -293,7 +293,7 @@ export default function VisitDialog({ propertyId }: { propertyId: string }) {
         type="button"
         onClick={openDialog}
         aria-haspopup="dialog"
-        className="border-pcs-orange bg-pcs-orange inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-5 text-sm font-semibold text-white shadow-md transition-colors hover:border-[#d96f10] hover:bg-[#d96f10]"
+        className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-[#f3821d] bg-[#f3821d] px-5 text-sm font-semibold text-white shadow-md transition-colors hover:border-[#d96f10] hover:bg-[#d96f10]"
       >
         <LuCalendarCheck aria-hidden="true" className="icon-hover size-4" />
         Agendar visita
