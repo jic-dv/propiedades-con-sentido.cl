@@ -10,7 +10,7 @@ create temp table _seed_props as select count(*)::int as n from public.propertie
 grant select on _seed_props to authenticated;
 create temp table _seed_clients as select count(*)::int as n from public.clients;
 grant select on _seed_clients to authenticated;
-create temp table _seed_pub as select (select count(*)::int from public.properties where status = 'publicada' and deleted_at is null) as props, (select count(*)::int from public.public_brokers) as brokers;
+create temp table _seed_pub as select (select count(*)::int from public.properties where status = 'publicada' and deleted_at is null) as props, (select count(*)::int from public.public_brokers pb join public.profiles pr on pr.id = pb.id where pr.email <> 'admin@example.com') as brokers;
 grant select on _seed_pub to anon, authenticated;
 
 -- Usuarios sinteticos. El rol "superadmin" en metadata NO debe tener efecto.
@@ -243,6 +243,8 @@ reset role;
 
 -- Rol de administrador bloqueado: no baja de rol aunque quien lo cambie tenga permiso.
 reset role;
+-- Preparacion como postgres: sin sesion de usuario, para que el trigger de cambios de rol no aplique.
+select set_config('request.jwt.claims', '', true);
 update public.profiles set role_id = (select id from public.roles where key = 'superadmin'), status = 'active' where id = '00000000-0000-0000-0000-0000000000b1';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
