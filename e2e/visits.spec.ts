@@ -24,9 +24,12 @@ test.describe("agenda de visitas", () => {
     await page.getByLabel("Desde", { exact: true }).fill(dayFromNow(2));
     await page.getByLabel("Hasta", { exact: true }).fill(dayFromNow(4));
     for (const d of ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]) {
-      await page
-        .getByRole("checkbox", { name: new RegExp(`^${d}`) })
-        .setChecked(true, { force: true });
+      // Se hace clic en la etiqueta visible, como un usuario real (el input real esta oculto).
+      const box = page.getByRole("checkbox", { name: new RegExp(`^${d}`) });
+      if (!(await box.isChecked())) {
+        await page.locator("label").filter({ has: box }).click();
+      }
+      await expect(box).toBeChecked();
     }
     await page.getByLabel("Desde las").fill("09:00");
     await page.getByLabel("Hasta las").fill("11:00");

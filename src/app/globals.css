@@ -18,7 +18,7 @@
   /* Colores fijos pedidos: fucsia (bordes de fotos, mensajes del admin) y verde (estados correctos). */
   --color-pcs-pink: #ed2690;
   --color-pcs-green: #47a83e;
-  --color-pcs-orange: #ed7f1c;
+  --color-pcs-orange: #f3821d;
   --color-danger: oklch(0.45 0.16 25);
   --color-danger-soft: oklch(0.95 0.03 25);
   --color-ok: oklch(0.42 0.09 150);
