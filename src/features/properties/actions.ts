@@ -15,7 +15,12 @@ import { issuesByPath, propertyPayloadSchema } from "./payload";
 const GENERIC = "No se pudo guardar. Inténtalo de nuevo.";
 const REVIEW = "Revisa los datos marcados en rojo.";
 
-function dbMessage(error: { code?: string }): string {
+const PROPERTY_LIMIT = 50;
+const LIMIT_MESSAGE = `El número máximo de propiedades de este plan es de ${PROPERTY_LIMIT}. Comunícate con el administrador a través de Soporte.`;
+const SUPPORT_LINK = { label: "Ir a Soporte", href: "/panel/soporte/nuevo" } as const;
+
+function dbMessage(error: { code?: string; message?: string }): string {
+  if (error.message?.includes("LIMIT_PROPERTIES")) return LIMIT_MESSAGE;
   if (error.code === "42501")
     return "No tienes permiso para esta operación (por ejemplo, publicar).";
   if (error.code === "23514") return "Algún dato no cumple las reglas de la propiedad.";
@@ -96,13 +101,23 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
     propertyId = id.data;
   } else {
     // El sufijo aleatorio evita colisiones entre titulos iguales sin consultar antes (sin carrera).
+    const { count } = await supabase
+      .from("properties")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null);
+    if ((count ?? 0) >= PROPERTY_LIMIT) {
+      return { ok: false, message: LIMIT_MESSAGE, link: SUPPORT_LINK };
+    }
     const slug = `${slugify(payload.main.title) || "propiedad"}-${randomBytes(3).toString("hex")}`;
     const { data, error } = await supabase
       .from("properties")
       .insert({ ...row, slug, owner_id: user.id })
       .select("id")
       .single();
-    if (error || !data) return { ok: false, message: dbMessage(error ?? {}) };
+    if (error || !data) {
+      const limit = error?.message?.includes("LIMIT_PROPERTIES");
+      return { ok: false, message: dbMessage(error ?? {}), link: limit ? SUPPORT_LINK : undefined };
+    }
     propertyId = data.id;
   }
 

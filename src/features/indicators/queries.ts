@@ -13,21 +13,50 @@ export type Indicators = {
   dollar: { value: number; date: string };
 };
 
-export async function getIndicators(): Promise<Indicators | null> {
+const backup = z.object({
+  status: z.literal("success"),
+  data: z.object({ value: z.number().positive(), date: z.string() }),
+});
+
+async function fromMindicador(): Promise<Indicators> {
+  const res = await fetch("https://mindicador.cl/api", { signal: AbortSignal.timeout(4000) });
+  if (!res.ok) throw new Error(`mindicador ${res.status}`);
+  const data = response.parse(await res.json());
+  return {
+    uf: { value: data.uf.valor, date: data.uf.fecha },
+    dollar: { value: data.dolar.valor, date: data.dolar.fecha },
+  };
+}
+
+/** Respaldo cuando mindicador.cl no responde: mismos valores oficiales desde otra fuente. */
+async function fromBoostr(): Promise<Indicators> {
+  const get = async (name: "uf" | "dolar") => {
+    const res = await fetch(`https://api.boostr.cl/economy/indicator/${name}.json`, {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) throw new Error(`boostr ${res.status}`);
+    return backup.parse(await res.json()).data;
+  };
+  const [uf, dollar] = await Promise.all([get("uf"), get("dolar")]);
+  return { uf, dollar };
+}
+
+/** Lanza ante cualquier falla: asi un error nunca queda guardado en cache (solo se guardan respuestas buenas). */
+async function fetchIndicators(): Promise<Indicators> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
   try {
-    const res = await fetch("https://mindicador.cl/api", {
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) return null;
-    const data = response.parse(await res.json());
-    return {
-      uf: { value: data.uf.valor, date: data.uf.fecha },
-      dollar: { value: data.dolar.valor, date: data.dolar.fecha },
-    };
+    return await fromMindicador();
   } catch {
-    // Sin conexion o formato inesperado: la barra simplemente no muestra los valores.
+    return await fromBoostr();
+  }
+}
+
+export async function getIndicators(): Promise<Indicators | null> {
+  try {
+    return await fetchIndicators();
+  } catch {
+    // Ninguna fuente responde: la barra no muestra los valores y la proxima visita vuelve a intentarlo.
     return null;
   }
 }

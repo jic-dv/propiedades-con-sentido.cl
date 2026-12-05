@@ -12,16 +12,18 @@ export default function FormMessage({
   message,
   tone,
   signal,
+  link,
 }: {
   ok: boolean;
   message?: string;
   tone?: ToastTone;
   signal?: unknown;
+  link?: { label: string; href: string };
 }) {
   const { notify } = useToast();
   useEffect(() => {
     if (!message) return;
-    notify({ tone: tone ?? (ok ? "success" : "error"), message });
-  }, [message, ok, tone, signal, notify]);
+    notify({ tone: tone ?? (ok ? "success" : "error"), message, link });
+  }, [message, ok, tone, signal, link, notify]);
   return null;
 }

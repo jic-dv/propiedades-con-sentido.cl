@@ -2,12 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { USERS } from "./users";
 
-const THEMES = [
+// `white`: texto blanco por decision de marca (verde, fucsia y naranja); no se mide el contraste, se exige el blanco.
+const THEMES: { label: string; bg: string; white?: boolean }[] = [
   { label: "Azul (por defecto)", bg: "rgb(0, 140, 233)" },
-  { label: "Verde", bg: "rgb(71, 168, 62)" },
-  { label: "Fucsia", bg: "rgb(237, 38, 144)" },
-  { label: "Naranja", bg: "rgb(243, 130, 29)" },
+  { label: "Verde", bg: "rgb(71, 168, 62)", white: true },
+  { label: "Fucsia", bg: "rgb(237, 38, 144)", white: true },
+  { label: "Gris claro", bg: "rgb(156, 163, 175)" },
+  { label: "Naranja", bg: "rgb(243, 130, 29)", white: true },
   { label: "Gris oscuro", bg: "rgb(55, 65, 81)" },
+  { label: "Carbón", bg: "rgb(31, 41, 55)" },
 ];
 
 for (const who of ["admin", "broker"] as const) {
@@ -30,6 +33,10 @@ for (const who of ["admin", "broker"] as const) {
       for (const t of THEMES) {
         await page.getByRole("radio", { name: t.label }).click();
         await expect(aside).toHaveCSS("background-color", t.bg);
+        if (t.white) {
+          await expect(aside).toHaveCSS("color", "rgb(255, 255, 255)");
+          continue;
+        }
         const results = await new AxeBuilder({ page })
           .include("aside[data-collapsed]")
           .withRules(["color-contrast"])
@@ -44,7 +51,7 @@ for (const who of ["admin", "broker"] as const) {
       await page.reload();
       await expect(page.locator("aside[data-collapsed]")).toHaveCSS(
         "background-color",
-        "rgb(55, 65, 81)",
+        "rgb(31, 41, 55)",
       );
       // Dejar el valor por defecto para no afectar otras pruebas.
       await context.clearCookies({ name: "pcs-sidebar-theme" });

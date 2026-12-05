@@ -23,7 +23,17 @@ export default function AvatarCropper({
   busy = false,
   onCancel,
   onConfirm,
+  size = AVATAR_SIZE_PX,
+  shape = "circle",
+  title = "Ajusta tu foto",
+  help,
 }: {
+  /** Lado del cuadrado de trabajo (px). */
+  size?: number;
+  /** "circle" muestra la mascara de avatar; "square" encuadra una foto cuadrada. */
+  shape?: "circle" | "square";
+  title?: string;
+  help?: string;
   bitmap: ImageBitmap | null;
   busy?: boolean;
   onCancel: () => void;
@@ -40,12 +50,12 @@ export default function AvatarCropper({
     setFraming(DEFAULT_FRAMING);
   }
 
-  const apply = (next: Framing) => bitmap && setFraming(clampFraming(bitmap, next));
+  const apply = (next: Framing) => bitmap && setFraming(clampFraming(bitmap, next, size));
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
-    if (ctx && bitmap) drawAvatar(ctx, bitmap, framing);
-  }, [bitmap, framing]);
+    if (ctx && bitmap) drawAvatar(ctx, bitmap, framing, size);
+  }, [bitmap, framing, size]);
 
   function onKey(e: React.KeyboardEvent) {
     const move: Record<string, [number, number]> = {
@@ -68,13 +78,16 @@ export default function AvatarCropper({
   }
 
   return (
-    <Modal open={bitmap !== null} onClose={onCancel} title="Ajusta tu foto" size="md">
+    <Modal open={bitmap !== null} onClose={onCancel} title={title} size="md">
       <p className="text-muted text-sm">
-        Arrastra para encuadrar y usa el zoom. Así se verá dentro del círculo.
+        {help ??
+          (shape === "circle"
+            ? "Arrastra para encuadrar y usa el zoom. Así se verá dentro del círculo."
+            : "Arrastra para encuadrar y usa el zoom. Así se verá dentro de la tarjeta cuadrada.")}
       </p>
       <div
         className="mx-auto"
-        style={{ width: AVATAR_SIZE_PX, height: AVATAR_SIZE_PX, maxWidth: "100%" }}
+        style={{ width: Math.min(size, 360), height: Math.min(size, 360), maxWidth: "100%" }}
       >
         <div
           role="group"
@@ -85,8 +98,8 @@ export default function AvatarCropper({
         >
           <canvas
             ref={canvas}
-            width={AVATAR_SIZE_PX}
-            height={AVATAR_SIZE_PX}
+            width={size}
+            height={size}
             data-testid="avatar-crop-canvas"
             className="size-full cursor-grab active:cursor-grabbing"
             onPointerDown={(e) => {
@@ -96,7 +109,7 @@ export default function AvatarCropper({
             onPointerMove={(e) => {
               const d = drag.current;
               if (!d) return;
-              const k = AVATAR_SIZE_PX / e.currentTarget.getBoundingClientRect().width;
+              const k = size / e.currentTarget.getBoundingClientRect().width;
               apply({
                 ...framing,
                 x: d.x + (e.clientX - d.px) * k,
@@ -106,11 +119,18 @@ export default function AvatarCropper({
             onPointerUp={() => (drag.current = null)}
             onPointerCancel={() => (drag.current = null)}
           />
-          {/* Mascara: oscurece lo que queda fuera del circulo del avatar. */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_999px_rgba(255,255,255,0.72)] ring-2 ring-white"
-          />
+          {/* Mascara: oscurece lo que queda fuera del circulo del avatar; la foto cuadrada se ve completa. */}
+          {shape === "circle" ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_999px_rgba(255,255,255,0.72)] ring-2 ring-white"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-white/80 ring-inset"
+            />
+          )}
         </div>
       </div>
       <div className="flex items-center gap-3">
@@ -138,7 +158,7 @@ export default function AvatarCropper({
         </button>
         <button
           type="button"
-          onClick={() => onConfirm(clampFraming(bitmap!, framing))}
+          onClick={() => onConfirm(clampFraming(bitmap!, framing, size))}
           disabled={busy || !bitmap}
           className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-white transition-colors disabled:opacity-60"
         >

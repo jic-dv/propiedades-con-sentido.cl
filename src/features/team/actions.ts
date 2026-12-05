@@ -2,8 +2,12 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/dal";
+import { isWebpHeader } from "@/lib/storage/keys";
+import { deleteObjects, putObject } from "@/lib/storage/s3";
+import { TEAM_PHOTO_MAX_BYTES, teamPhotoKey } from "@/lib/storage/team-photo";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
 import { matchCommunes, parseCommunes, teamTitles } from "./constants";
@@ -72,6 +76,50 @@ async function validate(raw: Record<string, string>) {
   };
 }
 
+type PhotoChange = { set: boolean; key: string | null; previous: string | null };
+
+/**
+ * La imagen del integrante llega ya recortada en cuadrado y reducida a WebP por el navegador. Aqui no se confia:
+ * se exige WebP real y el tope de tamano. Devuelve el cambio a guardar o un error de campo.
+ */
+async function preparePhoto(
+  userId: string,
+  formData: FormData,
+): Promise<{ ok: true; change: PhotoChange } | { ok: false; error: string }> {
+  const file = formData.get("photo");
+  const remove = formData.get("removePhoto") === "1";
+  const { data: current } = await (
+    await createClient()
+  )
+    .from("profiles")
+    .select("team_photo_key")
+    .eq("id", userId)
+    .maybeSingle();
+  const previous = current?.team_photo_key ?? null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > TEAM_PHOTO_MAX_BYTES)
+      return { ok: false, error: "La imagen es demasiado pesada." };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isWebpHeader(bytes)) return { ok: false, error: "El formato de la imagen no es válido." };
+    const key = teamPhotoKey(userId, randomUUID());
+    try {
+      await putObject(key, bytes, "image/webp");
+    } catch {
+      return { ok: false, error: "No se pudo subir la imagen. Inténtalo de nuevo." };
+    }
+    return { ok: true, change: { set: true, key, previous } };
+  }
+  if (remove && previous) return { ok: true, change: { set: true, key: null, previous } };
+  return { ok: true, change: { set: false, key: null, previous } };
+}
+
+/** Despues de guardar: si se reemplazo o quito la imagen, borra la anterior; si fallo, borra la nueva. */
+async function settlePhoto(change: PhotoChange, saved: boolean) {
+  if (!change.set) return;
+  const stale = saved ? change.previous : change.key;
+  if (stale) await deleteObjects([stale]).catch(() => undefined);
+}
+
 function done() {
   updateTag("cms");
   revalidatePath("/");
@@ -105,15 +153,29 @@ export async function addTeamMemberAction(_p: FormState, formData: FormData): Pr
   }
   const v = await validate(raw);
   if (!v.ok) return v.state;
+  const photo = await preparePhoto(userId.data, formData);
+  if (!photo.ok) {
+    return {
+      ok: false,
+      message: "Revisa los datos.",
+      fieldErrors: { photo: [photo.error] },
+      values: raw,
+    };
+  }
   const { data, error } = await (
     await createClient()
   )
     .from("profiles")
-    .update({ ...v.data, team_verified_at: new Date().toISOString() })
+    .update({
+      ...v.data,
+      ...(photo.change.set ? { team_photo_key: photo.change.key } : {}),
+      team_verified_at: new Date().toISOString(),
+    })
     .eq("id", userId.data)
     .eq("status", "active")
     .is("team_verified_at", null)
     .select("id");
+  await settlePhoto(photo.change, !error && Boolean(data?.length));
   if (error) return dbError(error, raw);
   if (!data?.length)
     return {
@@ -135,14 +197,24 @@ export async function updateTeamMemberAction(
   if (!userId.success) return { ok: false, message: "Solicitud no válida." };
   const v = await validate(raw);
   if (!v.ok) return v.state;
+  const photo = await preparePhoto(userId.data, formData);
+  if (!photo.ok) {
+    return {
+      ok: false,
+      message: "Revisa los datos.",
+      fieldErrors: { photo: [photo.error] },
+      values: raw,
+    };
+  }
   const { data, error } = await (
     await createClient()
   )
     .from("profiles")
-    .update(v.data)
+    .update({ ...v.data, ...(photo.change.set ? { team_photo_key: photo.change.key } : {}) })
     .eq("id", userId.data)
     .not("team_verified_at", "is", null)
     .select("id");
+  await settlePhoto(photo.change, !error && Boolean(data?.length));
   if (error) return dbError(error, raw);
   if (!data?.length)
     return { ok: false, message: "La persona ya no está en el equipo.", values: raw };

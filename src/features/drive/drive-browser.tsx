@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   LuChevronRight,
   LuDownload,
@@ -9,6 +9,7 @@ import {
   LuFolderOpen,
   LuFolderPlus,
   LuLayoutGrid,
+  LuLoader,
   LuPalette,
   LuPencil,
   LuRefreshCw,
@@ -127,6 +128,9 @@ export default function DriveBrowser({
   const router = useRouter();
   const { notify } = useToast();
   const [pending, startTransition] = useTransition();
+  // Tras una accion, la lista se vuelve a pedir al servidor: se mantiene el indicador hasta que lleguen los datos.
+  const [syncing, setSyncing] = useState(false);
+  const busy = pending || syncing;
   const [view, setView] = useState<View>(initialView);
   const [query, setQuery] = useState("");
   const [folderId, setFolderId] = useState<string | null>(null);
@@ -153,6 +157,22 @@ export default function DriveBrowser({
 
   const close = () => setDialog(null);
 
+  // Cuando llegan los datos nuevos del servidor, se quita el aviso de "Actualizando..." (sin efecto extra).
+  const [seen, setSeen] = useState({ folders, files });
+  if (seen.folders !== folders || seen.files !== files) {
+    setSeen({ folders, files });
+    setSyncing(false);
+  }
+  useEffect(() => {
+    if (!syncing) return;
+    const t = setTimeout(() => setSyncing(false), 10_000);
+    return () => clearTimeout(t);
+  }, [syncing]);
+  const refresh = () => {
+    setSyncing(true);
+    router.refresh();
+  };
+
   function run(fn: () => Promise<Result>, success?: string, then?: () => void) {
     startTransition(async () => {
       const r = await fn();
@@ -163,7 +183,7 @@ export default function DriveBrowser({
       if (success) notify({ tone: "success", message: success });
       close();
       then?.();
-      router.refresh();
+      refresh();
     });
   }
 
@@ -300,7 +320,7 @@ export default function DriveBrowser({
         finish(sentIds, "listo");
       }
     }
-    router.refresh();
+    refresh();
   }
 
   async function download(file: DriveFile) {
@@ -688,122 +708,135 @@ export default function DriveBrowser({
         </ul>
       ) : null}
 
-      {empty ? (
-        <p className="border-line text-muted rounded-2xl border border-dashed p-10 text-center">
-          {searching
-            ? "Nada coincide con tu búsqueda."
-            : current
-              ? "Esta carpeta está vacía."
-              : perms.create
-                ? "Aún no hay nada aquí. Crea una carpeta o sube un archivo; también puedes arrastrarlos a esta zona."
-                : "Aún no hay nada aquí."}
-        </p>
-      ) : view === "tabla" ? (
-        <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">{sectionLabel}</caption>
-            <thead className="bg-accent text-white">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Nombre
-                </th>
-                <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
-                  Propietario
-                </th>
-                <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">
-                  Fecha de modificación
-                </th>
-                <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
-                  Tamaño
-                </th>
-                <th scope="col" className="w-14 px-2 py-3">
-                  <span className="sr-only">Acciones</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const key = row.kind === "folder" ? `d-${row.folder.id}` : `f-${row.file.id}`;
-                const entity = row.kind === "folder" ? row.folder : row.file;
-                return (
-                  <tr
-                    key={key}
-                    {...rowProps(row)}
-                    className={`border-line border-t transition-colors ${
-                      row.kind === "folder" && overId === row.folder.id
-                        ? "bg-brand-blue/10"
-                        : "hover:bg-accent-soft/60"
-                    } ${dragId && dragId === (row.kind === "file" ? row.file.id : row.folder.id) ? "opacity-50" : ""}`}
-                  >
-                    <td
-                      className="px-4 py-2.5"
-                      style={{ paddingLeft: `${1 + row.depth * 1.75}rem` }}
+      <div className="relative" aria-busy={busy}>
+        {busy ? (
+          <div
+            role="status"
+            className="absolute inset-0 z-10 grid place-items-start justify-items-center rounded-2xl bg-white/70 pt-16 backdrop-blur-[1px]"
+          >
+            <span className="border-line shadow-soft text-ink inline-flex items-center gap-2.5 rounded-full border bg-white px-4 py-2 text-sm font-medium">
+              <LuLoader aria-hidden="true" className="text-brand-blue size-4 animate-spin" />
+              Actualizando...
+            </span>
+          </div>
+        ) : null}
+        {empty ? (
+          <p className="border-line text-muted rounded-2xl border border-dashed p-10 text-center">
+            {searching
+              ? "Nada coincide con tu búsqueda."
+              : current
+                ? "Esta carpeta está vacía."
+                : perms.create
+                  ? "Aún no hay nada aquí. Crea una carpeta o sube un archivo; también puedes arrastrarlos a esta zona."
+                  : "Aún no hay nada aquí."}
+          </p>
+        ) : view === "tabla" ? (
+          <div className="border-line shadow-card overflow-x-auto rounded-2xl border bg-white">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">{sectionLabel}</caption>
+              <thead className="bg-accent text-white">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Nombre
+                  </th>
+                  <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
+                    Propietario
+                  </th>
+                  <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">
+                    Fecha de modificación
+                  </th>
+                  <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
+                    Tamaño
+                  </th>
+                  <th scope="col" className="w-14 px-2 py-3">
+                    <span className="sr-only">Acciones</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => {
+                  const key = row.kind === "folder" ? `d-${row.folder.id}` : `f-${row.file.id}`;
+                  const entity = row.kind === "folder" ? row.folder : row.file;
+                  return (
+                    <tr
+                      key={key}
+                      {...rowProps(row)}
+                      className={`border-line border-t transition-colors ${
+                        row.kind === "folder" && overId === row.folder.id
+                          ? "bg-brand-blue/10"
+                          : "hover:bg-accent-soft/60"
+                      } ${dragId && dragId === (row.kind === "file" ? row.file.id : row.folder.id) ? "opacity-50" : ""}`}
                     >
-                      {nameButton(row)}
-                      {row.kind === "file" && row.folderName ? (
-                        <span className="text-muted ml-9 block text-xs">en {row.folderName}</span>
-                      ) : null}
-                    </td>
-                    <td className="text-muted hidden px-4 py-2.5 sm:table-cell">
-                      {entity.owner_name}
-                    </td>
-                    <td className="text-muted hidden px-4 py-2.5 whitespace-nowrap md:table-cell">
+                      <td
+                        className="px-4 py-2.5"
+                        style={{ paddingLeft: `${1 + row.depth * 1.75}rem` }}
+                      >
+                        {nameButton(row)}
+                        {row.kind === "file" && row.folderName ? (
+                          <span className="text-muted ml-9 block text-xs">en {row.folderName}</span>
+                        ) : null}
+                      </td>
+                      <td className="text-muted hidden px-4 py-2.5 sm:table-cell">
+                        {entity.owner_name}
+                      </td>
+                      <td className="text-muted hidden px-4 py-2.5 whitespace-nowrap md:table-cell">
+                        {dateFmt.format(new Date(entity.updated_at))}
+                      </td>
+                      <td className="text-muted hidden px-4 py-2.5 whitespace-nowrap sm:table-cell">
+                        {row.kind === "file" ? formatSize(row.file.size_bytes) : "—"}
+                      </td>
+                      <td className="px-2 py-1.5">{menuFor(row)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {rows.map((row) => {
+              const key = row.kind === "folder" ? `d-${row.folder.id}` : `f-${row.file.id}`;
+              const entity = row.kind === "folder" ? row.folder : row.file;
+              return (
+                <li
+                  key={key}
+                  {...rowProps(row)}
+                  className={`border-line shadow-card flex flex-col gap-3 rounded-2xl border bg-white p-3 transition-colors ${
+                    row.kind === "folder" && overId === row.folder.id
+                      ? "border-brand-blue bg-brand-blue/10"
+                      : ""
+                  } ${dragId && dragId === (row.kind === "file" ? row.file.id : row.folder.id) ? "opacity-50" : ""}`}
+                >
+                  <div className="flex items-start justify-between gap-1">
+                    <span className="bg-surface-2 grid size-14 place-items-center rounded-xl">
+                      {row.kind === "folder" ? (
+                        <FolderIcon color={row.folder.color} className="size-8" />
+                      ) : (
+                        <FileIcon ext={row.file.ext} className="size-8" />
+                      )}
+                    </span>
+                    {menuFor(row)}
+                  </div>
+                  <div className="min-w-0 text-sm">
+                    {nameButton(row)}
+                    <p className="text-muted mt-1 truncate text-xs">
+                      {row.kind === "file"
+                        ? `${fileKindLabel(row.file.ext)} · ${formatSize(row.file.size_bytes)}`
+                        : `${row.count} ${row.count === 1 ? "elemento" : "elementos"}`}
+                      {" · "}
                       {dateFmt.format(new Date(entity.updated_at))}
-                    </td>
-                    <td className="text-muted hidden px-4 py-2.5 whitespace-nowrap sm:table-cell">
-                      {row.kind === "file" ? formatSize(row.file.size_bytes) : "—"}
-                    </td>
-                    <td className="px-2 py-1.5">{menuFor(row)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {rows.map((row) => {
-            const key = row.kind === "folder" ? `d-${row.folder.id}` : `f-${row.file.id}`;
-            const entity = row.kind === "folder" ? row.folder : row.file;
-            return (
-              <li
-                key={key}
-                {...rowProps(row)}
-                className={`border-line shadow-card flex flex-col gap-3 rounded-2xl border bg-white p-3 transition-colors ${
-                  row.kind === "folder" && overId === row.folder.id
-                    ? "border-brand-blue bg-brand-blue/10"
-                    : ""
-                } ${dragId && dragId === (row.kind === "file" ? row.file.id : row.folder.id) ? "opacity-50" : ""}`}
-              >
-                <div className="flex items-start justify-between gap-1">
-                  <span className="bg-surface-2 grid size-14 place-items-center rounded-xl">
-                    {row.kind === "folder" ? (
-                      <FolderIcon color={row.folder.color} className="size-8" />
-                    ) : (
-                      <FileIcon ext={row.file.ext} className="size-8" />
-                    )}
-                  </span>
-                  {menuFor(row)}
-                </div>
-                <div className="min-w-0 text-sm">
-                  {nameButton(row)}
-                  <p className="text-muted mt-1 truncate text-xs">
-                    {row.kind === "file"
-                      ? `${fileKindLabel(row.file.ext)} · ${formatSize(row.file.size_bytes)}`
-                      : `${row.count} ${row.count === 1 ? "elemento" : "elementos"}`}
-                    {" · "}
-                    {dateFmt.format(new Date(entity.updated_at))}
-                  </p>
-                  <p className="text-muted truncate text-xs">
-                    {entity.owner_name}
-                    {row.kind === "file" && row.folderName ? ` · en ${row.folderName}` : ""}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    </p>
+                    <p className="text-muted truncate text-xs">
+                      {entity.owner_name}
+                      {row.kind === "file" && row.folderName ? ` · en ${row.folderName}` : ""}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
       <NameDialog
         open={dialog?.type === "newFolder"}

@@ -30,6 +30,10 @@ for (const path of PAGES) {
       // Decision de marca: los botones llenos usan el azul del logo (#008CE9), que con texto blanco
       // da 3.5:1 (bajo el 4.5:1 de texto normal). El resto de la interfaz si se mide.
       .exclude(".bg-brand-blue")
+      // Colores de marca pedidos por la clienta (verde, fucsia y naranja) con texto blanco: misma decision de marca.
+      .exclude(".bg-pcs-green")
+      .exclude(".bg-pcs-pink")
+      .exclude(".bg-pcs-orange")
       .analyze();
     expect(
       violations.map(

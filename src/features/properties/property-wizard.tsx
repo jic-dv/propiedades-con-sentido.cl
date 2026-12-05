@@ -199,6 +199,7 @@ export default function PropertyWizard({
         ok={state.ok}
         message={state.fieldErrors ? undefined : state.message}
         signal={state}
+        link={state.link}
       />
 
       <motion.div

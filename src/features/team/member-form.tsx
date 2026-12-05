@@ -10,6 +10,7 @@ import StickyActions from "@/shared/components/ui/sticky-actions";
 import type { FormState } from "@/shared/types/form-state";
 import { addTeamMemberAction, updateTeamMemberAction } from "./actions";
 import { TEAM_TITLES, teamTitles } from "./constants";
+import TeamPhotoEditor from "./team-photo-editor";
 
 const initial: FormState = { ok: false };
 
@@ -20,6 +21,9 @@ export type MemberDefaults = {
   email: string;
   form: boolean;
   position: number;
+  photoKey: string | null;
+  firstName: string;
+  lastName: string;
 };
 
 /** Alta y edicion de un integrante del equipo. Solo administracion: define lo que se publica en la web. */
@@ -42,6 +46,7 @@ export default function MemberForm({
   const err = state.fieldErrors ?? {};
   const d = defaults;
   return (
+    // Con una accion de servidor React ya envia multipart (con archivos): no se declara encType.
     <form action={action} className="flex max-w-xl flex-col gap-5" noValidate>
       <FormMessage ok={state.ok} message={state.message} signal={state} />
       {mode === "add" ? (
@@ -59,13 +64,17 @@ export default function MemberForm({
             options={(candidates ?? []).map((c) => ({ value: c.id, label: c.label }))}
           />
           {err.userId?.length ? <p className="text-danger text-sm">{err.userId[0]}</p> : null}
-          <p className="text-muted text-xs">
-            Debe tener una cuenta activa. Su foto es la de su perfil.
-          </p>
+          <p className="text-muted text-xs">Debe tener una cuenta activa.</p>
         </div>
       ) : (
         <input type="hidden" name="userId" value={userId} />
       )}
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium">Imagen en la web</span>
+        <TeamPhotoEditor firstName={d?.firstName} lastName={d?.lastName} currentKey={d?.photoKey} />
+        {err.photo?.length ? <p className="text-danger text-sm">{err.photo[0]}</p> : null}
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="title" className="text-sm font-medium">
@@ -101,7 +110,7 @@ export default function MemberForm({
         defaultValue={v.code ?? d?.code}
         errors={err.code}
         placeholder="Ej: PCS-0001"
-        hint="Si lo dejas vacío se asigna el siguiente de forma automática."
+        hint="Uso interno: solo se ve en el CRM, nunca en la web. Si lo dejas vacío se asigna el siguiente."
         icon={<LuHash className="size-4" />}
       />
       <Field

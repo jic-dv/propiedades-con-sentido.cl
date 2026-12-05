@@ -57,7 +57,10 @@ export default function MessageList({
                 <p className="text-muted text-xs capitalize sm:text-sm">
                   {when(r.created_at)}
                   {showBroker && r.owner ? (
-                    <span className="normal-case"> · Para {fullName(r.owner)}</span>
+                    <span className="normal-case">
+                      {" · Para "}
+                      <strong className="text-pcs-green font-semibold">{fullName(r.owner)}</strong>
+                    </span>
                   ) : null}
                 </p>
                 <MessageContact email={r.email} phone={r.phone} />

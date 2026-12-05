@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import {
   createContext,
   useCallback,
@@ -21,6 +22,8 @@ export type ToastInput = {
   items?: string[];
   /** Dos avisos con la misma clave no se repiten mientras el primero siga visible. */
   key?: string;
+  /** Enlace de ayuda dentro del aviso. */
+  link?: { label: string; href: string };
 };
 type ToastItem = ToastInput & { id: number; key: string };
 
@@ -124,6 +127,15 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                   <div className="min-w-0 flex-1">
                     <p className="text-ink text-sm font-semibold">{t.title ?? s.title}</p>
                     {t.message ? <p className="text-muted mt-0.5 text-sm">{t.message}</p> : null}
+                    {t.link ? (
+                      <Link
+                        href={t.link.href}
+                        onClick={() => dismiss(t.id)}
+                        className="text-brand-blue-text mt-1.5 inline-block text-sm font-semibold underline underline-offset-2"
+                      >
+                        {t.link.label}
+                      </Link>
+                    ) : null}
                     {t.items?.length ? (
                       <ul className="text-muted mt-1 flex flex-col gap-0.5 text-xs">
                         {t.items.map((x) => (

@@ -69,7 +69,7 @@ export type RequestRow = Awaited<ReturnType<typeof listRequests>>["rows"][number
 /** Sin leer por pestana: mensajes de propiedades y (solo administracion) solicitudes del formulario. */
 export async function countUnreadSplit(
   f: Pick<RequestFilters, "all" | "userId">,
-): Promise<{ properties: number; forms: number }> {
+): Promise<{ properties: number; forms: number; whatsapp: number; chatbot: number }> {
   const supabase = await createClient();
   let query = supabase
     .from("clients")
@@ -79,16 +79,29 @@ export async function countUnreadSplit(
     .is("read_at", null);
   if (!f.all) query = query.eq("owner_id", f.userId);
   const properties = (await query).count ?? 0;
-  if (!f.all) return { properties, forms: 0 };
+  if (!f.all) return { properties, forms: 0, whatsapp: 0, chatbot: 0 };
   const forms = await supabase
     .from("contact_requests")
     .select("id", { count: "exact", head: true })
     .is("read_at", null);
-  return { properties, forms: forms.count ?? 0 };
+  const whatsapp = await supabase
+    .from("whatsapp_leads")
+    .select("id", { count: "exact", head: true })
+    .is("read_at", null);
+  const chatbot = await supabase
+    .from("chatbot_leads")
+    .select("id", { count: "exact", head: true })
+    .is("read_at", null);
+  return {
+    properties,
+    forms: forms.count ?? 0,
+    whatsapp: whatsapp.count ?? 0,
+    chatbot: chatbot.count ?? 0,
+  };
 }
 
 /** Total sin leer (pin rojo del menu y del resumen): suma ambas pestanas. */
 export async function countNewRequests(f: Pick<RequestFilters, "all" | "userId">): Promise<number> {
-  const { properties, forms } = await countUnreadSplit(f);
-  return properties + forms;
+  const { properties, forms, whatsapp, chatbot } = await countUnreadSplit(f);
+  return properties + forms + whatsapp + chatbot;
 }

@@ -81,7 +81,7 @@ async function Thread({ params }: { params: PageProps<"/panel/soporte/[id]">["pa
             name="body"
             required
             rows={4}
-            maxLength={5000}
+            maxLength={500}
             className={`${inputClass} py-2.5`}
           />
           <StickyActions>

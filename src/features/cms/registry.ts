@@ -265,7 +265,7 @@ export const CMS_PAGES: PageDef[] = [
           form_text: "Completa el formulario y te contactamos a la brevedad.",
           title: "Conversemos",
           body: "Cuéntanos qué necesitas: vender, arrendar, encontrar tu próxima propiedad o invertir. Te responderemos a la brevedad.",
-          email: "marshpropiedades@gmail.com",
+          email: "contacto@propiedadesconsentido.cl",
           email_cc: "propiedadesconsentido@gmail.com",
           phone: "+56 9 4227 6410",
           address: "",

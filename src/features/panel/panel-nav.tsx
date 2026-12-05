@@ -90,6 +90,14 @@ export default function PanelNav({
   const firstGroup = entries.find((e) => e.kind === "group")?.name;
   // Abiertos: el primer grupo y el que contiene la pagina actual; el resto se despliega a pedido.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  // Contraido: el tooltip es fijo (no se recorta por el scroll del menu) y se ubica junto al icono activo.
+  const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
+  const showTip = (label: string) => (e: React.SyntheticEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const edge = e.currentTarget.closest("aside")?.getBoundingClientRect().right ?? r.right;
+    setTip({ label, top: r.top + r.height / 2, left: edge + 8 });
+  };
+  const hideTip = () => setTip(null);
 
   const renderLink = (item: NavLinkItem, nested = false) => {
     const active = isActive(pathname, item.href);
@@ -105,8 +113,16 @@ export default function PanelNav({
             ? `${item.label}${item.badge ? ` (${item.badge} ${item.badge === 1 ? "nuevo" : "nuevos"})` : ""}`
             : undefined
         }
-        className={`group relative flex min-h-11 items-center rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
-          collapsed ? "justify-center px-0" : nested ? "gap-3 pr-4 pl-5" : "gap-3 px-4"
+        onMouseEnter={collapsed ? showTip(item.label) : undefined}
+        onFocus={collapsed ? showTip(item.label) : undefined}
+        onMouseLeave={collapsed ? hideTip : undefined}
+        onBlur={collapsed ? hideTip : undefined}
+        className={`group relative flex items-center rounded-full text-base font-medium whitespace-nowrap transition-colors duration-200 ${
+          collapsed
+            ? "mx-auto size-11 justify-center px-0"
+            : nested
+              ? "min-h-11 gap-3 pr-4 pl-5"
+              : "min-h-11 gap-3 px-4"
         } ${active ? "text-accent" : "hover:bg-[var(--sb-soft)]"}`}
       >
         {active ? (
@@ -119,20 +135,11 @@ export default function PanelNav({
         {Icon ? (
           <Icon aria-hidden="true" className="icon-hover relative size-[1.1rem] shrink-0" />
         ) : null}
-        {collapsed ? (
-          <span
-            aria-hidden="true"
-            className="bg-ink pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-          >
-            {item.label}
-          </span>
-        ) : (
-          <span className="relative">{item.label}</span>
-        )}
+        {collapsed ? null : <span className="relative">{item.label}</span>}
         {item.badge && collapsed ? (
           <span
             aria-hidden="true"
-            className="absolute top-1.5 right-2.5 size-2.5 rounded-full bg-red-500 ring-2 ring-white/90"
+            className="absolute top-1 right-1 size-2.5 rounded-full bg-red-500 ring-2 ring-white/90"
           />
         ) : null}
         {item.badge && !collapsed ? (
@@ -152,7 +159,16 @@ export default function PanelNav({
 
   return (
     <LayoutGroup id={group}>
-      <nav aria-label="Principal" className="flex flex-col gap-1">
+      <nav aria-label="Principal" className={`flex flex-col ${collapsed ? "gap-1.5" : "gap-1"}`}>
+        {collapsed && tip ? (
+          <span
+            aria-hidden="true"
+            style={{ top: tip.top, left: tip.left }}
+            className="bg-ink pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white shadow-lg"
+          >
+            {tip.label}
+          </span>
+        ) : null}
         {entries.map((entry) => {
           if (entry.kind === "link") return renderLink(entry.item);
           // Contraido: solo iconos, sin desplegables, separados por una linea fina.
@@ -160,7 +176,7 @@ export default function PanelNav({
             return (
               <div
                 key={entry.name}
-                className="mt-1 flex flex-col gap-1 border-t border-[var(--sb-line)] pt-2"
+                className="mx-1 mt-1 flex flex-col gap-1.5 border-t border-[var(--sb-line)] pt-2.5"
               >
                 {entry.items.map((i) => renderLink(i))}
               </div>
@@ -178,7 +194,7 @@ export default function PanelNav({
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setToggled((t) => ({ ...t, [entry.name]: !open }))}
-                className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors hover:bg-[var(--sb-soft)] ${
+                className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-base font-semibold transition-colors hover:bg-[var(--sb-soft)] ${
                   hasActive && !open ? "bg-[var(--sb-soft-2)]" : ""
                 }`}
               >

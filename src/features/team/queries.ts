@@ -7,10 +7,10 @@ export type PublicTeamMember = {
   id: string;
   firstName: string;
   lastName: string;
+  photoKey: string | null;
   avatarKey: string | null;
   title: TeamTitle;
   communes: string[];
-  code: string;
   email: string | null;
   form: boolean;
 };
@@ -24,23 +24,23 @@ export async function listPublicTeam(): Promise<PublicTeamMember[]> {
   const { data } = await createAdminClient()
     .from("profiles")
     .select(
-      "id, first_name, last_name, avatar_key, team_title, team_communes, team_code, team_email, team_form",
+      "id, first_name, last_name, avatar_key, team_photo_key, team_title, team_communes, team_email, team_form",
     )
     .eq("status", "active")
     .not("team_verified_at", "is", null)
     .order("team_position", { ascending: true })
     .order("first_name", { ascending: true });
   return (data ?? []).flatMap((p) =>
-    p.team_title && p.team_code
+    p.team_title
       ? [
           {
             id: p.id,
             firstName: p.first_name,
             lastName: p.last_name,
+            photoKey: p.team_photo_key,
             avatarKey: p.avatar_key,
             title: p.team_title as TeamTitle,
             communes: p.team_communes,
-            code: p.team_code,
             email: p.team_email,
             form: p.team_form,
           },
@@ -50,7 +50,7 @@ export async function listPublicTeam(): Promise<PublicTeamMember[]> {
 }
 
 const ADMIN_SELECT =
-  "id, first_name, last_name, email, avatar_key, status, team_verified_at, team_title, team_communes, team_code, team_email, team_form, team_position";
+  "id, first_name, last_name, email, avatar_key, team_photo_key, status, team_verified_at, team_title, team_communes, team_code, team_email, team_form, team_position";
 
 export async function listTeamMembers(f: { q?: string; page: number; size: number }) {
   const supabase = await createClient();

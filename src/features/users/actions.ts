@@ -27,6 +27,8 @@ const GENERIC = "No se pudo completar la acción. Inténtalo de nuevo.";
 
 function mapDbError(error: { code?: string; message: string }): string {
   if (error.code === "42501") return DENIED;
+  if (error.message?.includes("ROLE_LOCKED"))
+    return "El rol de un administrador está bloqueado y no se puede cambiar.";
   if (error.code === "P0001") return "Debe existir al menos un superadministrador activo.";
   return GENERIC;
 }
@@ -68,6 +70,18 @@ export async function setUserRoleAction(_p: FormState, formData: FormData): Prom
   }
 
   const supabase = await createClient();
+  // Un administrador no baja de rol: el campo esta bloqueado (la base de datos tambien lo impide).
+  const { data: target } = await supabase
+    .from("profiles")
+    .select("role:roles(key)")
+    .eq("id", parsed.data.userId)
+    .maybeSingle();
+  if (target?.role?.key === "superadmin") {
+    return {
+      ok: false,
+      message: "El rol de un administrador está bloqueado y no se puede cambiar.",
+    };
+  }
   const { error, count } = await supabase
     .from("profiles")
     .update({ role_id: parsed.data.roleId }, { count: "exact" })

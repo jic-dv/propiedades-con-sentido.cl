@@ -88,8 +88,10 @@ export default function Sidebar({
     <aside
       data-collapsed={collapsed}
       style={sidebarStyle(theme)}
-      className={`relative hidden flex-col gap-6 bg-[var(--sb-bg)] p-4 text-[var(--sb-fg)] transition-[width] duration-300 ease-out lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 print:hidden ${
-        collapsed ? "lg:w-[5.25rem] lg:overflow-visible" : "lg:w-72 lg:overflow-y-auto lg:p-5"
+      className={`relative z-40 hidden flex-col gap-6 bg-[var(--sb-bg)] p-4 text-[var(--sb-fg)] transition-[width] duration-300 ease-out lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 print:hidden ${
+        collapsed
+          ? "lg:w-[5.25rem] lg:gap-4 lg:overflow-visible lg:pt-5 lg:pb-4"
+          : "lg:w-[22.5rem] lg:overflow-hidden lg:p-5"
       }`}
     >
       <div
@@ -105,15 +107,26 @@ export default function Sidebar({
         </div>
       ) : (
         // El logo original va sobre una placa blanca: conserva sus colores y contrasta con cualquier tema.
-        <div className="relative mt-2 rounded-2xl bg-white p-3 pr-12 shadow-md">
+        <div className="relative mt-2 rounded-2xl bg-white p-3 pr-11 shadow-md">
           <BrandLogo tagline="Corredora boutique" />
           <div className="absolute top-2 right-2">{toggleButton}</div>
         </div>
       )}
 
-      <PanelNav items={items} collapsed={collapsed} />
+      {/* Solo el menu se desplaza: logo y perfil quedan fijos. En modo compacto el scroll va oculto y los tooltips son fijos. */}
+      <div
+        className={
+          collapsed
+            ? "min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden"
+            : "sb-scroll -mr-2 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
+        }
+      >
+        <PanelNav items={items} collapsed={collapsed} />
+      </div>
 
-      <div className="mt-auto flex flex-col gap-3 border-t border-[var(--sb-line)] pt-4">
+      <div
+        className={`flex shrink-0 flex-col border-t border-[var(--sb-line)] ${collapsed ? "items-center gap-2.5 pt-3" : "gap-3 pt-4"}`}
+      >
         {collapsed ? (
           <span className="group/tip relative mx-auto" tabIndex={0} aria-label={`${name}, ${role}`}>
             <Avatar

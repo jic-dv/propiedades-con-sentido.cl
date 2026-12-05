@@ -36,6 +36,12 @@ for (const path of PAGES) {
       // Decision de marca: los botones llenos usan el azul del logo (#008CE9), que con texto blanco
       // da 3.5:1 (bajo el 4.5:1 de texto normal). El resto de la interfaz si se mide.
       .exclude(".bg-brand-blue")
+      // Colores de marca pedidos por la clienta: verde #47A83E (estados correctos) y fucsia #ED2690 (mensajes de
+      // la administracion), con texto blanco o como color de nombre. Misma decision de marca que el azul.
+      .exclude(".bg-pcs-green")
+      .exclude(".bg-pcs-pink")
+      .exclude(".text-pcs-green")
+      .exclude(".text-pcs-pink")
       .analyze();
     expect(
       violations.map(

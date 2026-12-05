@@ -105,7 +105,7 @@ export default function MobileNav({
               exit={{ x: "-100%" }}
               transition={{ duration: 0.34, ease: EASE }}
               style={sidebarStyle(theme)}
-              className="absolute inset-y-0 left-0 flex w-[19rem] max-w-[85vw] flex-col gap-5 overflow-y-auto bg-[var(--sb-bg)] p-5 text-[var(--sb-fg)] shadow-2xl"
+              className="absolute inset-y-0 left-0 flex w-[21rem] max-w-[88vw] flex-col gap-5 overflow-y-auto bg-[var(--sb-bg)] p-5 text-[var(--sb-fg)] shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 <span className="rounded-2xl bg-white p-3 shadow-md">

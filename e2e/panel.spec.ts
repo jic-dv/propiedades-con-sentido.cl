@@ -304,6 +304,13 @@ test.describe("superadmin", () => {
         .getByRole("link", { name: /Casa de demostración en Providencia/ })
         .count();
       await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
+      // La pagina llega en streaming: se espera al titulo o al aviso antes de decidir.
+      await expect(
+        page
+          .getByRole("heading", { level: 1 })
+          .or(page.getByText(/no encontrada|no existe/i))
+          .first(),
+      ).toBeVisible();
       const detail = await page.getByText(/no encontrada|no existe/i).count();
       const sitemap = await (await page.request.get("/sitemap.xml")).text();
       return {
@@ -422,7 +429,7 @@ test.describe("superadmin", () => {
     };
     const removeIfListed = async () => {
       await openTeamList();
-      const row = page.getByRole("link", { name: "Carlos Ejecutivo" });
+      const row = page.getByRole("link", { name: "Carlos Ejecutivo", exact: true });
       if (await row.count()) {
         await row.click();
         await page.getByRole("button", { name: "Retirar del equipo" }).click();
@@ -431,8 +438,11 @@ test.describe("superadmin", () => {
     };
     await removeIfListed();
     try {
+      // El equipo local puede tener otros miembros: solo se exige que Carlos aun no se publique.
       await page.goto("/");
-      await expect(page.locator("#equipo")).toHaveCount(0);
+      await expect(
+        page.locator("#equipo").getByRole("article", { name: "Carlos Ejecutivo" }),
+      ).toHaveCount(0);
 
       // Alta: las comunas se validan contra el catalogo de Chile.
       await page.goto("/panel/equipo/nuevo");
@@ -449,7 +459,7 @@ test.describe("superadmin", () => {
       await expect(page.getByText("Ejecutivo agregado al equipo.")).toBeVisible();
       await expect(page.getByText("PCS-E2E1")).toBeVisible();
 
-      // En la web: foto/iniciales, cargo, badge, comunas, codigo y correo institucional. Nada personal.
+      // En la web: foto/iniciales, cargo, badge, comunas y correo institucional. Nada personal ni el codigo.
       await page.goto("/");
       const card = page.locator("#equipo").getByRole("article", { name: "Carlos Ejecutivo" });
       await expect(
@@ -457,7 +467,8 @@ test.describe("superadmin", () => {
       ).toBeVisible();
       await expect(card.getByText("Ejecutiva verificada")).toBeVisible();
       await expect(card.getByText("Providencia, Las Condes")).toBeVisible();
-      await expect(card.getByText("PCS-E2E1")).toBeVisible();
+      // El codigo es interno: se ve en el CRM, nunca en la web.
+      await expect(card).not.toContainText("PCS-E2E1");
       await expect(
         card.getByRole("link", { name: "carlos@propiedadesconsentido.cl" }),
       ).toBeVisible();
@@ -479,9 +490,13 @@ test.describe("superadmin", () => {
       // Retirarlo lo saca de la web.
       await removeIfListed();
       await openTeamList();
-      await expect(page.getByRole("link", { name: "Carlos Ejecutivo" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Carlos Ejecutivo", exact: true })).toHaveCount(
+        0,
+      );
       await page.goto("/");
-      await expect(page.locator("#equipo")).toHaveCount(0);
+      await expect(
+        page.locator("#equipo").getByRole("article", { name: "Carlos Ejecutivo" }),
+      ).toHaveCount(0);
     } finally {
       await removeIfListed();
     }

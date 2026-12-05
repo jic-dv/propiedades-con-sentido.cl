@@ -68,9 +68,17 @@ export default function SidebarThemePicker({ initial }: { initial: SidebarThemeK
         aria-label="Cambiar color del menú"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="border-line text-ink shadow-soft hover:bg-surface-2 grid size-12 place-items-center rounded-full border bg-white transition-colors"
+        className="group border-line text-ink shadow-soft hover:bg-surface-2 relative grid size-12 place-items-center rounded-full border bg-white transition-colors"
       >
         <LuPalette aria-hidden="true" className="size-5" />
+        {open ? null : (
+          <span
+            aria-hidden="true"
+            className="bg-ink pointer-events-none absolute top-1/2 right-full mr-3 -translate-y-1/2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            Cambiar tema
+          </span>
+        )}
       </button>
     </div>
   );

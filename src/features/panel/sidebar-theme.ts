@@ -1,12 +1,13 @@
 import type { CSSProperties } from "react";
 
-// Colores del menu lateral. El texto se elige por contraste (>= 4.5:1 medido): sobre los colores de marca
-// va azul noche, no blanco, porque el blanco no alcanza (azul 3.5:1, verde 3.0:1, naranja 2.6:1).
+// Colores del menu lateral. Verde, fucsia y naranja llevan texto blanco por decision de marca (no alcanza 4.5:1);
+// azul y gris claro conservan azul noche, que si contrasta. En los de texto blanco el velo de hover es oscuro.
 export const SIDEBAR_THEMES = [
   { key: "azul", label: "Azul", bg: "#008ce9", fg: "#04112b", lift: "255 255 255 / 0.22" },
-  { key: "verde", label: "Verde", bg: "#47a83e", fg: "#04112b", lift: "255 255 255 / 0.22" },
-  { key: "fucsia", label: "Fucsia", bg: "#ed2690", fg: "#04112b", lift: "255 255 255 / 0.22" },
-  { key: "naranja", label: "Naranja", bg: "#f3821d", fg: "#04112b", lift: "255 255 255 / 0.22" },
+  { key: "verde", label: "Verde", bg: "#47a83e", fg: "#ffffff", lift: "0 0 0 / 0.14" },
+  { key: "fucsia", label: "Fucsia", bg: "#ed2690", fg: "#ffffff", lift: "0 0 0 / 0.14" },
+  { key: "gris", label: "Gris claro", bg: "#9ca3af", fg: "#04112b", lift: "255 255 255 / 0.28" },
+  { key: "naranja", label: "Naranja", bg: "#f3821d", fg: "#ffffff", lift: "0 0 0 / 0.14" },
   {
     key: "grafito",
     label: "Gris oscuro",
@@ -14,6 +15,7 @@ export const SIDEBAR_THEMES = [
     fg: "#ffffff",
     lift: "255 255 255 / 0.12",
   },
+  { key: "carbon", label: "Carbón", bg: "#1f2937", fg: "#ffffff", lift: "255 255 255 / 0.1" },
 ] as const;
 
 export type SidebarThemeKey = (typeof SIDEBAR_THEMES)[number]["key"];

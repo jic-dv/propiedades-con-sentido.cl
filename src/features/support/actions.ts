@@ -7,12 +7,17 @@ import { requireActiveUser, requirePermission, can } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
 import { ticketStatuses } from "./status";
+import { SUPPORT_MAX_CHARS, SUPPORT_SUBJECTS } from "./subjects";
 
 const GENERIC = "No se pudo completar la acción. Inténtalo de nuevo.";
 
 const createSchema = z.object({
-  subject: z.string().trim().min(3, "Escribe un asunto de al menos 3 caracteres").max(140),
-  body: z.string().trim().min(1, "Describe tu consulta").max(5000, "El mensaje es muy largo"),
+  subject: z.enum(SUPPORT_SUBJECTS, "Elige el asunto de tu solicitud"),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Describe tu consulta")
+    .max(SUPPORT_MAX_CHARS, `Máximo ${SUPPORT_MAX_CHARS} caracteres`),
 });
 
 export async function createTicketAction(_p: FormState, formData: FormData): Promise<FormState> {
@@ -22,7 +27,11 @@ export async function createTicketAction(_p: FormState, formData: FormData): Pro
     body: formData.get("body"),
   });
   if (!parsed.success) {
-    return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
+    return {
+      ok: false,
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values: { subject: String(formData.get("subject") ?? "") },
+    };
   }
 
   const supabase = await createClient();
@@ -36,7 +45,11 @@ export async function createTicketAction(_p: FormState, formData: FormData): Pro
 
 const replySchema = z.object({
   ticketId: z.uuid(),
-  body: z.string().trim().min(1, "Escribe un mensaje").max(5000, "El mensaje es muy largo"),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Escribe un mensaje")
+    .max(SUPPORT_MAX_CHARS, `Máximo ${SUPPORT_MAX_CHARS} caracteres`),
 });
 
 export async function replyTicketAction(_p: FormState, formData: FormData): Promise<FormState> {

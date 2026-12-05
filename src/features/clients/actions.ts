@@ -171,7 +171,17 @@ export async function markAllMessagesReadAction(): Promise<{
       .update({ read_at: new Date().toISOString() })
       .is("read_at", null)
       .select("id");
-    formCount = forms?.length ?? 0;
+    const { data: leads } = await supabase
+      .from("whatsapp_leads")
+      .update({ read_at: new Date().toISOString() })
+      .is("read_at", null)
+      .select("id");
+    const { data: bot } = await supabase
+      .from("chatbot_leads")
+      .update({ read_at: new Date().toISOString() })
+      .is("read_at", null)
+      .select("id");
+    formCount = (forms?.length ?? 0) + (leads?.length ?? 0) + (bot?.length ?? 0);
   }
   revalidatePath("/panel", "layout");
   const count = (data?.length ?? 0) + formCount;
@@ -196,8 +206,15 @@ export async function setContactRequestReadAction(
   const parsed = readSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: GENERIC };
   const supabase = await createClient();
+  const raw = (input as { kind?: string }).kind;
+  const kind =
+    raw === "whatsapp"
+      ? "whatsapp_leads"
+      : raw === "chatbot"
+        ? "chatbot_leads"
+        : "contact_requests";
   const { data, error } = await supabase
-    .from("contact_requests")
+    .from(kind)
     .update({ read_at: parsed.data.read ? new Date().toISOString() : null })
     .eq("id", parsed.data.id)
     .select("id");

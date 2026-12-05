@@ -177,7 +177,7 @@ export default function SiteHeader({
                     <Link
                       href={href}
                       aria-current={current ? "location" : undefined}
-                      className={`group inline-flex min-h-10 items-center gap-2 rounded-full py-1 pr-4 pl-1.5 text-sm font-medium transition-all duration-300 ${
+                      className={`group inline-flex min-h-10 items-center gap-2 rounded-full py-1 pr-4 pl-1.5 text-base font-medium transition-all duration-300 ${
                         current
                           ? "bg-brand-blue text-white shadow-md"
                           : "text-ink hover:bg-surface-2"
@@ -205,7 +205,7 @@ export default function SiteHeader({
             <Link
               href="/#contacto"
               aria-current={contactActive ? "location" : undefined}
-              className="bg-brand-blue group hover:bg-accent hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-sm font-medium text-white shadow-md transition-all lg:inline-flex"
+              className="bg-brand-blue group hover:bg-accent hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-base font-medium text-white shadow-md transition-all lg:inline-flex"
             >
               <span className="flex size-8 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:rotate-12">
                 <LuMessageCircle aria-hidden="true" className="size-4" />

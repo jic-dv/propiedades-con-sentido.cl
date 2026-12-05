@@ -37,16 +37,22 @@ const NAME = /\.(png|jpe?g|webp|avif)$/i;
 export type AvatarCheck = { ok: true } | { ok: false; message: string };
 
 /** Valida el archivo elegido antes de procesarlo: extension, tamano y formato real. */
-export async function checkAvatarFile(file: {
-  name: string;
-  size: number;
-  slice: (start: number, end: number) => { arrayBuffer: () => Promise<ArrayBuffer> };
-}): Promise<AvatarCheck> {
+export async function checkAvatarFile(
+  file: {
+    name: string;
+    size: number;
+    slice: (start: number, end: number) => { arrayBuffer: () => Promise<ArrayBuffer> };
+  },
+  limit: { maxBytes: number; label: string } = {
+    maxBytes: AVATAR_MAX_INPUT_BYTES,
+    label: AVATAR_MAX_INPUT_LABEL,
+  },
+): Promise<AvatarCheck> {
   if (!NAME.test(file.name)) {
     return { ok: false, message: `Formato no admitido. Usa ${AVATAR_FORMATS_LABEL}.` };
   }
-  if (file.size > AVATAR_MAX_INPUT_BYTES) {
-    return { ok: false, message: `La imagen supera los ${AVATAR_MAX_INPUT_LABEL}.` };
+  if (file.size > limit.maxBytes) {
+    return { ok: false, message: `La imagen supera los ${limit.label}.` };
   }
   if (file.size === 0) return { ok: false, message: "El archivo está vacío." };
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());

@@ -9,7 +9,8 @@ export const MAX_VARIANT_BYTES: Record<ImageVariant, number> = {
   thumb: 120 * 1024,
 };
 
-export const MAX_IMAGES_PER_PROPERTY = 60;
+// Limite del plan: 30 fotos por propiedad (tambien lo exige la base de datos).
+export const MAX_IMAGES_PER_PROPERTY = 30;
 
 // Cabeceras que el navegador debe enviar en el PUT: estan firmadas, cualquier diferencia se rechaza.
 export const UPLOAD_HEADERS = {

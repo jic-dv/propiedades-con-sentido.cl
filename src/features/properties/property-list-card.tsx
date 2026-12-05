@@ -48,7 +48,7 @@ export type PropertyListItem = {
 };
 
 const STATUS_BADGE = {
-  ok: "bg-emerald-800 text-white",
+  ok: "bg-pcs-green text-white",
   warn: "bg-amber-800 text-white",
   danger: "bg-red-700 text-white",
   neutral: "bg-slate-700 text-white",
@@ -72,8 +72,8 @@ function ago(iso: string): string {
 
 function Chip({ icon: Icon, children }: { icon: IconType; children: ReactNode }) {
   return (
-    <li className="bg-surface-2 text-ink inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm">
-      <Icon aria-hidden="true" className="text-muted size-4" />
+    <li className="inline-flex items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 py-1.5 text-base text-gray-700">
+      <Icon aria-hidden="true" className="size-4 text-gray-500" />
       {children}
     </li>
   );
@@ -108,7 +108,7 @@ export default function PropertyListCard({
           href={href}
           aria-hidden="true"
           tabIndex={-1}
-          className="relative block shrink-0 overflow-hidden rounded-2xl sm:w-56"
+          className="border-pcs-pink relative block shrink-0 self-start overflow-hidden rounded-2xl border-2 sm:w-52"
         >
           {cover ? (
             <PropertyImage
@@ -117,15 +117,15 @@ export default function PropertyListCard({
               alt=""
               width={cover.width ?? 480}
               height={cover.height ?? 320}
-              className="aspect-[4/3] w-full object-cover"
+              className="aspect-[4/3] w-full object-cover sm:aspect-square"
             />
           ) : (
-            <span className="bg-surface-2 text-muted grid aspect-[4/3] w-full place-items-center">
+            <span className="grid aspect-[4/3] w-full place-items-center bg-gray-100 text-gray-500 sm:aspect-square">
               <LuBuilding2 className="size-8" />
             </span>
           )}
           <span
-            className={`absolute top-2 right-2 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase shadow ${STATUS_BADGE[STATUS_TONE[p.status]]}`}
+            className={`absolute top-2 right-2 rounded-full px-3 py-1 text-sm font-bold tracking-wide uppercase shadow ${STATUS_BADGE[STATUS_TONE[p.status]]}`}
           >
             {STATUS_LABEL[p.status]}
           </span>
@@ -136,11 +136,11 @@ export default function PropertyListCard({
             <div className="min-w-0">
               <Link
                 href={href}
-                className="font-display text-ink hover:text-accent line-clamp-2 text-xl leading-snug font-medium"
+                className="font-display line-clamp-2 text-2xl leading-snug font-medium text-gray-900 hover:text-gray-600"
               >
                 {p.title}
               </Link>
-              <p className="text-muted text-sm">
+              <p className="text-base text-gray-600">
                 {TYPE_LABEL[p.type]}
                 {p.commune?.name ? ` en ${p.commune.name}` : ""}
               </p>
@@ -149,10 +149,10 @@ export default function PropertyListCard({
           </div>
 
           <p className="flex flex-wrap items-baseline gap-x-3">
-            <span className="text-muted text-xs font-semibold tracking-wider uppercase">
+            <span className="text-sm font-semibold tracking-wider text-gray-500 uppercase">
               {OPERATION_LABEL[p.operation]}
             </span>
-            <span className="font-display text-ink text-2xl font-semibold">
+            <span className="font-display text-3xl font-semibold text-gray-900">
               {formatPrice(p.price, p.currency)}
             </span>
           </p>
@@ -166,7 +166,7 @@ export default function PropertyListCard({
           </ul>
 
           {p.highlighted ? (
-            <span className="bg-accent inline-flex w-fit items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold text-white">
+            <span className="bg-brand-blue inline-flex w-fit items-center gap-1 rounded-md px-2.5 py-1 text-sm font-bold text-white">
               <LuStar aria-hidden="true" className="size-3" />
               destacada
             </span>
@@ -174,28 +174,28 @@ export default function PropertyListCard({
         </div>
       </div>
 
-      <div className="bg-surface-2 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl px-4 py-2.5 text-sm">
-        <span className="font-semibold tabular-nums">#{code}</span>
-        <span className="text-muted inline-flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-gray-100 px-4 py-2.5 text-base">
+        <span className="font-semibold text-gray-800 tabular-nums">#{code}</span>
+        <span className="inline-flex items-center gap-1.5 text-gray-600">
           <LuClock aria-hidden="true" className="size-4" />
           Actualizada {ago(p.updated_at)}
         </span>
         {ownerName ? (
-          <span className="text-muted inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-gray-600">
             <LuUserRound aria-hidden="true" className="size-4" />
             {ownerName}
           </span>
         ) : null}
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            inquiries ? "bg-amber-100 text-amber-900" : "text-muted bg-white"
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold ${
+            inquiries ? "bg-amber-100 text-amber-900" : "bg-white text-gray-600"
           }`}
         >
           <LuMessageSquareText aria-hidden="true" className="size-3.5" />
           {inquiries} {inquiries === 1 ? "consulta" : "consultas"}
         </span>
         <span className="ml-auto flex items-center gap-2">
-          <span className="text-muted">Estado</span>
+          <span className="text-gray-600">Estado</span>
           {status}
         </span>
       </div>
@@ -224,7 +224,12 @@ export function PropertyGridCard({
   return (
     <li className="border-line shadow-card group/card flex flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="relative">
-        <Link href={href} aria-hidden="true" tabIndex={-1} className="block overflow-hidden">
+        <Link
+          href={href}
+          aria-hidden="true"
+          tabIndex={-1}
+          className="border-pcs-pink block overflow-hidden border-b-2"
+        >
           {cover ? (
             <PropertyImage
               prefix={cover.storage_key}
@@ -245,19 +250,19 @@ export function PropertyGridCard({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 to-transparent"
         />
         <span
-          className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase shadow ${STATUS_BADGE[STATUS_TONE[p.status]]}`}
+          className={`absolute top-3 left-3 rounded-full px-3 py-1 text-sm font-bold tracking-wide uppercase shadow ${STATUS_BADGE[STATUS_TONE[p.status]]}`}
         >
           {STATUS_LABEL[p.status]}
         </span>
         {p.highlighted ? (
-          <span className="bg-accent absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-white shadow">
+          <span className="bg-brand-blue absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold text-white shadow">
             <LuStar aria-hidden="true" className="size-3" />
             destacada
           </span>
         ) : null}
         <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-end justify-between gap-2 text-white">
           <div>
-            <p className="text-[0.7rem] font-semibold tracking-wider uppercase opacity-90">
+            <p className="text-xs font-semibold tracking-wider uppercase opacity-90">
               {OPERATION_LABEL[p.operation]}
             </p>
             <p className="font-display text-2xl leading-none font-semibold">
@@ -280,11 +285,11 @@ export function PropertyGridCard({
         <div>
           <Link
             href={href}
-            className="font-display text-ink hover:text-accent line-clamp-2 text-lg leading-snug font-medium"
+            className="font-display line-clamp-2 text-xl leading-snug font-medium text-gray-900 hover:text-gray-600"
           >
             {p.title}
           </Link>
-          <p className="text-muted text-sm">
+          <p className="text-base text-gray-600">
             {TYPE_LABEL[p.type]}
             {p.commune?.name ? ` en ${p.commune.name}` : ""}
           </p>
@@ -299,8 +304,8 @@ export function PropertyGridCard({
         </ul>
 
         <div className="border-line mt-auto flex flex-col gap-3 border-t pt-3">
-          <div className="text-muted flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-            <span className="text-ink font-semibold tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+            <span className="font-semibold text-gray-800 tabular-nums">
               #{p.id.slice(0, 6).toUpperCase()}
             </span>
             <span className="inline-flex items-center gap-1">

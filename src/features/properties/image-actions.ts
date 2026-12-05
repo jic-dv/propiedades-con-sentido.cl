@@ -64,7 +64,7 @@ export async function requestImageUploadsAction(input: unknown): Promise<UploadR
   if (current + parsed.data.files.length > MAX_IMAGES_PER_PROPERTY) {
     return {
       ok: false,
-      message: `Una propiedad admite hasta ${MAX_IMAGES_PER_PROPERTY} imágenes.`,
+      message: `El límite máximo de fotos por propiedad es ${MAX_IMAGES_PER_PROPERTY}.`,
     };
   }
 
@@ -161,7 +161,12 @@ export async function confirmImageUploadsAction(input: unknown): Promise<Confirm
         IMAGE_VARIANTS.map((v) => variantKey(imagePrefix(propertyId, i.imageId), v)),
       ),
     );
-    return { ok: false, message: error.code === "P0001" ? error.message : GENERIC };
+    return {
+      ok: false,
+      message: error.message?.includes("LIMIT_IMAGES")
+        ? `El límite máximo de fotos por propiedad es ${MAX_IMAGES_PER_PROPERTY}.`
+        : GENERIC,
+    };
   }
 
   revalidatePath(`/panel/propiedades/${propertyId}`);

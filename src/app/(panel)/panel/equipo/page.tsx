@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LuPencil } from "react-icons/lu";
 import { Suspense } from "react";
 import { TEAM_TITLES, type TeamTitle } from "@/features/team/constants";
 import { listTeamMembers } from "@/features/team/queries";
 import { requirePermission } from "@/lib/auth/dal";
+import { ActionLink } from "@/shared/components/ui/action-icon";
 import Avatar from "@/shared/components/ui/avatar";
 import Badge from "@/shared/components/ui/badge";
 import { buttonClasses } from "@/shared/components/ui/button";
@@ -71,6 +73,9 @@ async function TeamList({
                     {h}
                   </th>
                 ))}
+                <th scope="col" className="w-16 px-4 py-3 text-center font-medium">
+                  Acciones
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -84,7 +89,7 @@ async function TeamList({
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar
-                          avatarKey={m.avatar_key}
+                          avatarKey={m.team_photo_key ?? m.avatar_key}
                           firstName={m.first_name}
                           lastName={m.last_name}
                           className="size-9 text-xs"
@@ -113,9 +118,18 @@ async function TeamList({
                       <Badge tone={visible ? "ok" : "danger"}>
                         {visible ? "Visible en la web" : "Cuenta inactiva"}
                       </Badge>
-                      {!m.avatar_key ? (
-                        <span className="text-muted mt-1 block text-xs">Sin foto de perfil</span>
+                      {!m.team_photo_key ? (
+                        <span className="text-muted mt-1 block text-xs">Sin imagen en la web</span>
                       ) : null}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-center">
+                        <ActionLink
+                          href={`${BASE}/${m.id}`}
+                          label={`Actualizar a ${m.first_name} ${m.last_name}`}
+                          icon={LuPencil}
+                        />
+                      </div>
                     </td>
                   </tr>
                 );

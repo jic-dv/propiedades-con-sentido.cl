@@ -162,8 +162,8 @@ reset role;
 select is((select count(*)::int from public.property_images where id = '30000000-0000-4000-8000-000000000009'), 1, 'BOLA: imagen ajena intacta');
 
 insert into public.property_images (property_id, storage_key, position)
-  select '10000000-0000-0000-0000-000000000001', 'properties/p1/i' || g, g from generate_series(0, 59) g;
-select throws_ok($$insert into public.property_images (property_id, storage_key, position) values ('10000000-0000-0000-0000-000000000001', 'properties/p1/extra', 60)$$, 'P0001', null, 'maximo 60 imagenes por propiedad');
+  select '10000000-0000-0000-0000-000000000001', 'properties/p1/i' || g, g from generate_series(0, 29) g;
+select throws_ok($$insert into public.property_images (property_id, storage_key, position) values ('10000000-0000-0000-0000-000000000001', 'properties/p1/extra', 30)$$, 'P0001', 'LIMIT_IMAGES', 'maximo 30 imagenes por propiedad (limite del plan)');
 
 -- 10. Clientes y actividad.
 select set_config('request.jwt.claims', '', true);
@@ -239,6 +239,14 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000d1","role":"authenticated"}', true);
 select lives_ok($$update public.profiles set first_name = 'Cambiado' where id = '00000000-0000-4000-8000-0000000000d1'$$, 'el usuario edita su nombre');
 select throws_ok($$update public.profiles set terms_version = 'otra' where id = '00000000-0000-4000-8000-0000000000d1'$$, '42501', null, 'el usuario no puede alterar su aceptacion de terminos');
+reset role;
+
+-- Rol de administrador bloqueado: no baja de rol aunque quien lo cambie tenga permiso.
+reset role;
+update public.profiles set role_id = (select id from public.roles where key = 'superadmin'), status = 'active' where id = '00000000-0000-0000-0000-0000000000b1';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select throws_ok($$update public.profiles set role_id = (select id from public.roles where key = 'corredor') where id = '00000000-0000-0000-0000-0000000000b1'$$, '42501', 'ROLE_LOCKED', 'un administrador no baja de rol');
 reset role;
 
 select * from finish();

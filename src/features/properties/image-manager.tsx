@@ -261,7 +261,12 @@ export default function ImageManager({
     const accepted = files.slice(0, Math.max(0, remaining));
     const problems: string[] = [];
     if (files.length > accepted.length) {
-      problems.push(`Solo caben ${remaining} imágenes más (máximo ${MAX_IMAGES_PER_PROPERTY}).`);
+      notify({
+        tone: "error",
+        title: "Límite de fotos",
+        message: `El límite máximo de fotos por propiedad es ${MAX_IMAGES_PER_PROPERTY}.`,
+        key: "images-limit",
+      });
     }
     setBusy(true);
     let done = 0;

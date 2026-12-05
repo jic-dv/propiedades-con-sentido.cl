@@ -22,8 +22,9 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  // Teselas del mapa de la ficha (OpenStreetMap) ademas de las fotos propias.
-  `img-src 'self' data: ${imagesOrigin ?? ""} ${OSM_TILES}`.trim(),
+  // Teselas del mapa de la ficha (OpenStreetMap) ademas de las fotos propias. `blob:` permite la vista previa de la
+  // imagen recien elegida en el navegador (antes de subirla).
+  `img-src 'self' data: blob: ${imagesOrigin ?? ""} ${OSM_TILES}`.trim(),
   "font-src 'self'",
   `connect-src 'self' ${TURNSTILE} ${storageOrigin ?? ""}${isDev ? " ws: http://localhost:*" : ""}`.trim(),
   `frame-src ${TURNSTILE}`,

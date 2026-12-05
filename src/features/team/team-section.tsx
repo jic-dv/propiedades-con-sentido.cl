@@ -1,7 +1,8 @@
 import { connection } from "next/server";
-import { LuBadgeCheck, LuHash, LuMail, LuMapPin } from "react-icons/lu";
+import { LuBadgeCheck, LuMail, LuMapPin } from "react-icons/lu";
 import { Reveal, RevealItem } from "@/features/public/motion/reveal";
 import { getSection } from "@/features/public/queries";
+import { clientEnv } from "@/lib/env/client";
 import Avatar from "@/shared/components/ui/avatar";
 import ContactMember from "./contact-member";
 import { TEAM_TITLES } from "./constants";
@@ -9,7 +10,8 @@ import { listPublicTeam } from "./queries";
 
 /**
  * Seccion publica "Nuestro equipo". Cada tarjeta muestra solo datos profesionales autorizados por la
- * administracion: foto, cargo, nombre, comunas, codigo y el medio de contacto oficial.
+ * administracion: foto, cargo, nombre, comunas y el medio de contacto oficial. El codigo del integrante es
+ * interno (solo se ve en el CRM) y nunca se publica.
  */
 export default async function TeamSection() {
   // Dinamica: quien entra o sale del equipo se ve en la siguiente visita, sin esperar a regenerar la pagina.
@@ -50,26 +52,38 @@ export default async function TeamSection() {
               >
                 <article aria-label={name} className="flex h-full flex-col">
                   <div className="bg-accent-soft flex aspect-square items-center justify-center overflow-hidden">
-                    <Avatar
-                      avatarKey={m.avatarKey}
-                      firstName={m.firstName}
-                      lastName={m.lastName}
-                      className="size-full rounded-none! text-6xl"
-                    />
+                    {m.photoKey ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`${clientEnv.NEXT_PUBLIC_IMAGES_BASE_URL}/${m.photoKey}`}
+                        alt={name}
+                        width={800}
+                        height={800}
+                        loading="lazy"
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <Avatar
+                        avatarKey={m.avatarKey}
+                        firstName={m.firstName}
+                        lastName={m.lastName}
+                        className="size-full rounded-none! text-6xl"
+                      />
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col gap-3 p-6">
                     <h3 className="text-brand-blue-text text-xs font-semibold tracking-[0.25em] uppercase">
                       {t.heading}
                     </h3>
-                    <p className="bg-ok-soft text-ok inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
+                    <p className="bg-pcs-green inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white">
                       <LuBadgeCheck aria-hidden="true" className="size-4" />
                       {t.badge}
                     </p>
                     <div>
                       <p className="font-display text-ink text-2xl">{name}</p>
-                      <p className="text-muted text-sm">{t.label}</p>
+                      <p className="text-muted text-base">{t.label}</p>
                     </div>
-                    <dl className="text-ink/80 flex flex-col gap-1.5 text-sm">
+                    <dl className="text-ink/80 flex flex-col gap-1.5 text-base">
                       <div className="flex gap-2">
                         <dt className="sr-only">Comunas</dt>
                         <LuMapPin
@@ -77,14 +91,6 @@ export default async function TeamSection() {
                           className="text-brand-blue-text mt-0.5 size-4 shrink-0"
                         />
                         <dd>{m.communes.join(", ")}</dd>
-                      </div>
-                      <div className="flex gap-2">
-                        <dt className="sr-only">Código de identificación</dt>
-                        <LuHash
-                          aria-hidden="true"
-                          className="text-brand-blue-text mt-0.5 size-4 shrink-0"
-                        />
-                        <dd className="font-mono">{m.code}</dd>
                       </div>
                       {m.email ? (
                         <div className="flex gap-2">

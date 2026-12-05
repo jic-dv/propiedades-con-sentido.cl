@@ -57,11 +57,11 @@ export default function ContactRequestList({ rows }: { rows: ContactRequestRow[]
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className="bg-accent grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white sm:size-11"
+                  className="bg-pcs-pink grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white sm:size-11"
                 >
                   {initials(r.name)}
                 </span>
-                <h3 className="text-ink font-semibold break-words">
+                <h3 className="text-pcs-pink font-semibold break-words">
                   {r.name}
                   {r.read_at === null ? <span className="sr-only"> (solicitud nueva)</span> : null}
                 </h3>

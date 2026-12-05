@@ -7,7 +7,6 @@ import MemberForm from "@/features/team/member-form";
 import { getTeamMember } from "@/features/team/queries";
 import RemoveMember from "@/features/team/remove-member";
 import { requirePermission } from "@/lib/auth/dal";
-import Avatar from "@/shared/components/ui/avatar";
 import Badge from "@/shared/components/ui/badge";
 import PageHeader from "@/shared/components/ui/page-header";
 import { FormSkeleton } from "@/shared/components/ui/skeleton";
@@ -35,17 +34,6 @@ async function Detail({ params }: { params: PageProps<"/panel/equipo/[id]">["par
           </Badge>
         }
       />
-      <div className="flex max-w-xl items-center gap-4">
-        <Avatar
-          avatarKey={m.avatar_key}
-          firstName={m.first_name}
-          lastName={m.last_name}
-          className="size-20 text-2xl"
-        />
-        <p className="text-muted text-sm">
-          La foto es la del perfil de la persona. Si falta, se muestran sus iniciales.
-        </p>
-      </div>
       <MemberForm
         mode="edit"
         userId={m.id}
@@ -56,6 +44,9 @@ async function Detail({ params }: { params: PageProps<"/panel/equipo/[id]">["par
           email: m.team_email ?? "",
           form: m.team_form,
           position: m.team_position,
+          photoKey: m.team_photo_key,
+          firstName: m.first_name,
+          lastName: m.last_name,
         }}
       />
       <section

@@ -49,6 +49,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"chatbot_leads": {
+                  Row: {
+                    "broker_id": string | null,"broker_name": string | null,"channel": string,"consent_version": string | null,"created_at": string,"first_name": string,"id": string,"last_name": string,"message": string | null,"phone": string,"property_id": string | null,"property_title": string | null,"read_at": string | null,"topic": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "broker_id"?: string | null,"broker_name"?: string | null,"channel": string,"consent_version"?: string | null,"created_at"?: string,"first_name": string,"id"?: string,"last_name": string,"message"?: string | null,"phone": string,"property_id"?: string | null,"property_title"?: string | null,"read_at"?: string | null,"topic": string
+                  }
+                  Update: {
+                    "broker_id"?: string | null,"broker_name"?: string | null,"channel"?: string,"consent_version"?: string | null,"created_at"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"message"?: string | null,"phone"?: string,"property_id"?: string | null,"property_title"?: string | null,"read_at"?: string | null,"topic"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chatbot_leads_broker_id_fkey"
+      columns: ["broker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chatbot_leads_broker_id_fkey"
+      columns: ["broker_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chatbot_leads_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"clients": {
                   Row: {
                     "consent_at": string | null,"consent_version": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string | null,"message": string | null,"notes": string | null,"owner_id": string,"phone": string | null,"property_id": string | null,"read_at": string | null,"source": Database["public"]['Enums']["client_source"],"status": Database["public"]['Enums']["client_status"],"updated_at": string
@@ -235,14 +267,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_key": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"phone": string | null,"role_id": string,"status": Database["public"]['Enums']["profile_status"],"team_code": string | null,"team_communes": (string)[],"team_email": string | null,"team_form": boolean,"team_position": number,"team_title": string | null,"team_verified_at": string | null,"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
+                    "avatar_key": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"phone": string | null,"role_id": string,"status": Database["public"]['Enums']["profile_status"],"team_code": string | null,"team_communes": (string)[],"team_email": string | null,"team_form": boolean,"team_photo_key": string | null,"team_position": number,"team_title": string | null,"team_verified_at": string | null,"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_key"?: string | null,"created_at"?: string,"email": string,"first_name": string,"id": string,"last_name": string,"phone"?: string | null,"role_id": string,"status"?: Database["public"]['Enums']["profile_status"],"team_code"?: string | null,"team_communes"?: (string)[],"team_email"?: string | null,"team_form"?: boolean,"team_position"?: number,"team_title"?: string | null,"team_verified_at"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
+                    "avatar_key"?: string | null,"created_at"?: string,"email": string,"first_name": string,"id": string,"last_name": string,"phone"?: string | null,"role_id": string,"status"?: Database["public"]['Enums']["profile_status"],"team_code"?: string | null,"team_communes"?: (string)[],"team_email"?: string | null,"team_form"?: boolean,"team_photo_key"?: string | null,"team_position"?: number,"team_title"?: string | null,"team_verified_at"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_key"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"phone"?: string | null,"role_id"?: string,"status"?: Database["public"]['Enums']["profile_status"],"team_code"?: string | null,"team_communes"?: (string)[],"team_email"?: string | null,"team_form"?: boolean,"team_position"?: number,"team_title"?: string | null,"team_verified_at"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
+                    "avatar_key"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"phone"?: string | null,"role_id"?: string,"status"?: Database["public"]['Enums']["profile_status"],"team_code"?: string | null,"team_communes"?: (string)[],"team_email"?: string | null,"team_form"?: boolean,"team_photo_key"?: string | null,"team_position"?: number,"team_title"?: string | null,"team_verified_at"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -484,6 +516,38 @@ isOneToOne: false
       columns: ["owner_id"]
 isOneToOne: false
       referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"whatsapp_leads": {
+                  Row: {
+                    "broker_id": string | null,"broker_name": string | null,"consent_version": string | null,"created_at": string,"first_name": string,"id": string,"last_name": string,"phone": string,"property_id": string | null,"property_title": string | null,"read_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "broker_id"?: string | null,"broker_name"?: string | null,"consent_version"?: string | null,"created_at"?: string,"first_name": string,"id"?: string,"last_name": string,"phone": string,"property_id"?: string | null,"property_title"?: string | null,"read_at"?: string | null
+                  }
+                  Update: {
+                    "broker_id"?: string | null,"broker_name"?: string | null,"consent_version"?: string | null,"created_at"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"phone"?: string,"property_id"?: string | null,"property_title"?: string | null,"read_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_leads_broker_id_fkey"
+      columns: ["broker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whatsapp_leads_broker_id_fkey"
+      columns: ["broker_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whatsapp_leads_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
       referencedColumns: ["id"]
     }
                   ]

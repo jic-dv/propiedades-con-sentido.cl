@@ -121,16 +121,35 @@ test.describe("web publica", () => {
     );
   });
 
-  test("el asistente responde preguntas frecuentes", async ({ page }) => {
+  test("el asistente busca una propiedad y deriva la consulta al ejecutivo", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Abrir asistente virtual" }).click();
     const chat = page.getByRole("dialog", { name: "Asistente virtual" });
-    await chat.getByLabel("Escribe tu pregunta").fill("¿Administran arriendos?");
-    await chat.getByRole("button", { name: "Enviar pregunta" }).click();
-    await expect(chat.getByText(/gestión de tu arriendo/)).toBeVisible();
-    await chat.getByLabel("Escribe tu pregunta").fill("cuál es el clima");
-    await chat.getByRole("button", { name: "Enviar pregunta" }).click();
-    await expect(chat.getByText(/No tengo una respuesta para eso/)).toBeVisible();
+    const ask = async (text: string) => {
+      await chat.getByLabel("Escribe tu pregunta").fill(text);
+      await chat.getByRole("button", { name: "Enviar pregunta" }).click();
+    };
+
+    // Sin respuesta conocida, igual ofrece una salida: la directora de la corredora.
+    await ask("cuál es el clima");
+    await expect(chat.getByText(/Marcela Espinoza/).last()).toBeVisible();
+
+    // Consulta por una propiedad puntual: ficha con su ejecutivo y opciones de contacto.
+    await ask("quiero la propiedad Casa de demostración");
+    const card = chat.getByRole("article", { name: /Casa de demostración/ }).last();
+    await expect(card).toBeVisible();
+    await card.getByRole("button", { name: /Que me llamen/ }).click();
+
+    const form = chat.getByRole("form", { name: "Datos para que te contactemos" });
+    await form.getByRole("button", { name: "Enviar solicitud" }).click();
+    await expect(form.getByLabel("Nombre")).toHaveAttribute("aria-invalid", "true");
+    await form.getByLabel("Nombre").fill("Paula");
+    await form.getByLabel("Apellido").fill("Chatbot");
+    await form.getByLabel("Teléfono", { exact: true }).fill("987654321");
+    await form.getByRole("checkbox").check();
+    await waitForCaptcha(page, "[aria-label='Datos para que te contactemos']");
+    await form.getByRole("button", { name: "Enviar solicitud" }).click();
+    await expect(chat.getByText(/¡Listo, Paula!/)).toBeVisible();
   });
 
   test("el detalle tiene metadatos y datos estructurados", async ({ page }) => {

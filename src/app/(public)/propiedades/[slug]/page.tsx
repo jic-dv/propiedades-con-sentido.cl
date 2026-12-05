@@ -1,5 +1,6 @@
 import { PublicDetailSkeleton, Skeleton } from "@/shared/components/ui/skeleton";
 import ContactDialog from "@/features/contact/contact-dialog";
+import WhatsappDialog from "@/features/contact/whatsapp-dialog";
 import VisitDialog from "@/features/visits/visit-dialog";
 import {
   LAND_TYPES,
@@ -26,7 +27,6 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import type { IconType } from "react-icons";
-import { FaWhatsapp } from "react-icons/fa6";
 import {
   LuBath,
   LuBedDouble,
@@ -136,13 +136,15 @@ function SectionCard({
 /** Dato principal de la propiedad: icono, valor grande y etiqueta. */
 function KeyFact({ icon: Icon, label, value }: { icon: IconType; label: string; value: string }) {
   return (
-    <li className="border-line shadow-card group/fact flex items-center gap-3.5 rounded-2xl border bg-white p-3.5">
-      <span className="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-xl">
+    <li className="border-line shadow-card group/fact flex items-center gap-3 rounded-2xl border bg-white p-3.5 uppercase">
+      <span className="bg-brand-blue/10 text-brand-blue flex size-12 shrink-0 items-center justify-center rounded-xl">
         <Icon aria-hidden="true" className="icon-hover size-6" />
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="font-display text-ink text-xl font-medium">{value}</span>
-        <span className="text-muted text-xs">{label}</span>
+        <span className="font-display text-ink truncate text-xl font-medium">{value}</span>
+        <span className="text-muted text-[0.8rem] leading-tight font-medium tracking-wide">
+          {label}
+        </span>
       </span>
     </li>
   );
@@ -190,10 +192,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
   const converted = rates ? convertPrice(p.price, p.currency, rates) : null;
   const main = priceParts(p.price, p.currency);
   const phoneDigits = phone.replace(/\D/g, "");
-  const whatsapp =
-    phoneDigits.length >= 8
-      ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(`Hola, quiero información de "${p.title}".`)}`
-      : null;
+  const canWhatsapp = phoneDigits.length >= 8;
 
   const facts: { icon: IconType; label: string; value: string }[] = [
     ...(p.bedrooms !== null
@@ -201,7 +200,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
       : []),
     ...(p.bathrooms !== null ? [{ icon: LuBath, label: "Baños", value: String(p.bathrooms) }] : []),
     ...(p.parking_spots !== null
-      ? [{ icon: LuCar, label: "Estacionamientos", value: String(p.parking_spots) }]
+      ? [{ icon: LuCar, label: "Estac.", value: String(p.parking_spots) }]
       : []),
     ...(p.storage_units !== null
       ? [{ icon: LuWarehouse, label: "Bodegas", value: String(p.storage_units) }]
@@ -215,7 +214,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
         aria-labelledby="indicadores"
         className="border-line shadow-soft overflow-hidden rounded-[2rem] border bg-white"
       >
-        <div className="bg-accent relative px-6 py-5 text-white">
+        <div className="bg-brand-blue relative px-6 py-5 text-white">
           <span
             aria-hidden="true"
             className="bg-brand-blue/30 absolute -top-12 -right-10 size-36 rounded-full blur-2xl"
@@ -271,18 +270,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
           </dl>
 
           <div className="grid gap-2.5">
-            {whatsapp ? (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-5 text-sm font-semibold text-white shadow-md transition-[filter] hover:brightness-110"
-                style={{ backgroundColor: "oklch(0.52 0.14 150)" }}
-              >
-                <FaWhatsapp aria-hidden="true" className="icon-hover size-5" />
-                Consultar por WhatsApp
-              </a>
-            ) : null}
+            {canWhatsapp ? <WhatsappDialog propertyId={p.id} broker={p.broker} /> : null}
             <ContactDialog propertyId={p.id} broker={p.broker} />
             <VisitDialog propertyId={p.id} />
           </div>
@@ -348,23 +336,23 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
 
   const keyFacts: { icon: IconType; label: string; value: string }[] = [
     ...(p.bedrooms !== null
-      ? [{ icon: LuBedDouble, label: "Dormitorios", value: String(p.bedrooms) }]
+      ? [{ icon: LuBedDouble, label: "Dorm.", value: String(p.bedrooms) }]
       : []),
     ...(p.bathrooms !== null ? [{ icon: LuBath, label: "Baños", value: String(p.bathrooms) }] : []),
     ...(p.features.includes("logia")
       ? [{ icon: LuWashingMachine, label: "Logia", value: "Sí" }]
       : []),
     ...(p.parking_spots !== null
-      ? [{ icon: LuCar, label: "Estacionamientos", value: String(p.parking_spots) }]
+      ? [{ icon: LuCar, label: "Estac.", value: String(p.parking_spots) }]
       : []),
     ...(p.built_area_m2 !== null
-      ? [{ icon: LuHouse, label: "Superficie construida", value: formatArea(p.built_area_m2) }]
+      ? [{ icon: LuHouse, label: "Construida", value: formatArea(p.built_area_m2) }]
       : []),
     ...(p.land_area_m2 !== null
       ? [
           {
             icon: LuMaximize,
-            label: landOnly ? "Superficie" : "Superficie de terreno",
+            label: landOnly ? "Superficie" : "Terreno",
             value: formatArea(p.land_area_m2),
           },
         ]
@@ -417,7 +405,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
           <li className="min-w-0">
             <span
               aria-current="page"
-              className="bg-accent inline-flex min-h-9 max-w-[11rem] items-center truncate rounded-full px-4 font-medium text-white sm:max-w-xs"
+              className="bg-brand-blue inline-flex min-h-9 max-w-[11rem] items-center truncate rounded-full px-4 font-medium text-white sm:max-w-xs"
             >
               {TYPE_LABEL[p.type]}
               {p.commune ? ` en ${p.commune}` : ""}
@@ -429,7 +417,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="text-brand-blue-text flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
-            <span className="bg-accent inline-flex items-center gap-1.5 rounded-full px-3 py-1 tracking-normal text-white normal-case">
+            <span className="bg-brand-blue inline-flex items-center gap-1.5 rounded-full px-3 py-1 tracking-normal text-white normal-case">
               <LuTag aria-hidden="true" className="size-3.5" />
               {OPERATION_LABEL[p.operation]}
             </span>
@@ -452,7 +440,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
       </header>
 
       {/* En móvil el precio va antes de todo: el panel de indicadores queda al final de la ficha. */}
-      <p className="bg-accent shadow-soft -mt-2 flex w-fit items-baseline gap-2 rounded-2xl px-5 py-2.5 text-white lg:hidden">
+      <p className="bg-brand-blue shadow-soft -mt-2 flex w-fit items-baseline gap-2 rounded-2xl px-5 py-2.5 text-white lg:hidden">
         <span className="font-display text-2xl font-medium tabular-nums">{pin.amount}</span>
         <span className="rounded-lg bg-white/20 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wider">
           {pin.currency}
@@ -472,10 +460,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
 
           {keyFacts.length ? (
             <Reveal>
-              <ul
-                aria-label="Datos principales"
-                className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
-              >
+              <ul aria-label="Datos principales" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {keyFacts.map((f) => (
                   <KeyFact key={f.label} {...f} />
                 ))}
@@ -510,7 +495,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                           key={k}
                           className="bg-surface text-ink flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm"
                         >
-                          <span className="bg-accent flex size-6 shrink-0 items-center justify-center rounded-full text-white">
+                          <span className="bg-brand-blue flex size-6 shrink-0 items-center justify-center rounded-full text-white">
                             <LuCheck aria-hidden="true" className="size-3.5" />
                           </span>
                           <span className="flex-1">{label}</span>

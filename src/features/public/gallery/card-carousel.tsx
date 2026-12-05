@@ -17,7 +17,10 @@ export default function CardCarousel({
   photos,
   title,
   href,
+  squarish = false,
 }: {
+  /** En lista la foto es casi cuadrada. */
+  squarish?: boolean;
   images: { prefix: string }[];
   photos: number;
   title: string;
@@ -55,7 +58,7 @@ export default function CardCarousel({
         tabIndex={0}
         role="region"
         aria-label={`Fotos de ${title}`}
-        className="relative z-20 flex aspect-[4/3] cursor-pointer snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-[1.35rem] [&::-webkit-scrollbar]:hidden"
+        className={`relative z-20 flex ${squarish ? "aspect-[4/3] sm:aspect-[1/1]" : "aspect-[4/3]"} border-brand-blue cursor-pointer snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-[1.35rem] border-2 [&::-webkit-scrollbar]:hidden`}
       >
         {images.map((img) => (
           <div key={img.prefix} className="size-full shrink-0 snap-center overflow-hidden">

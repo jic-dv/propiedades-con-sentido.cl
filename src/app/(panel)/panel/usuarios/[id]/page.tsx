@@ -2,6 +2,7 @@ import { DetailSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import SelectInput from "@/shared/components/ui/select-input";
 import Link from "next/link";
+import { LuLock } from "react-icons/lu";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -20,6 +21,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { can, requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import ActionForm from "@/shared/components/ui/action-form";
+import { inputClass } from "@/shared/components/ui/input-class";
 import Avatar from "@/shared/components/ui/avatar";
 import Badge from "@/shared/components/ui/badge";
 import PageHeader from "@/shared/components/ui/page-header";
@@ -35,7 +37,7 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
   const { data: user } = await supabase
     .from("profiles")
     .select(
-      "id, email, first_name, last_name, avatar_key, phone, status, created_at, role_id, role:roles(name)",
+      "id, email, first_name, last_name, avatar_key, phone, status, created_at, role_id, role:roles(name, key)",
     )
     .eq("id", id.data)
     .maybeSingle();
@@ -227,7 +229,25 @@ async function Detail({ params }: { params: PageProps<"/panel/usuarios/[id]">["p
             </ActionForm>
           ) : null}
 
-          {!isSelf ? (
+          {!isSelf && user.role?.key === "superadmin" ? (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="roleId-locked" className="text-sm font-medium">
+                Rol
+              </label>
+              <input
+                id="roleId-locked"
+                value={user.role?.name ?? ""}
+                disabled
+                readOnly
+                aria-describedby="roleId-locked-hint"
+                className={`${inputClass} max-w-md opacity-70`}
+              />
+              <p id="roleId-locked-hint" className="text-muted flex items-center gap-2 text-sm">
+                <LuLock aria-hidden="true" className="size-4 shrink-0" />
+                El rol de un administrador está bloqueado: no se puede cambiar.
+              </p>
+            </div>
+          ) : !isSelf ? (
             <ActionForm action={setUserRoleAction}>
               <input type="hidden" name="userId" value={user.id} />
               <label htmlFor="roleId" className="text-sm font-medium">

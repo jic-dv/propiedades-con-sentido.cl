@@ -41,21 +41,24 @@ export function BrandMark({ className = "size-10" }: { className?: string }) {
 export default function BrandLogo({
   size = "sm",
   tone = "dark",
-  tagline,
+  tagline = "Corredora boutique",
 }: {
   size?: "sm" | "lg";
   /** "light": texto blanco para fondos azules (panel). */
   tone?: "dark" | "light";
+  /** Leyenda bajo el logo; por defecto "Corredora boutique" en todos los logos. */
   tagline?: string;
 }) {
   const lg = size === "lg";
   const light = tone === "light";
   const navy = light ? "text-white" : "text-ink";
   return (
-    <span className={`inline-flex flex-col ${tagline ? "w-fit gap-3" : ""}`}>
+    <span
+      className={`inline-flex flex-col ${tagline ? (lg ? "w-fit gap-1.5" : "w-fit gap-0.5") : ""}`}
+    >
       <span className="inline-flex items-center gap-3">
         <BrandMark className={lg ? "size-20 sm:size-24" : "size-10"} />
-        <span className="flex flex-col leading-none">
+        <span className="flex flex-col leading-none whitespace-nowrap">
           <span
             className={`${navy} leading-[0.95] font-semibold tracking-wide uppercase ${lg ? "text-2xl sm:text-4xl" : "text-sm"}`}
           >
@@ -67,7 +70,7 @@ export default function BrandLogo({
             con sentido
           </span>
           <span
-            className={`${light ? "text-white/80" : "text-ink"} leading-none font-medium uppercase ${lg ? "mt-1.5 text-xs tracking-[0.35em] sm:text-sm" : "mt-1 hidden text-[0.6rem] tracking-[0.3em] sm:block"}`}
+            className={`${light ? "text-white/80" : "text-ink"} leading-none font-medium uppercase ${lg ? "mt-1.5 text-xs tracking-[0.35em] sm:text-sm" : "mt-1 hidden text-[0.6rem] tracking-[0.24em] whitespace-nowrap sm:block"}`}
           >
             Gestión inmobiliaria
           </span>
@@ -75,13 +78,13 @@ export default function BrandLogo({
       </span>
       {tagline ? (
         <span className="flex items-center gap-3" aria-hidden="true">
-          <span className="bg-ink/30 h-px flex-1" />
+          <span className={`${light ? "bg-white/50" : "bg-ink/30"} h-px flex-1`} />
           <span
-            className={`text-ink font-medium whitespace-nowrap uppercase ${lg ? "text-xs tracking-[0.3em] sm:text-sm" : "text-[0.6rem] tracking-[0.22em]"}`}
+            className={`${light ? "text-white" : "text-ink"} leading-none font-medium whitespace-nowrap uppercase ${lg ? "text-[0.65rem] tracking-[0.28em] sm:text-xs" : "text-[0.52rem] tracking-[0.2em]"}`}
           >
             {tagline}
           </span>
-          <span className="bg-ink/30 h-px flex-1" />
+          <span className={`${light ? "bg-white/50" : "bg-ink/30"} h-px flex-1`} />
         </span>
       ) : null}
     </span>
