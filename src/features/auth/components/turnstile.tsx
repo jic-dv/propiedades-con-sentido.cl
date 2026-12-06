@@ -46,6 +46,8 @@ export default function Turnstile({ resetSignal }: { resetSignal: unknown }) {
         if (cancelled || !containerRef.current || !window.turnstile) return;
         widgetId.current = window.turnstile.render(containerRef.current, {
           sitekey: clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+          // El widget normal mide 300px fijos: en pantallas angostas se usa el compacto.
+          size: containerRef.current.clientWidth < 300 ? "compact" : "normal",
           callback: (t: string) => setToken(t),
           "expired-callback": () => setToken(""),
           "error-callback": () => setFailed(true),
@@ -68,7 +70,7 @@ export default function Turnstile({ resetSignal }: { resetSignal: unknown }) {
 
   return (
     <div>
-      <div ref={containerRef} className="min-h-[65px]" />
+      <div ref={containerRef} className="min-h-[65px] w-full max-w-full" />
       <input type="hidden" name="captchaToken" value={token} />
       {failed ? (
         <p id={errorId} role="alert" className="text-danger text-sm">

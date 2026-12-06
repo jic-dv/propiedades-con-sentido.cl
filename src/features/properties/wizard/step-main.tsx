@@ -1,22 +1,54 @@
 "use client";
 
-import { LuInfo, LuMegaphone, LuStickyNote, LuUserRound } from "react-icons/lu";
+import {
+  LuBadgeDollarSign,
+  LuFlag,
+  LuInfo,
+  LuMegaphone,
+  LuStickyNote,
+  LuUserRound,
+} from "react-icons/lu";
 import { OPERATION_LABEL, TYPE_LABEL, currencies, operations, propertyTypes } from "../constants";
 import Switch from "@/shared/components/ui/switch";
 import { inputClass } from "@/shared/components/ui/input-class";
-import { Field, Grid, Group, NumField, SelectField, TextAreaField } from "./ui";
+import type { PropertyPayload } from "../payload";
+import StatusPicker from "./status-picker";
+import { Field, Grid, Group, NumField, PercentField, SelectField, TextAreaField } from "./ui";
 import { errorOf, type Catalogs, type StepProps } from "./types";
+
+const CURRENCY_OPTIONS = currencies.map((c) => ({
+  value: c,
+  label: c === "CLP" ? "Pesos (CLP)" : "UF",
+}));
 
 export default function StepMain({
   value: v,
   errors,
   patch,
   customers,
-}: StepProps<"main"> & { customers: Catalogs["customers"] }) {
+  status,
+  canPublish,
+  onStatus,
+}: StepProps<"main"> & {
+  customers: Catalogs["customers"];
+  status: PropertyPayload["status"];
+  canPublish: boolean;
+  onStatus: (s: PropertyPayload["status"]) => void;
+}) {
   const err = (k: string) => errorOf(errors, `main.${k}`);
   const uf = v.currency === "UF";
+  const expensesUf = v.commonExpensesCurrency === "UF";
   return (
     <div className="flex flex-col gap-6">
+      <Group
+        title="Estado de la propiedad"
+        icon={LuFlag}
+        tone="green"
+        description="Por defecto queda activa y visible en la web."
+      >
+        <StatusPicker status={status} canPublish={canPublish} onStatus={onStatus} />
+      </Group>
+
       <Group
         title="Cliente y operación"
         icon={LuUserRound}
@@ -36,14 +68,23 @@ export default function StepMain({
           error={err("customerId")}
           hint={customers.length === 0 ? "Aún no tienes clientes registrados." : undefined}
         />
-        <Grid cols={3}>
+        <Grid>
           <SelectField
             id="operation"
             label="Tipo de operación"
             required
             value={v.operation}
             options={operations.map((o) => ({ value: o, label: OPERATION_LABEL[o] }))}
-            onChange={(o) => o && patch({ operation: o as typeof v.operation })}
+            onChange={(o) => {
+              if (!o || o === v.operation) return;
+              // Cada operacion tiene sus propios datos: al cambiarla se vacian los de la anterior.
+              patch({
+                operation: o as typeof v.operation,
+                adminFeePct: null,
+                availableFrom: null,
+                availableTo: null,
+              });
+            }}
             error={err("operation")}
           />
           <SelectField
@@ -55,30 +96,19 @@ export default function StepMain({
             onChange={(t) => t && patch({ type: t as typeof v.type })}
             error={err("type")}
           />
-          <SelectField
-            id="currency"
-            label="Moneda"
-            required
-            value={v.currency === "USD" ? "USD" : v.currency}
-            options={[
-              ...currencies.map((c) => ({ value: c, label: c === "CLP" ? "Pesos (CLP)" : "UF" })),
-              ...(v.currency === "USD" ? [{ value: "USD", label: "Dólares (USD)" }] : []),
-            ]}
-            onChange={(c) => c && patch({ currency: c as typeof v.currency })}
-            error={err("currency")}
-          />
         </Grid>
-        <NumField
-          id="price"
-          label="Precio"
-          value={v.price > 0 ? v.price : null}
-          decimals={uf ? 2 : 0}
-          suffix={v.currency}
-          placeholder={uf ? "Ej. 2.500,5" : "Ej. 150.000.000"}
-          onChange={(n) => patch({ price: n ?? 0 })}
-          error={err("price")}
-          hint={uf ? "En UF puedes usar hasta 2 decimales." : "En pesos va sin decimales."}
-        />
+        {v.operation === "arriendo_administracion" ? (
+          <Grid>
+            <PercentField
+              id="adminFeePct"
+              label="Porcentaje de administración"
+              value={v.adminFeePct}
+              onChange={(adminFeePct) => patch({ adminFeePct })}
+              error={err("adminFeePct")}
+              hint="Solo números; usa punto o coma para decimales. Es interno, no se publica."
+            />
+          </Grid>
+        ) : null}
         {v.operation === "arriendo_temporal" ? (
           <Grid>
             <Field
@@ -107,6 +137,67 @@ export default function StepMain({
             </Field>
           </Grid>
         ) : null}
+      </Group>
+
+      <Group
+        title="Precio"
+        icon={LuBadgeDollarSign}
+        tone="blue"
+        description="Valor de la propiedad y sus gastos comunes."
+      >
+        <Switch
+          label="Con exclusividad"
+          description="Se destaca en la ficha de la propiedad en la web."
+          checked={v.exclusive}
+          onChange={(exclusive) => patch({ exclusive })}
+        />
+        <Grid>
+          <SelectField
+            id="currency"
+            label="Moneda"
+            required
+            value={v.currency}
+            options={[
+              ...CURRENCY_OPTIONS,
+              ...(v.currency === "USD" ? [{ value: "USD", label: "Dólares (USD)" }] : []),
+            ]}
+            onChange={(c) => c && patch({ currency: c as typeof v.currency })}
+            error={err("currency")}
+          />
+          <NumField
+            id="price"
+            label="Precio"
+            value={v.price > 0 ? v.price : null}
+            decimals={uf ? 2 : 0}
+            suffix={v.currency}
+            placeholder={uf ? "Ej. 2.500,5" : "Ej. 150.000.000"}
+            onChange={(n) => patch({ price: n ?? 0 })}
+            error={err("price")}
+            hint={uf ? "En UF puedes usar hasta 2 decimales." : "En pesos va sin decimales."}
+          />
+          <NumField
+            id="commonExpenses"
+            label="Gastos comunes"
+            value={v.commonExpenses}
+            decimals={expensesUf ? 2 : 0}
+            suffix={v.commonExpensesCurrency}
+            placeholder={expensesUf ? "Ej. 3,5" : "Ej. 120.000"}
+            onChange={(commonExpenses) => patch({ commonExpenses })}
+            error={err("commonExpenses")}
+            hint="Monto mensual."
+          />
+          <SelectField
+            id="commonExpensesCurrency"
+            label="Moneda de los gastos comunes"
+            required
+            value={v.commonExpensesCurrency}
+            options={CURRENCY_OPTIONS}
+            onChange={(c) =>
+              c && patch({ commonExpensesCurrency: c as typeof v.commonExpensesCurrency })
+            }
+            error={err("commonExpensesCurrency")}
+          />
+        </Grid>
       </Group>
 
       <Group

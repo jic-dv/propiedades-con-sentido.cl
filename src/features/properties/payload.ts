@@ -1,8 +1,16 @@
 import "@/shared/lib/zod-es";
 import { z } from "zod";
-import { operations, propertyStatuses, propertyTypes, storedCurrencies } from "./constants";
+import {
+  currencies,
+  operations,
+  propertyStatuses,
+  propertyTypes,
+  storedCurrencies,
+} from "./constants";
 import { FEATURE_KEYS, type Attribute } from "./features";
 import {
+  AREA_UNITS,
+  CONDITIONS,
   HEATING_TYPES,
   HOUSE_TYPES,
   KITCHEN_TYPES,
@@ -36,6 +44,15 @@ const text = (max: number) =>
     .max(max, `Máximo ${max} caracteres`)
     .transform((v) => (v === "" ? null : v))
     .nullable();
+/** Porcentaje escrito por la persona: solo digitos y un separador decimal (punto o coma). */
+export const PERCENT_PATTERN = /^\d{1,3}([.,]\d{1,2})?$/;
+export function parsePercent(raw: string): number | null {
+  const t = raw.trim();
+  if (!PERCENT_PATTERN.test(t)) return null;
+  const n = Number(t.replace(",", "."));
+  return Number.isFinite(n) && n <= 100 ? n : null;
+}
+
 const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida")
@@ -54,12 +71,54 @@ export const mainSchema = z
       .max(99_999_999_999, "Precio demasiado alto"),
     title: z.string().trim().min(5, "Mínimo 5 caracteres").max(140, "Máximo 140 caracteres"),
     description: z.string().trim().max(10_000, "Máximo 10.000 caracteres"),
+    exclusive: z.boolean(),
+    // Texto tal como lo escribe la persona ("8,5"); se valida y se convierte al guardar.
+    adminFeePct: z.string().trim().max(10).nullable(),
+    commonExpenses: z
+      .number("Ingresa un número válido")
+      .min(0, "No puede ser negativo")
+      .max(1_000_000_000, "Monto demasiado alto")
+      .nullable(),
+    commonExpensesCurrency: z.enum(currencies),
     highlighted: z.boolean(),
     observations: text(2000),
     availableFrom: isoDate,
     availableTo: isoDate,
   })
   .superRefine((v, ctx) => {
+    if (v.operation === "arriendo_administracion") {
+      const raw = v.adminFeePct ?? "";
+      if (raw === "") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["adminFeePct"],
+          message: "Ingresa el porcentaje de administración",
+        });
+      } else if (!/^[\d.,]+$/.test(raw)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["adminFeePct"],
+          message: "Usa solo números, con punto o coma para decimales",
+        });
+      } else if (parsePercent(raw) === null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["adminFeePct"],
+          message: "Debe ser un porcentaje entre 0 y 100, con hasta 2 decimales",
+        });
+      }
+    }
+    if (
+      v.commonExpenses !== null &&
+      v.commonExpensesCurrency === "CLP" &&
+      !Number.isInteger(v.commonExpenses)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["commonExpenses"],
+        message: "En pesos no se admiten decimales",
+      });
+    }
     if (v.currency === "CLP" && !Number.isInteger(v.price)) {
       ctx.addIssue({
         code: "custom",
@@ -80,23 +139,50 @@ export const mainSchema = z
   });
 
 /** Paso 2: caracteristicas y amenidades. */
+export const AREA_KEYS = [
+  "built",
+  "useful",
+  "land",
+  "balcony",
+  "terrace",
+  "common",
+  "covered",
+  "uncovered",
+] as const;
+export type AreaKey = (typeof AREA_KEYS)[number];
+
 export const characteristicsSchema = z.object({
+  // Superficies, siempre en m² (la unidad elegida solo cambia como se escriben y se muestran).
   builtAreaM2: area(1_000_000),
+  usefulAreaM2: area(1_000_000),
   landAreaM2: area(100_000_000),
+  balconyM2: area(100_000),
+  terraceM2: area(100_000),
+  commonAreaM2: area(10_000_000),
+  coveredAreaM2: area(1_000_000),
+  uncoveredAreaM2: area(100_000_000),
+  areaUnits: z.partialRecord(z.enum(AREA_KEYS), z.enum(values(AREA_UNITS))),
+  rooms: int(1, 11).nullable(),
   bedrooms: int(0, 50).nullable(),
   bathrooms: int(0, 50).nullable(),
+  serviceBathrooms: int(1, 11).nullable(),
   parkingSpots: int(0, 50).nullable(),
   parkingCoverage: z.enum(values(PARKING_COVERAGE)).nullable(),
-  storageUnits: int(0, 50).nullable(),
+  storageUnits: int(0, 99).nullable(),
   terraces: int(0, 50).nullable(),
-  terraceM2: area(100_000),
   floors: int(1, 200).nullable(),
-  floorNumber: int(0, 200).nullable(),
+  floorNumber: int(-6, 200).nullable(),
+  buildingFloors: int(1, 51).nullable(),
   unitsPerFloor: int(1, 200).nullable(),
+  unitName: text(60),
+  sector: text(80),
+  block: text(40),
   orientation: z.enum(values(ORIENTATIONS)).nullable(),
+  condition: z.enum(values(CONDITIONS)).nullable(),
   yearBuilt: int(1800, 2200).nullable(),
-  commonExpensesClp: int(0, 1_000_000_000).nullable(),
   cadastralRoll: text(40),
+  storageRoll: text(40),
+  parkingRoll: text(40),
   kitchenType: z.enum(values(KITCHEN_TYPES)).nullable(),
   heatingType: z.enum(values(HEATING_TYPES)).nullable(),
   houseType: z.enum(values(HOUSE_TYPES)).nullable(),
@@ -170,6 +256,10 @@ export function emptyPayload(canPublish = false): PropertyPayload {
       price: 0,
       title: "",
       description: "",
+      exclusive: false,
+      adminFeePct: null,
+      commonExpenses: null,
+      commonExpensesCurrency: "CLP",
       highlighted: false,
       observations: null,
       availableFrom: null,
@@ -177,21 +267,35 @@ export function emptyPayload(canPublish = false): PropertyPayload {
     },
     characteristics: {
       builtAreaM2: null,
+      usefulAreaM2: null,
       landAreaM2: null,
+      balconyM2: null,
+      terraceM2: null,
+      commonAreaM2: null,
+      coveredAreaM2: null,
+      uncoveredAreaM2: null,
+      areaUnits: {},
+      rooms: null,
       bedrooms: null,
       bathrooms: null,
+      serviceBathrooms: null,
       parkingSpots: null,
       parkingCoverage: null,
       storageUnits: null,
       terraces: null,
-      terraceM2: null,
       floors: null,
       floorNumber: null,
+      buildingFloors: null,
       unitsPerFloor: null,
+      unitName: null,
+      sector: null,
+      block: null,
       orientation: null,
+      condition: null,
       yearBuilt: null,
-      commonExpensesClp: null,
       cadastralRoll: null,
+      storageRoll: null,
+      parkingRoll: null,
       kitchenType: null,
       heatingType: null,
       houseType: null,

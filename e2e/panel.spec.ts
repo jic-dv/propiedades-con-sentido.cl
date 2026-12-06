@@ -234,6 +234,26 @@ test.describe("ejecutivo", () => {
     await expect(page.getByText("Mínimo 5 caracteres").first()).toBeVisible();
     await expect(page.getByText("Ingresa un precio").first()).toBeVisible();
 
+    // Paso 1: el estado se elige al inicio; el arriendo con administracion pide su porcentaje
+    await expect(page.getByRole("heading", { name: "Estado de la propiedad" })).toBeVisible();
+    await page.getByRole("button", { name: "Tipo de operación" }).click();
+    await page.getByRole("option", { name: "Arriendo con administración" }).click();
+    const fee = page.getByLabel("Porcentaje de administración");
+    await fee.fill("8,5x");
+    await expect(fee).toHaveValue("8,5");
+    // Al cambiar de operacion se vacia el porcentaje y al volver queda en blanco.
+    await page.getByRole("button", { name: "Tipo de operación" }).click();
+    await page.getByRole("option", { name: "Venta" }).click();
+    await expect(page.getByLabel("Porcentaje de administración")).toHaveCount(0);
+    await page.getByRole("button", { name: "Tipo de operación" }).click();
+    await page.getByRole("option", { name: "Arriendo con administración" }).click();
+    await expect(fee).toHaveValue("");
+    await page.getByRole("button", { name: "Tipo de operación" }).click();
+    await page.getByRole("option", { name: "Venta" }).click();
+    const exclusive = page.getByRole("switch", { name: /Con exclusividad/ });
+    await exclusive.click();
+    await expect(exclusive).toHaveAttribute("aria-checked", "true");
+
     // Paso 1: datos principales
     await page.getByLabel("Título").fill(title);
     await page.getByLabel("Precio").fill("95000000");

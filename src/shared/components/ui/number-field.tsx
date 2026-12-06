@@ -11,6 +11,8 @@ type Props = {
   decimals?: number;
   placeholder?: string;
   className?: string;
+  /** Sin halo de foco propio: lo dibuja el contenedor. */
+  bare?: boolean;
 };
 
 const WANTED = /[\d,]/g;
@@ -26,6 +28,7 @@ export default function NumberField({
   decimals = 0,
   placeholder,
   className,
+  bare,
 }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);
@@ -75,6 +78,7 @@ export default function NumberField({
       value={text}
       onChange={handle}
       placeholder={placeholder}
+      data-bare={bare ? "" : undefined}
       className={className}
     />
   );

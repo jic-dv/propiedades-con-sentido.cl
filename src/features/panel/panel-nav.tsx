@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import type { IconType } from "react-icons";
 import {
-  LuActivity,
   LuCalendarDays,
   LuBuilding2,
   LuFileText,
@@ -32,7 +31,6 @@ const ICONS: Record<string, IconType> = {
   "/panel/agenda-visitas": LuCalendarDays,
   "/panel/archivos": LuFolderOpen,
   "/panel/contenidos": LuFileText,
-  "/panel/actividad": LuActivity,
   "/panel/usuarios": LuUserCog,
   "/panel/equipo": LuBadgeCheck,
   "/panel/roles": LuShieldCheck,

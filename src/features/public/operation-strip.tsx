@@ -33,8 +33,14 @@ export default function OperationStrip() {
           </button>
         </li>
         <li className="flex-1 text-center">
-          <Link href="/#administracion" className={itemClass}>
-            Administración
+          {/* En pantallas medianas y pequenas la palabra completa no cabe: se abrevia. */}
+          <Link href="/#administracion" aria-label="Administración" className={itemClass}>
+            <span aria-hidden="true" className="md:hidden">
+              Admin.
+            </span>
+            <span aria-hidden="true" className="hidden md:inline">
+              Administración
+            </span>
           </Link>
         </li>
         <li className="flex-1 text-center">

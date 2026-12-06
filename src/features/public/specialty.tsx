@@ -60,7 +60,7 @@ async function SpecialtyPanel({
           dark ? "bg-brand-blue/30" : "bg-brand-orange/10"
         }`}
       />
-      <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="flex flex-col gap-6">
           <Reveal delay={0.05}>
             <p
@@ -98,7 +98,7 @@ async function SpecialtyPanel({
                   {includes.content.title}
                 </h3>
               </Reveal>
-              <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
                 {items.map((item, i) => (
                   <RevealItem
                     key={item}

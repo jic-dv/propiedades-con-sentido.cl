@@ -104,7 +104,7 @@ async function TeamList({
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">{m.team_code}</td>
+                    <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">{m.team_code}</td>
                     <td className="text-muted px-4 py-3">{m.team_communes.join(", ")}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col gap-0.5">
@@ -114,7 +114,7 @@ async function TeamList({
                         ) : null}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 [&>span:first-child]:whitespace-nowrap">
                       <Badge tone={visible ? "ok" : "danger"}>
                         {visible ? "Visible en la web" : "Cuenta inactiva"}
                       </Badge>

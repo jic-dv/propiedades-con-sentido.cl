@@ -34,10 +34,11 @@ export default function ShareButton() {
       <button
         type="button"
         onClick={copy}
-        className="border-line text-ink hover:border-brand-blue/40 shadow-card inline-flex min-h-11 items-center gap-2 rounded-full border bg-white px-5 text-sm font-medium transition-colors"
+        title="Compartir"
+        className="border-line text-ink hover:border-brand-blue/40 shadow-card inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border bg-white text-sm font-medium transition-colors sm:w-auto sm:px-5"
       >
         <LuShare2 aria-hidden="true" className="icon-hover size-4" />
-        Compartir
+        <span className="sr-only sm:not-sr-only">Compartir</span>
       </button>
 
       {/* Región viva siempre presente: los lectores de pantalla anuncian el aviso cuando aparece. */}

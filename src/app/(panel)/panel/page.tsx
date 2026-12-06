@@ -2,9 +2,7 @@ import { StatsSkeleton } from "@/shared/components/ui/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LuActivity, LuArrowUpRight, LuChartColumn, LuMessageSquareText } from "react-icons/lu";
-import RetentionNotice from "@/features/activity/retention-notice";
-import ActivityList, { type ActivityRow } from "@/features/activity/activity-list";
+import { LuArrowUpRight, LuChartColumn, LuMessageSquareText } from "react-icons/lu";
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
 import DashboardCharts, { type DashboardData } from "@/features/panel/dashboard-charts";
@@ -78,8 +76,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
   const adminClients = can(user, "clients.manage_all");
   const seesClients = can(user, "clients.manage_own") || adminClients;
   const wanted = (await searchParams).tab;
-  const tab =
-    wanted === "actividad" || (wanted === "mensajes" && seesClients) ? wanted : "estadisticas";
+  const tab = wanted === "mensajes" && seesClients ? wanted : "estadisticas";
   const stats = tab === "estadisticas";
   // Alcance de las cifras: globales solo con dashboard.read_all; si no, solo lo propio.
   const scope = <T extends { eq: (c: string, v: string) => T }>(q: T) =>
@@ -107,7 +104,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
     propCounts,
     clientCounts,
     brokers,
-    activity,
     newRequests,
     latestRequests,
     latestForms,
@@ -121,16 +117,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
           .from("profiles")
           .select("id", { count: "exact", head: true })
           .eq("status", "active")
-      : null,
-    tab === "actividad"
-      ? supabase
-          .from("activity_log")
-          .select(
-            "id, action, entity_type, entity_id, label, created_at, actor_id, actor:profiles(first_name, last_name)",
-          )
-          .order("created_at", { ascending: false })
-          .order("id", { ascending: false })
-          .limit(25)
       : null,
     seesClients ? countNewRequests({ all: adminClients, userId: user.id }) : null,
     tab === "mensajes" && seesClients
@@ -199,7 +185,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
           },
         ]
       : []),
-    { key: "actividad", label: "Actividad", href: "/panel?tab=actividad", icon: LuActivity },
   ];
 
   return (
@@ -271,20 +256,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
             </section>
           ) : null}
         </>
-      ) : null}
-      {tab === "actividad" ? (
-        <section aria-labelledby="recent" className="flex max-w-3xl flex-col gap-3">
-          <div className="flex items-baseline justify-between">
-            <h2 id="recent" className="font-display text-ink text-xl">
-              Actividad reciente
-            </h2>
-            <Link href="/panel/actividad" className="text-sm underline">
-              Ver todo
-            </Link>
-          </div>
-          <RetentionNotice />
-          <ActivityList rows={(activity?.data ?? []) as ActivityRow[]} currentUserId={user.id} />
-        </section>
       ) : null}
       {tab === "mensajes" && latestRequests ? (
         <section aria-labelledby="requests" className="flex flex-col gap-3">

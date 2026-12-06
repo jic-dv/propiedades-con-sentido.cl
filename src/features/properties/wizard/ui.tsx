@@ -301,3 +301,120 @@ export function IntField({
     </Field>
   );
 }
+
+/**
+ * Superficie con selector de unidad al lado (m² o ha). El valor siempre se guarda en m²; la unidad solo
+ * cambia como se escribe y como se muestra en la ficha.
+ */
+export function AreaField({
+  id,
+  label,
+  valueM2,
+  unit,
+  onChange,
+  onUnit,
+  error,
+  hint,
+}: {
+  id: string;
+  label: string;
+  valueM2: number | null;
+  unit: "m2" | "ha";
+  onChange: (m2: number | null) => void;
+  onUnit: (unit: "m2" | "ha") => void;
+  error?: string;
+  hint?: string;
+}) {
+  const ha = unit === "ha";
+  const shown = valueM2 === null ? null : ha ? valueM2 / 10_000 : valueM2;
+  return (
+    <Field id={id} label={label} error={error} hint={hint}>
+      <div
+        className={`flex min-h-11 w-full items-center gap-1 rounded-xl border bg-white pr-1 shadow-[0_1px_2px_oklch(0.27_0.08_248.5/0.05)] transition-[border-color,box-shadow] duration-200 focus-within:shadow-[0_0_0_4px_oklch(0.626_0.171_248.5/0.18)] ${
+          error
+            ? "border-danger"
+            : "border-line/90 hover:border-brand-blue/35 focus-within:border-brand-blue/60"
+        }`}
+      >
+        <NumberField
+          id={id}
+          value={shown ?? undefined}
+          onChange={(v) =>
+            onChange(v === undefined ? null : ha ? Math.round(v * 10_000 * 100) / 100 : v)
+          }
+          decimals={ha ? 4 : 2}
+          placeholder={ha ? "Ej. 1,5" : "Ej. 120"}
+          bare
+          className="text-ink placeholder:text-muted/70 h-11 min-w-0 flex-1 rounded-xl bg-transparent px-3.5 text-base outline-none focus-visible:outline-none"
+        />
+        <div
+          role="group"
+          aria-label={`Unidad de ${label.toLowerCase()}`}
+          className="bg-surface-2 flex shrink-0 rounded-lg p-0.5"
+        >
+          {(["m2", "ha"] as const).map((u) => (
+            <button
+              key={u}
+              type="button"
+              aria-pressed={unit === u}
+              onClick={() => onUnit(u)}
+              className={`min-h-8 min-w-10 rounded-md px-2.5 text-sm font-medium transition-colors ${
+                unit === u ? "bg-brand-blue text-white shadow-sm" : "text-muted hover:text-ink"
+              }`}
+            >
+              {u === "m2" ? "m²" : "ha"}
+            </button>
+          ))}
+        </div>
+      </div>
+    </Field>
+  );
+}
+
+/**
+ * Porcentaje escrito libremente: solo acepta digitos, punto y coma (el resto se descarta al teclear).
+ * El texto queda tal cual para que la validacion explique el error si el formato no calza.
+ */
+export function PercentField({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string | null;
+  onChange: (value: string | null) => void;
+  error?: string;
+  hint?: string;
+}) {
+  return (
+    <Field id={id} label={label} error={error} hint={hint}>
+      <div className="relative">
+        <input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          maxLength={6}
+          value={value ?? ""}
+          placeholder="Ej. 8,5"
+          aria-invalid={error ? true : undefined}
+          onChange={(e) => {
+            const clean = e.target.value.replace(/[^\d.,]/g, "");
+            onChange(clean === "" ? null : clean);
+          }}
+          className={`${inputClass} pr-10 ${error ? "border-danger" : ""}`}
+        />
+        <span
+          aria-hidden="true"
+          className="text-muted pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm"
+        >
+          %
+        </span>
+      </div>
+    </Field>
+  );
+}

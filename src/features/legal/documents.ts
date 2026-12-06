@@ -80,7 +80,7 @@ export const PRIVACY: LegalDocument = {
       id: "seguridad",
       heading: "9. Seguridad",
       paragraphs: [
-        "Aplicamos controles de acceso por rol, cifrado en tránsito y registros de actividad. Ningún sistema es infalible; si ocurriera un incidente que afecte tus datos, actuaremos conforme a la ley.",
+        "Aplicamos controles de acceso por rol y cifrado en tránsito. Ningún sistema es infalible; si ocurriera un incidente que afecte tus datos, actuaremos conforme a la ley.",
       ],
     },
     {

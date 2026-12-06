@@ -1,10 +1,21 @@
 "use client";
 
-import { LuPlus, LuRuler, LuSlidersHorizontal, LuSparkles, LuX } from "react-icons/lu";
+import {
+  LuBuilding2,
+  LuInfo,
+  LuLayoutGrid,
+  LuPlus,
+  LuRuler,
+  LuSparkles,
+  LuX,
+} from "react-icons/lu";
 import { FEATURE_GROUPS, type FeatureKey } from "../features";
 import {
   BEDROOM_OPTIONS,
+  BUILDING_FLOOR_OPTIONS,
+  CONDITIONS,
   COUNT_OPTIONS,
+  COUNT_PLUS_OPTIONS,
   FLOOR_COUNT_OPTIONS,
   HEATING_TYPES,
   HOUSE_TYPES,
@@ -12,14 +23,28 @@ import {
   ORIENTATIONS,
   PARKING_COVERAGE,
   SECURITY_TYPES,
+  UNIT_FLOOR_OPTIONS,
 } from "../options";
+import type { AreaKey } from "../payload";
 import Switch from "@/shared/components/ui/switch";
 import { inputClass } from "@/shared/components/ui/input-class";
-import { Grid, Group, IntField, NumField, SelectField, TextField } from "./ui";
+import { AreaField, Grid, Group, IntField, SelectField, TextField } from "./ui";
 import { errorOf, type StepProps } from "./types";
 
 const toInt = (v: string | null) => (v === null ? null : Number(v));
 const str = (n: number | null) => (n === null ? null : String(n));
+
+/** Superficies de la ficha: clave de la unidad, campo del payload y etiqueta. */
+const AREAS = [
+  ["built", "builtAreaM2", "Superficie total construida"],
+  ["useful", "usefulAreaM2", "Superficie útil"],
+  ["land", "landAreaM2", "Superficie de terreno"],
+  ["covered", "coveredAreaM2", "Superficie cubierta"],
+  ["uncovered", "uncoveredAreaM2", "Superficie descubierta"],
+  ["balcony", "balconyM2", "Superficie balcón"],
+  ["terrace", "terraceM2", "Superficie terraza"],
+  ["common", "commonAreaM2", "Superficie espacios comunes"],
+] as const satisfies readonly (readonly [AreaKey, string, string])[];
 
 export default function StepCharacteristics({
   value: v,
@@ -32,28 +57,16 @@ export default function StepCharacteristics({
 
   return (
     <div className="flex flex-col gap-6">
-      <Group title="Superficies y distribución" icon={LuRuler} tone="blue">
-        <Grid>
-          <NumField
-            id="builtArea"
-            label="Superficie construida"
-            suffix="m²"
-            decimals={2}
-            value={v.builtAreaM2}
-            onChange={(builtAreaM2) => patch({ builtAreaM2 })}
-            error={err("builtAreaM2")}
-          />
-          <NumField
-            id="landArea"
-            label="Superficie de terreno"
-            suffix="m²"
-            decimals={2}
-            value={v.landAreaM2}
-            onChange={(landAreaM2) => patch({ landAreaM2 })}
-            error={err("landAreaM2")}
-          />
-        </Grid>
+      <Group title="Distribución" icon={LuLayoutGrid} tone="blue">
         <Grid cols={3}>
+          <SelectField
+            id="rooms"
+            label="Ambientes"
+            value={str(v.rooms)}
+            options={COUNT_PLUS_OPTIONS}
+            onChange={(n) => patch({ rooms: toInt(n) })}
+            error={err("rooms")}
+          />
           <SelectField
             id="bedrooms"
             label="Dormitorios"
@@ -71,18 +84,18 @@ export default function StepCharacteristics({
             error={err("bathrooms")}
           />
           <SelectField
-            id="floors"
-            label="Número de pisos"
-            value={str(v.floors)}
-            options={FLOOR_COUNT_OPTIONS}
-            onChange={(n) => patch({ floors: toInt(n) })}
-            error={err("floors")}
+            id="serviceBathrooms"
+            label="Baños de servicio"
+            value={str(v.serviceBathrooms)}
+            options={COUNT_PLUS_OPTIONS}
+            onChange={(n) => patch({ serviceBathrooms: toInt(n) })}
+            error={err("serviceBathrooms")}
           />
           <SelectField
             id="parking"
             label="Estacionamientos"
             value={str(v.parkingSpots)}
-            options={COUNT_OPTIONS}
+            options={COUNT_PLUS_OPTIONS}
             onChange={(n) => patch({ parkingSpots: toInt(n) })}
             error={err("parkingSpots")}
           />
@@ -94,12 +107,12 @@ export default function StepCharacteristics({
             onChange={(c) => patch({ parkingCoverage: c as typeof v.parkingCoverage })}
             error={err("parkingCoverage")}
           />
-          <SelectField
+          <IntField
             id="storage"
-            label="Bodegas"
-            value={str(v.storageUnits)}
-            options={COUNT_OPTIONS}
-            onChange={(n) => patch({ storageUnits: toInt(n) })}
+            label="Número de bodegas"
+            maxDigits={2}
+            value={v.storageUnits}
+            onChange={(storageUnits) => patch({ storageUnits })}
             error={err("storageUnits")}
           />
           <SelectField
@@ -110,14 +123,39 @@ export default function StepCharacteristics({
             onChange={(n) => patch({ terraces: toInt(n) })}
             error={err("terraces")}
           />
+          <SelectField
+            id="floors"
+            label="Pisos de la propiedad"
+            value={str(v.floors)}
+            options={FLOOR_COUNT_OPTIONS}
+            onChange={(n) => patch({ floors: toInt(n) })}
+            error={err("floors")}
+          />
         </Grid>
-        <Grid>
-          <IntField
+      </Group>
+
+      <Group
+        title="Edificio, unidad y roles"
+        icon={LuBuilding2}
+        tone="green"
+        description="El nombre de la unidad y los roles son internos; la web muestra el rol del inmueble, sector y manzana."
+      >
+        <Grid cols={3}>
+          <SelectField
             id="floorNumber"
-            label="Piso de la unidad"
-            value={v.floorNumber}
-            onChange={(floorNumber) => patch({ floorNumber })}
+            label="Piso"
+            value={str(v.floorNumber)}
+            options={UNIT_FLOOR_OPTIONS}
+            onChange={(n) => patch({ floorNumber: toInt(n) })}
             error={err("floorNumber")}
+          />
+          <SelectField
+            id="buildingFloors"
+            label="Pisos del edificio"
+            value={str(v.buildingFloors)}
+            options={BUILDING_FLOOR_OPTIONS}
+            onChange={(n) => patch({ buildingFloors: toInt(n) })}
+            error={err("buildingFloors")}
           />
           <IntField
             id="unitsPerFloor"
@@ -126,20 +164,103 @@ export default function StepCharacteristics({
             onChange={(unitsPerFloor) => patch({ unitsPerFloor })}
             error={err("unitsPerFloor")}
           />
-          <NumField
-            id="terraceM2"
-            label="Superficie de terraza"
-            suffix="m²"
-            decimals={2}
-            value={v.terraceM2}
-            onChange={(terraceM2) => patch({ terraceM2 })}
-            error={err("terraceM2")}
+          <TextField
+            id="unitName"
+            label="Nombre de la unidad"
+            value={v.unitName}
+            maxLength={60}
+            placeholder="Ej. Depto 1204, Torre B"
+            onChange={(unitName) => patch({ unitName })}
+            error={err("unitName")}
+          />
+          <IntField
+            id="yearBuilt"
+            label="Año de construcción"
+            placeholder="Ej. 2018"
+            value={v.yearBuilt}
+            onChange={(yearBuilt) => patch({ yearBuilt })}
+            error={err("yearBuilt")}
+          />
+          <TextField
+            id="sector"
+            label="Sector"
+            value={v.sector}
+            maxLength={80}
+            placeholder="Ej. Sector oriente"
+            onChange={(sector) => patch({ sector })}
+            error={err("sector")}
+          />
+          <TextField
+            id="block"
+            label="Manzana"
+            value={v.block}
+            maxLength={40}
+            placeholder="Ej. Manzana C"
+            onChange={(block) => patch({ block })}
+            error={err("block")}
+          />
+          <TextField
+            id="roll"
+            label="Número de rol inmueble"
+            value={v.cadastralRoll}
+            maxLength={40}
+            placeholder="Ej. 1234-56"
+            onChange={(cadastralRoll) => patch({ cadastralRoll })}
+            error={err("cadastralRoll")}
+          />
+          <TextField
+            id="storageRoll"
+            label="Número de rol bodega"
+            value={v.storageRoll}
+            maxLength={40}
+            placeholder="Ej. 1234-57"
+            onChange={(storageRoll) => patch({ storageRoll })}
+            error={err("storageRoll")}
+          />
+          <TextField
+            id="parkingRoll"
+            label="Número de rol estacionamiento"
+            value={v.parkingRoll}
+            maxLength={40}
+            placeholder="Ej. 1234-58"
+            onChange={(parkingRoll) => patch({ parkingRoll })}
+            error={err("parkingRoll")}
           />
         </Grid>
       </Group>
 
-      <Group title="Detalles de la propiedad" icon={LuSlidersHorizontal} tone="green">
+      <Group
+        title="Dimensiones"
+        icon={LuRuler}
+        tone="orange"
+        description="Elige m² o hectáreas en cada superficie."
+      >
+        <Grid>
+          {AREAS.map(([key, field, label]) => (
+            <AreaField
+              key={key}
+              id={field}
+              label={label}
+              valueM2={v[field]}
+              unit={v.areaUnits[key] ?? "m2"}
+              onChange={(m2) => patch({ [field]: m2 })}
+              onUnit={(unit) => patch({ areaUnits: { ...v.areaUnits, [key]: unit } })}
+              error={err(field)}
+            />
+          ))}
+        </Grid>
+      </Group>
+
+      <Group title="Información adicional" icon={LuInfo} tone="pink">
         <Grid cols={3}>
+          <SelectField
+            id="condition"
+            label="Condición"
+            value={v.condition}
+            options={CONDITIONS}
+            onChange={(c) => patch({ condition: c as typeof v.condition })}
+            error={err("condition")}
+          />
           <SelectField
             id="orientation"
             label="Orientación"
@@ -172,32 +293,6 @@ export default function StepCharacteristics({
             onChange={(h) => patch({ houseType: h as typeof v.houseType })}
             error={err("houseType")}
           />
-          <IntField
-            id="yearBuilt"
-            label="Año de construcción"
-            placeholder="Ej. 2018"
-            value={v.yearBuilt}
-            onChange={(yearBuilt) => patch({ yearBuilt })}
-            error={err("yearBuilt")}
-          />
-          <NumField
-            id="commonExpenses"
-            label="Gastos comunes"
-            suffix="CLP"
-            value={v.commonExpensesClp}
-            onChange={(commonExpensesClp) => patch({ commonExpensesClp })}
-            error={err("commonExpensesClp")}
-            hint="Mensual, en pesos."
-          />
-          <TextField
-            id="roll"
-            label="Rol de avalúo"
-            value={v.cadastralRoll}
-            maxLength={40}
-            placeholder="Ej. 1234-56"
-            onChange={(cadastralRoll) => patch({ cadastralRoll })}
-            error={err("cadastralRoll")}
-          />
         </Grid>
         <fieldset className="flex flex-col gap-2">
           <legend className="text-ink mb-1 text-sm font-medium">Tipo de seguridad</legend>
@@ -228,7 +323,7 @@ export default function StepCharacteristics({
         title="Amenidades"
         icon={LuSparkles}
         tone="orange"
-        description="Activa lo que tiene la propiedad. Aparecen en la ficha y sirven de filtros."
+        description="Activa lo que tiene la propiedad. Aparecen en la ficha de la web y sirven de filtros."
       >
         <div className="flex flex-col gap-6">
           {FEATURE_GROUPS.map((g) => (

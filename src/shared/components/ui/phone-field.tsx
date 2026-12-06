@@ -69,7 +69,7 @@ export default function PhoneField({
             label: `${c.name} (+${c.dial})`,
             short: `${c.code} +${c.dial}`,
           }))}
-          className="w-36 shrink-0"
+          className="w-28 shrink-0 sm:w-36"
         />
         <div className="relative min-w-0 flex-1">
           <span

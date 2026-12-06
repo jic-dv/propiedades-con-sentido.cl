@@ -35,6 +35,12 @@ import {
   LuCheck,
   LuArmchair,
   LuSailboat,
+  LuSiren,
+  LuFireExtinguisher,
+  LuShieldCheck,
+  LuPresentation,
+  LuToyBrick,
+  LuFileCheck,
 } from "react-icons/lu";
 import type { PropertyType } from "@/features/properties/constants";
 import type { FeatureKey } from "@/features/properties/features";
@@ -85,6 +91,19 @@ export const FEATURE_ICON: Partial<Record<FeatureKey, IconType>> = {
   acceso_pavimentado: LuRoute,
   acepta_mascotas: LuPawPrint,
   apto_credito: LuHandCoins,
+  tiene_escritura: LuFileCheck,
+  cocina: LuCookingPot,
+  parrilla: LuFlame,
+  playroom: LuToyBrick,
+  alarma: LuSiren,
+  acceso_controlado: LuShieldCheck,
+  sistema_incendios: LuFireExtinguisher,
+  porton_automatico: LuShieldCheck,
+  generador: LuZap,
+  energia_solar: LuSun,
+  sala_juntas: LuPresentation,
+  lobby: LuBuilding2,
+  valet_parking: LuCar,
 };
 
 export const FEATURE_FALLBACK_ICON: IconType = LuCheck;

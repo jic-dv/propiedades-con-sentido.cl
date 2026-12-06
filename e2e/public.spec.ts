@@ -241,7 +241,7 @@ test.describe("web publica", () => {
     await form.getByRole("button", { name: "Enviar mensaje" }).click();
     await expect(form.getByText("Ingresa un teléfono de contacto")).toBeVisible();
     await expect(form.getByText("Debes aceptar para poder contactarte")).toBeVisible();
-    await form.getByLabel("Teléfono").fill("+56 9 4227 6410");
+    await form.getByLabel("Teléfono").fill("9 4227 6410");
 
     // Tras un error el formulario se reinicia; se vuelve a completar la parte que no se conserva.
     await form.getByRole("checkbox").check();

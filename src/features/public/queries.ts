@@ -6,7 +6,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/types/database";
 import { DEFAULT_LOCALE, findSection } from "@/features/cms/registry";
 import { mergeContent } from "@/features/cms/schema";
-import { optionLabel } from "@/features/properties/options";
+import { optionLabel, type AreaUnit } from "@/features/properties/options";
+import { areaUnits, detailRows } from "@/features/properties/details";
+import type { Currency } from "@/features/properties/constants";
 import {
   readAttributes,
   readFeatures,
@@ -127,7 +129,14 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
 
 export type PublicPropertyDetail = Omit<PublicProperty, "images" | "highlighted"> & {
   description: string;
-  common_expenses_clp: number | null;
+  common_expenses: number | null;
+  common_expenses_currency: Currency;
+  /** Con exclusividad: se destaca en la ficha. */
+  exclusive: boolean;
+  /** Filas de detalle publicas ("Etiqueta", "valor"), sin datos internos del corredor. */
+  details: [string, string][];
+  /** Unidad elegida para las superficies principales. */
+  area_units: { built: AreaUnit; land: AreaUnit };
   attributes: Attribute[];
   created_at: string;
   updated_at: string;
@@ -158,7 +167,7 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
   const { data: p } = await db
     .from("properties")
     .select(
-      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses_clp, owner_id, published_at, created_at, updated_at, features, attributes, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
+      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses, common_expenses_currency, exclusive, owner_id, published_at, created_at, updated_at, features, attributes, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
     )
     .eq("slug", slug)
     .eq("status", "publicada")
@@ -185,10 +194,13 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
   // el servidor, solo para la ficha de una propiedad publicada. Mismo caso para los datos del registro.
   const { data: extra } = await createAdminClient()
     .from("properties")
-    .select("latitude, longitude, cadastral_roll, storage_units, floors, year_built, orientation")
+    .select(
+      "latitude, longitude, cadastral_roll, storage_units, floors, year_built, orientation, characteristics",
+    )
     .eq("id", p.id)
     .maybeSingle();
 
+  const units = areaUnits(extra?.characteristics);
   const images = p.property_images.map((i) => ({
     id: i.id,
     prefix: i.storage_key,
@@ -210,7 +222,25 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     parking_spots: p.parking_spots,
     built_area_m2: p.built_area_m2,
     land_area_m2: p.land_area_m2,
-    common_expenses_clp: p.common_expenses_clp,
+    common_expenses: p.common_expenses === null ? null : Number(p.common_expenses),
+    common_expenses_currency: p.common_expenses_currency,
+    exclusive: p.exclusive,
+    details: extra
+      ? detailRows({
+          built_area_m2: p.built_area_m2,
+          land_area_m2: p.land_area_m2,
+          storage_units: extra.storage_units,
+          floors: extra.floors,
+          year_built: extra.year_built,
+          orientation: extra.orientation,
+          cadastral_roll: extra.cadastral_roll,
+          characteristics: extra.characteristics,
+        })
+      : [],
+    area_units: {
+      built: units.built ?? "m2",
+      land: units.land ?? "m2",
+    },
     commune: p.commune?.name ?? null,
     region: p.commune?.region?.name ?? null,
     published_at: p.published_at,

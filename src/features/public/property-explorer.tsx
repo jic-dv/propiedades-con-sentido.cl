@@ -451,14 +451,15 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 />
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:flex">
+            {/* En pantallas medianas y pequenas: una fila por selector, cada uno al 100 %. */}
+            <div className="grid grid-cols-1 gap-2 md:flex">
               <Listbox
                 label="Zona"
                 icon={LuMapPin}
                 value={filters.commune ?? ""}
                 onChange={(v) => update({ commune: v || undefined })}
                 align="right"
-                className="min-w-0 sm:w-56"
+                className="w-full min-w-0 md:w-56"
                 options={[
                   { value: "", label: "Todas las zonas", short: "Todas" },
                   ...zones.flatMap(([region, communes]) =>
@@ -477,7 +478,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 value={filters.sort}
                 onChange={(v) => update({ sort: v as Sort })}
                 align="right"
-                className="min-w-0 sm:w-56"
+                className="w-full min-w-0 md:w-56"
                 options={(Object.keys(SORTS) as Sort[]).map((s) => ({ value: s, label: SORTS[s] }))}
               />
             </div>
@@ -510,7 +511,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
         </div>
       </Reveal>
 
-      <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
         {/* Filtros avanzados: ancho fijo, no cambia al elegir filtros */}
         <div className="flex min-w-0 flex-col gap-3 lg:w-[18rem]">
           <button
@@ -720,7 +721,11 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
               </button>
             </div>
           ) : (
-            <ul className={view === "list" ? "flex flex-col gap-6" : "grid gap-6 sm:grid-cols-2"}>
+            <ul
+              className={
+                view === "list" ? "flex flex-col gap-6" : "grid grid-cols-1 gap-6 sm:grid-cols-2"
+              }
+            >
               {pageItems.map((p, i) => (
                 <PropertyCard key={p.id} property={p} layout={view} delay={(i % 2) * 0.08} />
               ))}

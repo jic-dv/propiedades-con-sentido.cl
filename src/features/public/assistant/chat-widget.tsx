@@ -334,16 +334,16 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.95 }}
             transition={{ duration: reduce ? 0.01 : 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="shadow-soft border-line fixed right-4 bottom-24 z-40 flex h-[min(40rem,calc(100dvh-8rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.75rem] border bg-white"
+            className="shadow-soft border-line fixed inset-x-3 top-3 bottom-24 z-50 flex flex-col overflow-hidden rounded-3xl border bg-white sm:inset-x-auto sm:top-auto sm:right-4 sm:z-40 sm:h-[min(40rem,calc(100dvh-8rem))] sm:w-[min(26rem,calc(100vw-2rem))] sm:rounded-[1.75rem]"
           >
-            <div className="from-accent bg-gradient-to-br to-[oklch(0.38_0.11_248.5)] px-5 py-4 text-white">
+            <div className="from-accent bg-gradient-to-br to-[oklch(0.38_0.11_248.5)] px-4 py-3 text-white sm:px-5 sm:py-4">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-full bg-white">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white sm:size-11">
                   <BrandMark className="size-8" />
                 </span>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <p className="font-display text-lg leading-tight">Asistente virtual</p>
-                  <p className="text-xs text-white/80">
+                  <p className="truncate text-xs text-white/80">
                     Propiedades con Sentido · responde al instante
                   </p>
                 </div>
@@ -351,7 +351,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                   type="button"
                   onClick={close}
                   aria-label="Cerrar asistente"
-                  className="flex size-10 items-center justify-center rounded-full transition-colors hover:bg-white/15"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/15"
                 >
                   <LuX aria-hidden="true" className="size-5" />
                 </button>
@@ -363,7 +363,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
               role="log"
               aria-live="polite"
               aria-busy={!kb}
-              className="bg-surface flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4"
+              className="bg-surface flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4 sm:py-4"
             >
               {!kb ? (
                 <p className="text-muted self-start text-xs">Cargando el asistente...</p>
@@ -404,7 +404,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                   e.preventDefault();
                   ask(input);
                 }}
-                className="border-line flex items-center gap-2 border-t bg-white p-3"
+                className="border-line flex items-center gap-2 border-t bg-white p-2.5 sm:p-3"
               >
                 <label htmlFor={`${panelId}-input`} className="sr-only">
                   Escribe tu pregunta
@@ -417,7 +417,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                   maxLength={300}
                   autoComplete="off"
                   placeholder="Ej: casa en venta en La Florida"
-                  className="border-line focus:border-accent min-h-11 flex-1 rounded-full border bg-white px-4 text-sm outline-none"
+                  className="border-line focus:border-accent min-h-11 min-w-0 flex-1 rounded-full border bg-white px-4 text-base outline-none sm:text-sm"
                 />
                 <button
                   type="submit"
@@ -429,7 +429,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                 </button>
               </form>
             )}
-            <p className="text-muted bg-white px-4 pb-3 text-[0.7rem]">
+            <p className="text-muted bg-white px-4 pb-2.5 text-[0.7rem] leading-snug sm:pb-3">
               Respuestas automáticas con información pública. Para tu caso, te conectamos con un
               ejecutivo.
             </p>

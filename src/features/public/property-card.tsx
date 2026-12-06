@@ -1,6 +1,7 @@
 import {
   LAND_TYPES,
   OPERATION_LABEL,
+  isRental,
   TYPE_LABEL,
   type Currency,
 } from "@/features/properties/constants";
@@ -59,7 +60,7 @@ export default function PropertyCard({
 }) {
   const list = layout === "list";
   const TypeIcon = TYPE_ICON[p.type];
-  const OpIcon = p.operation === "arriendo" ? LuKeyRound : LuTag;
+  const OpIcon = isRental(p.operation) ? LuKeyRound : LuTag;
   // En terrenos manda la superficie del terreno; en lo construido, la superficie util.
   const mainArea = LAND_TYPES.has(p.type)
     ? (p.land_area_m2 ?? p.built_area_m2)

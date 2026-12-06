@@ -45,7 +45,6 @@ export const NAV_ITEMS: NavItem[] = [
     anyOf: ["drive.read"],
   },
   { href: "/panel/contenidos", group: "Sitio web", label: "Contenidos", anyOf: ["cms.manage"] },
-  { href: "/panel/actividad", group: "Administración", label: "Actividad" },
   { href: "/panel/usuarios", group: "Administración", label: "Usuarios", anyOf: ["users.read"] },
   { href: "/panel/equipo", group: "Sitio web", label: "Equipo", anyOf: ["users.manage"] },
   {

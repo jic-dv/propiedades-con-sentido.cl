@@ -1,4 +1,9 @@
-export const operations = ["venta", "arriendo", "arriendo_temporal"] as const;
+export const operations = [
+  "venta",
+  "arriendo",
+  "arriendo_temporal",
+  "arriendo_administracion",
+] as const;
 export const propertyTypes = [
   "casa",
   "departamento",
@@ -33,7 +38,13 @@ export const OPERATION_LABEL: Record<Operation, string> = {
   venta: "Venta",
   arriendo: "Arriendo",
   arriendo_temporal: "Arriendo temporal",
+  arriendo_administracion: "Arriendo con administración",
 };
+
+/** Arriendo en cualquiera de sus formas (para textos como "Precio de arriendo"). */
+export function isRental(op: Operation): boolean {
+  return op !== "venta";
+}
 
 // Incluye "local" y "campo" (valores antiguos del enum) por si queda alguna fila sin migrar.
 export const TYPE_LABEL: Record<PropertyType | "local" | "campo", string> = {

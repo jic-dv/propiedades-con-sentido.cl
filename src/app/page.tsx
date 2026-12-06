@@ -165,7 +165,7 @@ export default async function Page() {
               aria-hidden="true"
               className="bg-brand-blue/10 absolute -top-32 -left-32 -z-10 size-96 rounded-full blur-3xl"
             />
-            <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:min-h-[680px] lg:grid-cols-[1.4fr_0.9fr] lg:items-center">
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:py-16 lg:min-h-[680px] lg:grid-cols-[1.4fr_0.9fr] lg:items-center">
               <div className="flex flex-col gap-8">
                 <Reveal className="flex max-w-xl flex-col gap-3" y={18}>
                   <BrandLogo size="lg" tagline="Corredora boutique" />
@@ -303,7 +303,7 @@ export default async function Page() {
             aria-labelledby="servicios-titulo"
             className="bg-surface border-line border-t"
           >
-            <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr]">
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr]">
               <Reveal
                 className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start"
                 x={-24}
@@ -338,7 +338,7 @@ export default async function Page() {
                     <RevealItem
                       key={n}
                       delay={i * 0.08}
-                      className="group border-line shadow-card hover:shadow-soft relative flex gap-5 rounded-[1.75rem] border bg-white p-6 transition-[box-shadow,translate] duration-300 hover:-translate-y-0.5 sm:p-7"
+                      className="group border-line shadow-card hover:shadow-soft relative flex gap-4 rounded-[1.75rem] border bg-white p-5 transition-[box-shadow,translate] duration-300 hover:-translate-y-0.5 sm:gap-5 sm:p-7"
                     >
                       <span
                         aria-hidden="true"
@@ -346,8 +346,8 @@ export default async function Page() {
                       >
                         {String(n).padStart(2, "0")}
                       </span>
-                      <div className="flex flex-1 flex-col gap-2">
-                        <h3 className="text-ink flex items-center gap-3 pr-6 text-lg font-semibold">
+                      <div className="flex min-w-0 flex-1 flex-col gap-2">
+                        <h3 className="text-ink flex items-center gap-3 pr-6 text-base font-semibold sm:text-lg">
                           <span className="bg-accent-soft text-accent flex size-10 shrink-0 items-center justify-center rounded-xl">
                             <Icon aria-hidden="true" className="size-5" />
                           </span>
@@ -392,7 +392,7 @@ export default async function Page() {
             aria-labelledby="nosotros-titulo"
             className="bg-surface-2 border-line border-y"
           >
-            <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-20 md:grid-cols-[0.95fr_1.05fr]">
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 px-4 py-20 md:grid-cols-[0.95fr_1.05fr]">
               <Reveal className="relative mx-auto w-full max-w-sm" x={-28} y={0}>
                 <span
                   aria-hidden="true"
@@ -412,7 +412,7 @@ export default async function Page() {
                   className="shadow-soft relative aspect-[4/5] w-full rounded-[2.25rem] object-cover object-top"
                 />
               </Reveal>
-              <div className="flex flex-col gap-6">
+              <div className="flex min-w-0 flex-col gap-6">
                 <Reveal>
                   <Eyebrow>Nosotros</Eyebrow>
                 </Reveal>
@@ -477,15 +477,15 @@ export default async function Page() {
               aria-hidden="true"
               className="bg-brand-blue/10 absolute -top-32 right-0 size-96 rounded-full blur-3xl"
             />
-            <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr]">
-              <div className="flex flex-col gap-6">
+            <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-4 py-16 sm:py-20 lg:grid-cols-[0.85fr_1.15fr]">
+              <div className="flex min-w-0 flex-col gap-6">
                 <Reveal>
                   <Eyebrow>Contacto</Eyebrow>
                 </Reveal>
                 <Reveal delay={0.08}>
                   <h2
                     id="contacto-titulo"
-                    className="font-display text-ink text-4xl leading-tight font-medium sm:text-5xl"
+                    className="font-display text-ink text-3xl leading-tight font-medium sm:text-5xl"
                   >
                     {contact.content.title}
                   </h2>
@@ -508,7 +508,7 @@ export default async function Page() {
                         <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[oklch(0.95_0.05_150)] text-[oklch(0.45_0.13_150)]">
                           <FaWhatsapp aria-hidden="true" className="size-6" />
                         </span>
-                        <span className="flex flex-1 flex-col">
+                        <span className="flex min-w-0 flex-1 flex-col">
                           <span className="text-ink font-semibold">Escríbenos por WhatsApp</span>
                           <span className="text-muted text-sm">{contact.content.phone}</span>
                         </span>
@@ -570,7 +570,7 @@ export default async function Page() {
               </div>
 
               <Reveal
-                className="border-line shadow-soft relative overflow-hidden rounded-[2rem] border bg-white"
+                className="border-line shadow-soft relative min-w-0 overflow-hidden rounded-[1.5rem] border bg-white sm:rounded-[2rem]"
                 x={28}
                 y={0}
                 delay={0.15}
@@ -580,9 +580,11 @@ export default async function Page() {
                   className="from-brand-blue via-brand-orange via-brand-green to-brand-pink h-1.5 bg-gradient-to-r"
                 />
                 <BrandMark className="pointer-events-none absolute -right-10 -bottom-10 size-48 opacity-[0.06]" />
-                <div className="relative flex flex-col gap-6 p-6 sm:p-9">
+                <div className="relative flex flex-col gap-6 p-5 sm:p-9">
                   <div className="flex flex-col gap-1">
-                    <p className="font-display text-ink text-3xl">{contact.content.form_title}</p>
+                    <p className="font-display text-ink text-2xl sm:text-3xl">
+                      {contact.content.form_title}
+                    </p>
                     <p className="text-muted">{contact.content.form_text}</p>
                   </div>
                   <ContactForm />

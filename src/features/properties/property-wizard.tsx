@@ -33,7 +33,10 @@ const STEPS = [
 ] as const;
 const LAST = STEPS.length - 1;
 const BANNERS = [
-  { title: "Cuéntanos qué vas a publicar", text: "Cliente, operación, tipo de inmueble y precio." },
+  {
+    title: "Cuéntanos qué vas a publicar",
+    text: "Estado, cliente, operación, tipo de inmueble y precio.",
+  },
   {
     title: "Dale carácter a la propiedad",
     text: "Superficies, distribución, detalles y amenidades.",
@@ -240,6 +243,9 @@ export default function PropertyWizard({
                 errors={errors}
                 patch={(x) => patch("main", x)}
                 customers={catalogs.customers}
+                status={payload.status}
+                canPublish={canPublish}
+                onStatus={(status) => setPayload((p) => ({ ...p, status }))}
               />
             ) : step === 1 ? (
               <StepCharacteristics
@@ -256,13 +262,7 @@ export default function PropertyWizard({
                 communes={catalogs.communes}
               />
             ) : (
-              <StepSummary
-                payload={payload}
-                catalogs={catalogs}
-                canPublish={canPublish}
-                onStatus={(status) => setPayload((p) => ({ ...p, status }))}
-                goTo={go}
-              />
+              <StepSummary payload={payload} catalogs={catalogs} goTo={go} />
             )}
           </motion.div>
         </AnimatePresence>

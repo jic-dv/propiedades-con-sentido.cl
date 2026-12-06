@@ -23,33 +23,7 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "activity_log": {
-                  Row: {
-                    "action": string,"actor_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": number,"label": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "action": string,"actor_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: never,"label"?: string | null
-                  }
-                  Update: {
-                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: never,"label"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "activity_log_actor_id_fkey"
-      columns: ["actor_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "activity_log_actor_id_fkey"
-      columns: ["actor_id"]
-isOneToOne: false
-      referencedRelation: "public_brokers"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"chatbot_leads": {
+            "chatbot_leads": {
                   Row: {
                     "broker_id": string | null,"broker_name": string | null,"channel": string,"consent_version": string | null,"created_at": string,"first_name": string,"id": string,"last_name": string,"message": string | null,"phone": string,"property_id": string | null,"property_title": string | null,"read_at": string | null,"topic": string
                   }
@@ -287,14 +261,14 @@ isOneToOne: false
                   ]
                 },"properties": {
                   Row: {
-                    "address": string | null,"address_letter": string | null,"address_number": string | null,"attributes": NonNullable<Json>,"available_from": string | null,"available_to": string | null,"bathrooms": number | null,"bedrooms": number | null,"built_area_m2": number | null,"cadastral_roll": string | null,"characteristics": NonNullable<Json>,"common_expenses_clp": number | null,"commune_id": number | null,"created_at": string,"currency": Database["public"]['Enums']["price_currency"],"customer_id": string | null,"deleted_at": string | null,"description": string,"features": NonNullable<Json>,"floors": number | null,"highlighted": boolean,"id": string,"land_area_m2": number | null,"latitude": number | null,"location_reference": string | null,"longitude": number | null,"observations": string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation": string | null,"owner_id": string,"parking_spots": number | null,"price": number,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["property_status"],"storage_units": number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at": string,"year_built": number | null
+                    "address": string | null,"address_letter": string | null,"address_number": string | null,"admin_fee_pct": number | null,"attributes": NonNullable<Json>,"available_from": string | null,"available_to": string | null,"bathrooms": number | null,"bedrooms": number | null,"built_area_m2": number | null,"cadastral_roll": string | null,"characteristics": NonNullable<Json>,"common_expenses": number | null,"common_expenses_currency": Database["public"]['Enums']["price_currency"],"commune_id": number | null,"created_at": string,"currency": Database["public"]['Enums']["price_currency"],"customer_id": string | null,"deleted_at": string | null,"description": string,"exclusive": boolean,"features": NonNullable<Json>,"floors": number | null,"highlighted": boolean,"id": string,"land_area_m2": number | null,"latitude": number | null,"location_reference": string | null,"longitude": number | null,"observations": string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation": string | null,"owner_id": string,"parking_spots": number | null,"price": number,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["property_status"],"storage_units": number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at": string,"year_built": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses_clp"?: number | null,"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id": string,"parking_spots"?: number | null,"price": number,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
+                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"admin_fee_pct"?: number | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses"?: number | null,"common_expenses_currency"?: Database["public"]['Enums']["price_currency"],"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"exclusive"?: boolean,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id": string,"parking_spots"?: number | null,"price": number,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
                   }
                   Update: {
-                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses_clp"?: number | null,"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation"?: Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id"?: string,"parking_spots"?: number | null,"price"?: number,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title"?: string,"type"?: Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
+                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"admin_fee_pct"?: number | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses"?: number | null,"common_expenses_currency"?: Database["public"]['Enums']["price_currency"],"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"exclusive"?: boolean,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation"?: Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id"?: string,"parking_spots"?: number | null,"price"?: number,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title"?: string,"type"?: Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
                   }
                   Relationships: [
                     {
@@ -585,7 +559,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","drive_section": "links"|"archivos","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo"|"arriendo_temporal","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"campo"|"oficina"|"local"|"local_comercial"|"bodega"|"estacionamiento"|"sepultura"|"sitio"|"agricola","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado","visit_status": "pendiente"|"confirmada"|"realizada"|"cancelada"
+            "client_source": "manual"|"web","client_status": "nuevo"|"contactado"|"en_proceso"|"cerrado"|"descartado","drive_section": "links"|"archivos","price_currency": "CLP"|"UF"|"USD","profile_status": "pending"|"active"|"disabled","property_operation": "venta"|"arriendo"|"arriendo_temporal"|"arriendo_administracion","property_status": "borrador"|"publicada"|"pausada"|"vendida"|"arrendada"|"archivada","property_type": "casa"|"departamento"|"terreno"|"parcela"|"campo"|"oficina"|"local"|"local_comercial"|"bodega"|"estacionamiento"|"sepultura"|"sitio"|"agricola","ticket_status": "abierto"|"en_curso"|"resuelto"|"cerrado","visit_status": "pendiente"|"confirmada"|"realizada"|"cancelada"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -705,7 +679,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "client_source": ["manual", "web"],"client_status": ["nuevo", "contactado", "en_proceso", "cerrado", "descartado"],"drive_section": ["links", "archivos"],"price_currency": ["CLP", "UF", "USD"],"profile_status": ["pending", "active", "disabled"],"property_operation": ["venta", "arriendo", "arriendo_temporal"],"property_status": ["borrador", "publicada", "pausada", "vendida", "arrendada", "archivada"],"property_type": ["casa", "departamento", "terreno", "parcela", "campo", "oficina", "local", "local_comercial", "bodega", "estacionamiento", "sepultura", "sitio", "agricola"],"ticket_status": ["abierto", "en_curso", "resuelto", "cerrado"],"visit_status": ["pendiente", "confirmada", "realizada", "cancelada"]
+            "client_source": ["manual", "web"],"client_status": ["nuevo", "contactado", "en_proceso", "cerrado", "descartado"],"drive_section": ["links", "archivos"],"price_currency": ["CLP", "UF", "USD"],"profile_status": ["pending", "active", "disabled"],"property_operation": ["venta", "arriendo", "arriendo_temporal", "arriendo_administracion"],"property_status": ["borrador", "publicada", "pausada", "vendida", "arrendada", "archivada"],"property_type": ["casa", "departamento", "terreno", "parcela", "campo", "oficina", "local", "local_comercial", "bodega", "estacionamiento", "sepultura", "sitio", "agricola"],"ticket_status": ["abierto", "en_curso", "resuelto", "cerrado"],"visit_status": ["pendiente", "confirmada", "realizada", "cancelada"]
           }
         }
 } as const

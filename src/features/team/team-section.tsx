@@ -40,7 +40,7 @@ export default async function TeamSection() {
             <p className="text-ink/75 text-lg leading-relaxed">{section.content.intro}</p>
           ) : null}
         </Reveal>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {team.map((m, i) => {
             const t = TEAM_TITLES[m.title];
             const name = `${m.firstName} ${m.lastName}`;

@@ -47,7 +47,6 @@ select throws_ok('select address from public.properties', '42501', null, 'anon n
 select throws_ok('select latitude, longitude from public.properties', '42501', null, 'anon no lee coordenadas');
 select lives_ok('select features, attributes from public.properties', 'anon lee caracteristicas y datos adicionales');
 select throws_ok('select * from public.clients', '42501', null, 'anon sin acceso a clients');
-select throws_ok('select * from public.activity_log', '42501', null, 'anon sin acceso a actividad');
 select is((select count(*)::int from public.public_brokers), 2 + (select brokers from _seed_pub), 'anon ve corredores con propiedades publicadas');
 reset role;
 
@@ -62,7 +61,6 @@ select lives_ok($$update public.properties set title = 'hackeada por Bruno' wher
 select throws_ok($$insert into public.properties (owner_id, slug, title, operation, type, price) values ('00000000-0000-0000-0000-0000000000b2', 'suplantacion', 'Propiedad suplantada', 'venta', 'casa', 1)$$, '42501', null, 'no crea propiedades a nombre de otro');
 select throws_ok($$update public.profiles set status = 'active', role_id = (select id from public.roles where key = 'superadmin') where id = '00000000-0000-0000-0000-0000000000b1'$$, '42501', null, 'no se autoeleva de rol');
 select is((select count(*)::int from public.profiles), 1, 'solo ve su propio perfil');
-select throws_ok($$insert into public.activity_log (action, entity_type) values ('x', 'y')$$, '42501', null, 'no escribe en actividad');
 select lives_ok($$update public.roles set name = 'Hack' where key = 'corredor'$$, 'update de roles no falla pero no afecta filas');
 reset role;
 select is((select name from public.roles where key = 'corredor'), 'Ejecutivo', 'rol intacto');
@@ -165,12 +163,12 @@ insert into public.property_images (property_id, storage_key, position)
   select '10000000-0000-0000-0000-000000000001', 'properties/p1/i' || g, g from generate_series(0, 29) g;
 select throws_ok($$insert into public.property_images (property_id, storage_key, position) values ('10000000-0000-0000-0000-000000000001', 'properties/p1/extra', 30)$$, 'P0001', 'LIMIT_IMAGES', 'maximo 30 imagenes por propiedad (limite del plan)');
 
--- 10. Clientes y actividad.
+-- 10. Clientes.
+-- El centro de actividad (activity_log) se retiro: se verifica que no quede ni la tabla.
+select hasnt_table('public', 'activity_log', 'sin tabla de actividad');
 select set_config('request.jwt.claims', '', true);
 insert into public.clients (id, owner_id, first_name, email) values
   ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000b2', 'Cliente de Carla', 'carla-cliente@example.com');
-insert into public.activity_log (actor_id, action, entity_type) values
-  ('00000000-0000-0000-0000-0000000000b2', 'clients.insert', 'clients');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
@@ -178,8 +176,7 @@ select is((select count(*)::int from public.clients where owner_id = '00000000-0
 select throws_ok($$insert into public.clients (owner_id, first_name, email) values ('00000000-0000-0000-0000-0000000000b2', 'Intruso', 'x@example.com')$$, '42501', null, 'no crea clientes a nombre de otro');
 select throws_ok($$insert into public.clients (owner_id, first_name) values ('00000000-0000-0000-0000-0000000000b1', 'Sin contacto')$$, '23514', null, 'cliente exige correo o telefono');
 select lives_ok($$update public.clients set deleted_at = now() where id = '20000000-0000-0000-0000-000000000001'$$, 'borrado logico de cliente propio');
-select is((select count(*)::int from public.activity_log where action = 'clients.update' and entity_id = '20000000-0000-0000-0000-000000000001'), 1, 'el borrado logico queda en la actividad');
-select is((select count(*)::int from public.activity_log where actor_id = '00000000-0000-0000-0000-0000000000b2'), 0, 'BOLA: no ve actividad de otros');
+select is((select count(*)::int from public.clients where id = '20000000-0000-0000-0000-000000000001' and deleted_at is null), 0, 'el borrado logico oculta el cliente');
 reset role;
 
 -- 11. CMS.

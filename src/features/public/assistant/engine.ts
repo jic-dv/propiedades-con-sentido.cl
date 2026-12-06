@@ -107,6 +107,7 @@ const OPERATION_LABEL: Record<string, string> = {
   venta: "Venta",
   arriendo: "Arriendo",
   arriendo_temporal: "Arriendo temporal",
+  arriendo_administracion: "Arriendo con administración",
 };
 
 const has = (q: string, re: RegExp) => re.test(q);
@@ -277,7 +278,7 @@ export function searchProperties(kb: Knowledge, f: Filters): KbProperty[] {
       (!f.type || p.type === f.type || (f.type === "agricola" && p.type === "campo")) &&
       (!f.operation ||
         p.operation === f.operation ||
-        (f.operation === "arriendo" && p.operation === "arriendo_temporal")) &&
+        (f.operation === "arriendo" && p.operation.startsWith("arriendo"))) &&
       (!f.commune || inCommune(p, f.commune)) &&
       (!f.minBedrooms || (p.bedrooms ?? 0) >= f.minBedrooms) &&
       (!f.minBathrooms || (p.bathrooms ?? 0) >= f.minBathrooms) &&

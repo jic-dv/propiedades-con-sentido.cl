@@ -211,13 +211,15 @@ body {
   outline-offset: 2px;
 }
 
-/* Campos de texto: el foco es un halo azul suave sobre el borde, no un contorno oscuro y duro. */
+/* Campos de texto: el foco es un halo azul suave sobre el borde, no un contorno oscuro y duro.
+   `data-bare`: input sin borde dentro de un contenedor que dibuja el halo (p. ej. superficie + unidad). */
 input:not(
     [type="checkbox"],
     [type="radio"],
     [type="range"],
     [type="file"],
-    [type="hidden"]
+    [type="hidden"],
+    [data-bare]
   ):focus-visible,
 textarea:focus-visible,
 select:focus-visible {

@@ -1,25 +1,16 @@
 "use client";
 
 import {
-  LuCircleCheck,
   LuClipboardCheck,
   LuClipboardList,
-  LuFlag,
   LuListChecks,
   LuMapPin,
   LuPencil,
 } from "react-icons/lu";
-import {
-  OPERATION_LABEL,
-  STATUS_HELP,
-  STATUS_LABEL,
-  TYPE_LABEL,
-  formatPrice,
-  propertyStatuses,
-} from "../constants";
+import { OPERATION_LABEL, STATUS_LABEL, TYPE_LABEL, formatPrice } from "../constants";
 import { FEATURE_LABEL, formatArea, type FeatureKey } from "../features";
-import { optionLabel } from "../options";
-import type { PropertyPayload } from "../payload";
+import { BUILDING_FLOORS_MORE, countLabel, optionLabel } from "../options";
+import type { AreaKey, PropertyPayload } from "../payload";
 import { Group } from "./ui";
 import type { Catalogs } from "./types";
 
@@ -59,17 +50,15 @@ const num = (n: number | null) => (n === null ? null : String(n));
 export default function StepSummary({
   payload: p,
   catalogs,
-  canPublish,
-  onStatus,
   goTo,
 }: {
   payload: PropertyPayload;
   catalogs: Catalogs;
-  canPublish: boolean;
-  onStatus: (s: PropertyPayload["status"]) => void;
   goTo: (step: number) => void;
 }) {
   const { main: m, characteristics: c, location: l } = p;
+  const area = (m2: number | null, key: AreaKey) =>
+    m2 === null ? null : formatArea(m2, c.areaUnits[key] ?? "m2");
   const customer = catalogs.customers.find((x) => x.id === m.customerId)?.name ?? null;
   const region = catalogs.regions.find((r) => r.id === l.regionId)?.name;
   const commune = catalogs.communes.find((x) => x.id === l.communeId)?.name;
@@ -103,11 +92,25 @@ export default function StepSummary({
         </div>
         <Rows
           rows={[
+            ["Estado", STATUS_LABEL[p.status]],
             ["Cliente", customer],
             ["Operación", OPERATION_LABEL[m.operation]],
+            [
+              "Porcentaje de administración",
+              m.operation === "arriendo_administracion" && m.adminFeePct
+                ? `${m.adminFeePct} %`
+                : null,
+            ],
             ["Tipo de inmueble", TYPE_LABEL[m.type]],
+            ["Con exclusividad", m.exclusive ? "Sí" : "No"],
             ["Moneda", m.currency],
             ["Precio", m.price > 0 ? formatPrice(m.price, m.currency) : null],
+            [
+              "Gastos comunes",
+              m.commonExpenses === null
+                ? null
+                : formatPrice(m.commonExpenses, m.commonExpensesCurrency),
+            ],
             ["Destacada", m.highlighted ? "Sí" : "No"],
             ["Disponible desde", m.availableFrom],
             ["Disponible hasta", m.availableTo],
@@ -125,18 +128,41 @@ export default function StepSummary({
         </div>
         <Rows
           rows={[
-            ["Superficie construida", c.builtAreaM2 === null ? null : formatArea(c.builtAreaM2)],
-            ["Superficie de terreno", c.landAreaM2 === null ? null : formatArea(c.landAreaM2)],
+            ["Ambientes", countLabel(c.rooms)],
             ["Dormitorios", c.bedrooms === 0 ? "Estudio" : num(c.bedrooms)],
             ["Baños", num(c.bathrooms)],
-            ["Número de pisos", num(c.floors)],
-            ["Piso de la unidad", num(c.floorNumber)],
-            ["Departamentos por piso", num(c.unitsPerFloor)],
-            ["Estacionamientos", num(c.parkingSpots)],
+            ["Baños de servicio", countLabel(c.serviceBathrooms)],
+            ["Estacionamientos", countLabel(c.parkingSpots)],
             ["Cobertura", optionLabel.parking(c.parkingCoverage)],
-            ["Bodegas", num(c.storageUnits)],
+            ["Número de bodegas", num(c.storageUnits)],
             ["Terrazas", num(c.terraces)],
-            ["Superficie de terraza", c.terraceM2 === null ? null : formatArea(c.terraceM2)],
+            ["Pisos de la propiedad", num(c.floors)],
+            ["Piso", num(c.floorNumber)],
+            [
+              "Pisos del edificio",
+              c.buildingFloors === null
+                ? null
+                : c.buildingFloors >= BUILDING_FLOORS_MORE
+                  ? "Más de 50"
+                  : String(c.buildingFloors),
+            ],
+            ["Departamentos por piso", num(c.unitsPerFloor)],
+            ["Nombre de la unidad", c.unitName],
+            ["Año de construcción", num(c.yearBuilt)],
+            ["Sector", c.sector],
+            ["Manzana", c.block],
+            ["Rol inmueble", c.cadastralRoll],
+            ["Rol bodega", c.storageRoll],
+            ["Rol estacionamiento", c.parkingRoll],
+            ["Superficie total construida", area(c.builtAreaM2, "built")],
+            ["Superficie útil", area(c.usefulAreaM2, "useful")],
+            ["Superficie de terreno", area(c.landAreaM2, "land")],
+            ["Superficie cubierta", area(c.coveredAreaM2, "covered")],
+            ["Superficie descubierta", area(c.uncoveredAreaM2, "uncovered")],
+            ["Superficie balcón", area(c.balconyM2, "balcony")],
+            ["Superficie terraza", area(c.terraceM2, "terrace")],
+            ["Superficie espacios comunes", area(c.commonAreaM2, "common")],
+            ["Condición", optionLabel.condition(c.condition)],
             ["Orientación", optionLabel.orientation(c.orientation)],
             ["Tipo de cocina", optionLabel.kitchen(c.kitchenType)],
             ["Tipo de calefacción", optionLabel.heating(c.heatingType)],
@@ -148,12 +174,6 @@ export default function StepSummary({
                 .filter(Boolean)
                 .join(", "),
             ],
-            ["Año de construcción", num(c.yearBuilt)],
-            [
-              "Gastos comunes",
-              c.commonExpensesClp === null ? null : formatPrice(c.commonExpensesClp, "CLP"),
-            ],
-            ["Rol de avalúo", c.cadastralRoll],
             ...c.extras.map((x): Row => [x.label, x.value]),
           ]}
         />
@@ -193,53 +213,6 @@ export default function StepSummary({
             ],
           ]}
         />
-      </Group>
-
-      <Group title="Estado de la propiedad" icon={LuFlag} tone="pink">
-        {canPublish ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="text-muted mb-1 text-sm">
-              Las propiedades activas se muestran en la web. Puedes cambiar el estado cuando
-              quieras.
-            </legend>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {propertyStatuses.map((s) => {
-                const on = p.status === s;
-                return (
-                  <label
-                    key={s}
-                    className={`flex cursor-pointer flex-col gap-1 rounded-2xl border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${
-                      on
-                        ? "border-accent bg-accent-soft"
-                        : "border-line hover:bg-surface-2 bg-white"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="status"
-                      value={s}
-                      checked={on}
-                      onChange={() => onStatus(s)}
-                      className="sr-only"
-                    />
-                    <span className="flex items-center justify-between gap-2 text-sm font-semibold">
-                      {STATUS_LABEL[s]}
-                      {on ? (
-                        <LuCircleCheck aria-hidden="true" className="text-accent size-4" />
-                      ) : null}
-                    </span>
-                    <span className="text-muted text-xs leading-snug">{STATUS_HELP[s]}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        ) : (
-          <p className="text-muted text-sm">
-            La propiedad queda como {STATUS_LABEL[p.status].toLowerCase()}. Un administrador la
-            activa cuando esté lista.
-          </p>
-        )}
       </Group>
     </div>
   );

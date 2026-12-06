@@ -4,54 +4,73 @@
 
 export const FEATURE_GROUPS = [
   {
-    label: "Servicios básicos",
+    label: "Condiciones de la propiedad",
     items: [
-      ["agua", "Agua potable"],
-      ["agua_caliente", "Agua caliente"],
-      ["electricidad", "Electricidad"],
-      ["gas", "Gas natural"],
-      ["alcantarillado", "Alcantarillado"],
-      ["internet", "Internet o fibra"],
-      ["linea_telefonica", "Línea telefónica"],
+      ["habilitada", "Habilitada"],
+      ["amoblado", "Amoblada"],
+      ["apto_credito", "Apta para crédito hipotecario"],
+      ["acepta_permuta", "Acepta permuta"],
+      ["acepta_mascotas", "Acepta mascotas"],
+      ["tiene_escritura", "Tiene escritura"],
+      ["uso_comercial", "Uso comercial"],
     ],
   },
   {
-    label: "Interior",
+    label: "Ambientes",
     items: [
       ["living", "Living"],
       ["comedor", "Comedor"],
-      ["cocina_equipada", "Cocina equipada"],
-      ["refrigerador", "Refrigerador"],
-      ["closets", "Clósets"],
+      ["cocina", "Cocina"],
+      ["comedor_diario", "Comedor diario"],
+      ["suite", "Dormitorio en suite"],
       ["walk_in_closet", "Walk-in closet"],
-      ["suite", "Suite"],
-      ["logia", "Logia"],
-      ["conexion_lavadora", "Conexión de lavadora"],
       ["home_office", "Home office"],
-      ["pieza_servicio", "Pieza de servicio"],
+      ["playroom", "Playroom"],
+      ["pieza_servicio", "Dormitorio de servicio"],
       ["bano_visita", "Baño de visita"],
-      ["chimenea", "Chimenea"],
-      ["calefaccion", "Calefacción"],
-      ["aire_acondicionado", "Aire acondicionado"],
-      ["amoblado", "Amoblado"],
+      ["logia", "Logia"],
+      ["mansarda", "Mansarda"],
+      ["sotano", "Sótano"],
+      ["segundo_nivel", "Segundo nivel"],
     ],
   },
   {
     label: "Exterior",
     items: [
-      ["jardin", "Jardín"],
-      ["patio", "Patio"],
-      ["terraza", "Terraza"],
       ["balcon", "Balcón"],
-      ["rooftop", "Rooftop"],
+      ["terraza", "Terraza"],
+      ["patio", "Patio"],
+      ["jardin", "Jardín"],
+      ["parrilla", "Parrilla"],
       ["quincho", "Quincho"],
       ["piscina", "Piscina"],
       ["jacuzzi", "Jacuzzi"],
-      ["sauna", "Sauna"],
+      ["rooftop", "Rooftop"],
       ["bodega", "Bodega"],
       ["garage", "Garaje"],
-      ["segundo_nivel", "Segundo nivel"],
-      ["mansarda", "Mansarda"],
+    ],
+  },
+  {
+    label: "Equipamiento y climatización",
+    items: [
+      ["aire_acondicionado", "Aire acondicionado"],
+      ["caldera", "Caldera"],
+      ["calefaccion", "Calefacción"],
+      ["chimenea", "Chimenea"],
+      ["closets", "Clósets"],
+      ["cocina_equipada", "Cocina equipada"],
+      ["refrigerador", "Refrigerador"],
+      ["conexion_lavadora", "Conexión a lavarropas"],
+      ["panel_termico", "Panel térmico"],
+    ],
+  },
+  {
+    label: "Seguridad",
+    items: [
+      ["alarma", "Alarma"],
+      ["porton_automatico", "Portón automático"],
+      ["acceso_controlado", "Acceso controlado"],
+      ["sistema_incendios", "Sistema contra incendios"],
     ],
   },
   {
@@ -62,32 +81,55 @@ export const FEATURE_GROUPS = [
       ["ascensor", "Ascensor"],
       ["conserjeria", "Conserjería"],
       ["estacionamiento_visitas", "Estacionamiento de visitas"],
-      ["areas_verdes", "Áreas verdes"],
       ["gimnasio", "Gimnasio"],
-      ["sala_juegos", "Sala de juegos"],
-      ["sala_multiuso", "Sala multiuso"],
+      ["sauna", "Sauna"],
+      ["solarium", "Solárium"],
+      ["sala_fiestas", "Salón de fiestas"],
       ["sala_eventos", "Salón de eventos"],
-      ["sala_fiestas", "Sala de fiestas"],
+      ["sala_multiuso", "Sala multiuso"],
+      ["sala_juegos", "Sala de juegos"],
+      ["cine", "Área de cine"],
+      ["juegos_infantiles", "Área de juegos infantiles"],
+      ["areas_verdes", "Área verde"],
       ["lavanderia", "Lavandería"],
-      ["cine", "Sala de cine"],
-      ["juegos_infantiles", "Juegos infantiles"],
-      ["cancha_multiuso", "Cancha multiuso"],
-      ["cancha_futbol", "Cancha de fútbol"],
-      ["cancha_tenis", "Cancha de tenis"],
-      ["cancha_padel", "Cancha de pádel"],
-      ["cancha_basquetbol", "Cancha de básquetbol"],
       ["rampa_accesible", "Rampa para silla de ruedas"],
-      ["porton_automatico", "Portón automático"],
     ],
   },
   {
-    label: "Energía y equipamiento",
+    label: "Canchas",
     items: [
+      ["cancha_tenis", "Cancha de tenis"],
+      ["cancha_basquetbol", "Cancha de básquetbol"],
+      ["cancha_futbol", "Cancha de fútbol"],
+      ["cancha_multiuso", "Cancha polideportiva"],
+      ["cancha_padel", "Cancha de pádel"],
+    ],
+  },
+  {
+    label: "Servicios",
+    items: [
+      ["agua", "Agua corriente"],
+      ["agua_caliente", "Agua caliente"],
+      ["electricidad", "Electricidad"],
+      ["gas", "Gas natural"],
+      ["alcantarillado", "Alcantarillado"],
+      ["internet", "Acceso a internet"],
+      ["linea_telefonica", "Línea telefónica"],
+      ["encargado", "Encargado"],
       ["generador", "Generador eléctrico"],
-      ["energia_solar", "Energía solar"],
-      ["panel_termico", "Panel térmico"],
-      ["caldera", "Caldera"],
+      ["energia_solar", "Con energía solar"],
       ["cisterna", "Cisterna"],
+    ],
+  },
+  {
+    label: "Oficinas y locales comerciales",
+    items: [
+      ["area_comedor", "Área de comedor"],
+      ["sala_juntas", "Sala de juntas"],
+      ["lobby", "Lobby"],
+      ["valet_parking", "Valet parking"],
+      ["kitchenette", "Kitchenette"],
+      ["probador", "Probador"],
     ],
   },
   {
@@ -98,14 +140,6 @@ export const FEATURE_GROUPS = [
       ["orilla_lago", "Orilla de lago o río"],
       ["bosque_nativo", "Bosque nativo"],
       ["acceso_pavimentado", "Acceso pavimentado"],
-    ],
-  },
-  {
-    label: "Condiciones",
-    items: [
-      ["acepta_mascotas", "Acepta mascotas"],
-      ["uso_comercial", "Permite uso comercial"],
-      ["apto_credito", "Apto crédito hipotecario"],
     ],
   },
 ] as const;
@@ -176,8 +210,14 @@ export function formatAttributes(list: Attribute[]): string {
   return list.map((a) => `${a.label}: ${a.value}`).join("\n");
 }
 
-/** Superficie legible: hectareas desde 1 ha, metros cuadrados por debajo. */
-export function formatArea(m2: number): string {
+/**
+ * Superficie legible. Con `unit` se respeta la unidad elegida en la ficha; sin ella, hectareas desde
+ * 1 ha y metros cuadrados por debajo.
+ */
+export function formatArea(m2: number, unit?: "m2" | "ha"): string {
+  if (unit === "ha")
+    return `${(m2 / 10_000).toLocaleString("es-CL", { maximumFractionDigits: 4 })} ha`;
+  if (unit === "m2") return `${m2.toLocaleString("es-CL", { maximumFractionDigits: 2 })} m²`;
   if (m2 >= 10_000)
     return `${(m2 / 10_000).toLocaleString("es-CL", { maximumFractionDigits: 2 })} ha`;
   return `${m2.toLocaleString("es-CL", { maximumFractionDigits: 0 })} m²`;

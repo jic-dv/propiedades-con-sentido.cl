@@ -97,7 +97,7 @@ on conflict (slug) do nothing;
 -- Las fotos viven en supabase/seed-images y se suben al bucket local con `pnpm db:buckets`.
 insert into public.properties (
   id, owner_id, slug, title, description, operation, type, status, price, currency,
-  common_expenses_clp, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2,
+  common_expenses, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2,
   storage_units, floors, year_built, orientation, cadastral_roll,
   commune_id, address, latitude, longitude, features, attributes
 ) values (

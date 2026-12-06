@@ -2,9 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { USERS } from "./users";
 
-// `white`: texto blanco por decision de marca (verde, fucsia y naranja); no se mide el contraste, se exige el blanco.
+// `white`: texto blanco por decision de marca (azul, verde, fucsia y naranja); no se mide el contraste, se exige el blanco.
 const THEMES: { label: string; bg: string; white?: boolean }[] = [
-  { label: "Azul (por defecto)", bg: "rgb(0, 140, 233)" },
+  { label: "Azul (por defecto)", bg: "rgb(0, 140, 233)", white: true },
   { label: "Verde", bg: "rgb(71, 168, 62)", white: true },
   { label: "Fucsia", bg: "rgb(237, 38, 144)", white: true },
   { label: "Gris claro", bg: "rgb(156, 163, 175)" },
@@ -25,9 +25,9 @@ for (const who of ["admin", "broker"] as const) {
       await page.goto("/panel");
       const aside = page.locator("aside[data-collapsed]");
       await expect(aside).toBeVisible();
-      // Logo original sobre placa blanca con la leyenda cruzada por lineas.
+      // Logo oficial (imagen) sobre placa blanca con la leyenda cruzada por lineas.
+      await expect(aside.getByRole("img", { name: /Propiedades con Sentido/ })).toBeVisible();
       await expect(aside.getByText("Corredora boutique")).toBeVisible();
-      await expect(aside.getByText("con sentido", { exact: false })).toBeVisible();
 
       await page.getByRole("button", { name: "Cambiar color del menú" }).click();
       for (const t of THEMES) {

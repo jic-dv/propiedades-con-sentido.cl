@@ -26,7 +26,7 @@ import {
   readFeatures,
   type FeatureKey,
 } from "@/features/properties/features";
-import { optionLabel } from "@/features/properties/options";
+import { detailRows } from "@/features/properties/details";
 import PrintButton from "@/features/properties/print-button";
 import PropertyImage from "@/features/properties/property-image";
 import BrandLogo from "@/features/public/brand-logo";
@@ -60,24 +60,23 @@ async function Ficha({
     .maybeSingle();
   if (!p) notFound();
 
-  const ch = (p.characteristics ?? {}) as Record<string, unknown>;
   const place = [p.commune?.name, p.commune?.region?.name].filter(Boolean).join(", ");
   const features = readFeatures(p.features).map((k) => FEATURE_LABEL[k as FeatureKey] ?? k);
   const facts: [string, string | null][] = [
-    ["Superficie construida", p.built_area_m2 !== null ? formatArea(p.built_area_m2) : null],
-    ["Superficie de terreno", p.land_area_m2 !== null ? formatArea(p.land_area_m2) : null],
-    ["Orientación", optionLabel.orientation(p.orientation)],
-    ["Año de construcción", p.year_built !== null ? String(p.year_built) : null],
-    ["Número de pisos", p.floors !== null ? String(p.floors) : null],
-    ["Bodegas", p.storage_units !== null ? String(p.storage_units) : null],
-    ["Cobertura estacionamiento", optionLabel.parking(String(ch.parking_coverage ?? ""))],
-    ["Tipo de cocina", optionLabel.kitchen(String(ch.kitchen_type ?? ""))],
-    ["Calefacción", optionLabel.heating(String(ch.heating_type ?? ""))],
-    ["Tipo de casa", optionLabel.house(String(ch.house_type ?? ""))],
+    ["Con exclusividad", p.exclusive ? "Sí" : null],
+    [
+      "Porcentaje de administración",
+      p.admin_fee_pct !== null
+        ? `${Number(p.admin_fee_pct).toLocaleString("es-CL", { maximumFractionDigits: 2 })} %`
+        : null,
+    ],
     [
       "Gastos comunes",
-      p.common_expenses_clp !== null ? formatPrice(p.common_expenses_clp, "CLP") : null,
+      p.common_expenses !== null
+        ? formatPrice(Number(p.common_expenses), p.common_expenses_currency as Currency)
+        : null,
     ],
+    ...detailRows(p, { includePrivate: true }),
   ];
   const photos = p.property_images.slice(0, 4);
   const stats = [

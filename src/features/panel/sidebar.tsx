@@ -6,7 +6,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import { LuLogOut, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
 import BrandLogo, { BrandMark } from "@/features/public/brand-logo";
-import { sidebarStyle, type SidebarThemeKey } from "./sidebar-theme";
+import { sidebarStyle, isBrandWhite, type SidebarThemeKey } from "./sidebar-theme";
 import { useSidebarTheme } from "./use-sidebar-theme";
 import PanelNav, { type NavLinkItem } from "./panel-nav";
 
@@ -88,6 +88,7 @@ export default function Sidebar({
     <aside
       data-collapsed={collapsed}
       style={sidebarStyle(theme)}
+      data-sb-brand={isBrandWhite(theme) || undefined}
       className={`relative z-40 hidden flex-col gap-6 bg-[var(--sb-bg)] p-4 text-[var(--sb-fg)] transition-[width] duration-300 ease-out lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 print:hidden ${
         collapsed
           ? "lg:w-[5.25rem] lg:gap-4 lg:overflow-visible lg:pt-5 lg:pb-4"

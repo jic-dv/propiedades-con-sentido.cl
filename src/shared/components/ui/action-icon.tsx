@@ -11,11 +11,14 @@ const TONES: Record<Tone, string> = {
   danger: "text-danger hover:bg-danger hover:text-white",
 };
 
+// El tooltip no existe en el layout hasta que se muestra (`hidden`): con solo opacidad 0 seguia ocupando
+// espacio y, en la ultima columna de una tabla, sobresalia y creaba un scroll horizontal. Se alinea al
+// borde derecho del boton para crecer hacia la izquierda y no salirse de la tabla.
 function Tip({ label }: { label: string }) {
   return (
     <span
       aria-hidden="true"
-      className="bg-accent pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-md transition-opacity duration-150 group-hover/act:opacity-100 group-focus-visible/act:opacity-100"
+      className="bg-accent pointer-events-none absolute -top-9 right-0 z-20 hidden rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white shadow-md group-hover/act:block group-focus-visible/act:block"
     >
       {label}
     </span>

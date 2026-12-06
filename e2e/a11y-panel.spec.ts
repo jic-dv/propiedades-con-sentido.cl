@@ -8,12 +8,10 @@ const PAGES = [
   "/panel/propiedades?vista=grilla",
   "/panel/propiedades/nueva",
   "/panel/clientes",
-  "/panel?tab=actividad",
   "/panel?tab=mensajes",
   "/panel/solicitudes-contacto",
   "/panel/perfil",
   "/panel/clientes/nuevo",
-  "/panel/actividad",
   "/panel/contenidos",
   "/panel/contenidos/inicio/hero",
   "/panel/usuarios",
@@ -42,6 +40,8 @@ for (const path of PAGES) {
       .exclude(".bg-pcs-pink")
       .exclude(".text-pcs-green")
       .exclude(".text-pcs-pink")
+      // Menu lateral en azul, verde, fucsia o naranja: texto blanco por decision de marca (ver sidebar-theme.ts).
+      .exclude("[data-sb-brand]")
       .analyze();
     expect(
       violations.map(

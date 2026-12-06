@@ -72,7 +72,7 @@ export default function ServiceTabs({ tabs }: { tabs: ServiceTabItem[] }) {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => select(t.id)}
                 onKeyDown={(e) => onKeyDown(e, i)}
-                className={`relative flex min-h-12 flex-1 items-center justify-center gap-2.5 rounded-full px-4 text-sm font-medium transition-colors sm:flex-none sm:px-7 ${
+                className={`relative flex min-h-12 flex-1 items-center justify-center rounded-full px-3 text-xs leading-tight font-medium transition-colors sm:flex-none sm:px-7 sm:text-sm ${
                   selected ? "text-white" : "text-ink hover:text-brand-blue-text"
                 }`}
               >
@@ -84,8 +84,8 @@ export default function ServiceTabs({ tabs }: { tabs: ServiceTabItem[] }) {
                     transition={{ type: "spring", bounce: 0.18, duration: 0.55 }}
                   />
                 ) : null}
-                <span className="relative z-10 flex items-center gap-2.5">
-                  <Icon aria-hidden="true" className="size-4.5 shrink-0" />
+                <span className="relative z-10 flex items-center gap-1.5 text-left sm:gap-2.5">
+                  <Icon aria-hidden="true" className="size-4 shrink-0 sm:size-4.5" />
                   {t.label}
                 </span>
               </button>

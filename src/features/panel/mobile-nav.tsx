@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { LuLogOut, LuMenu, LuX } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
 import BrandLogo from "@/features/public/brand-logo";
-import { sidebarStyle, type SidebarThemeKey } from "./sidebar-theme";
+import { sidebarStyle, isBrandWhite, type SidebarThemeKey } from "./sidebar-theme";
 import { useSidebarTheme } from "./use-sidebar-theme";
 import PanelNav, { type NavLinkItem } from "./panel-nav";
 
@@ -61,6 +61,7 @@ export default function MobileNav({
     <div className="lg:hidden print:hidden">
       <header
         style={sidebarStyle(theme)}
+        data-sb-brand={isBrandWhite(theme) || undefined}
         className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-[var(--sb-bg)] px-4 py-2.5 text-[var(--sb-fg)] shadow-md"
       >
         <span className="rounded-xl bg-white px-2.5 py-1.5 shadow-sm">
@@ -105,6 +106,7 @@ export default function MobileNav({
               exit={{ x: "-100%" }}
               transition={{ duration: 0.34, ease: EASE }}
               style={sidebarStyle(theme)}
+              data-sb-brand={isBrandWhite(theme) || undefined}
               className="absolute inset-y-0 left-0 flex w-[21rem] max-w-[88vw] flex-col gap-5 overflow-y-auto bg-[var(--sb-bg)] p-5 text-[var(--sb-fg)] shadow-2xl"
             >
               <div className="flex items-center justify-between">

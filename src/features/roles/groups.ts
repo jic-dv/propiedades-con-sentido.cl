@@ -5,7 +5,6 @@ export const PERMISSION_GROUP_LABEL: Record<string, string> = {
   roles: "Roles",
   cms: "Contenidos de la web",
   support: "Soporte",
-  activity: "Actividad",
   dashboard: "Estadísticas",
   drive: "Archivos (Drive)",
 };

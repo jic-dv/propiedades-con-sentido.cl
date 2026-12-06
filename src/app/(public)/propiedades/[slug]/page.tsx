@@ -7,6 +7,7 @@ import {
   OPERATION_LABEL,
   TYPE_LABEL,
   formatPrice,
+  isRental,
   type Currency,
 } from "@/features/properties/constants";
 import { convertPrice } from "@/features/properties/conversion";
@@ -34,6 +35,7 @@ import {
   LuCar,
   LuCheck,
   LuChevronRight,
+  LuCrown,
   LuExternalLink,
   LuFileText,
   LuHouse,
@@ -136,13 +138,15 @@ function SectionCard({
 /** Dato principal de la propiedad: icono, valor grande y etiqueta. */
 function KeyFact({ icon: Icon, label, value }: { icon: IconType; label: string; value: string }) {
   return (
-    <li className="border-line shadow-card group/fact flex items-center gap-3 rounded-2xl border bg-white p-3.5 uppercase">
-      <span className="bg-brand-blue/10 text-brand-blue flex size-12 shrink-0 items-center justify-center rounded-xl">
-        <Icon aria-hidden="true" className="icon-hover size-6" />
+    <li className="border-line shadow-card group/fact flex min-w-0 items-center gap-2.5 rounded-2xl border bg-white p-3 uppercase sm:gap-3 sm:p-3.5">
+      <span className="bg-brand-blue/10 text-brand-blue flex size-10 shrink-0 items-center justify-center rounded-xl sm:size-12">
+        <Icon aria-hidden="true" className="icon-hover size-5 sm:size-6" />
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="font-display text-ink truncate text-xl font-medium">{value}</span>
-        <span className="text-muted text-[0.8rem] leading-tight font-medium tracking-wide">
+        <span className="font-display text-ink truncate text-lg font-medium sm:text-xl">
+          {value}
+        </span>
+        <span className="text-muted text-[0.7rem] leading-tight font-medium tracking-wide break-words sm:text-[0.8rem]">
           {label}
         </span>
       </span>
@@ -214,13 +218,19 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
         aria-labelledby="indicadores"
         className="border-line shadow-soft overflow-hidden rounded-[2rem] border bg-white"
       >
-        <div className="bg-brand-blue relative px-6 py-5 text-white">
+        <div className="bg-brand-blue relative px-5 py-5 text-white sm:px-6">
           <span
             aria-hidden="true"
             className="bg-brand-blue/30 absolute -top-12 -right-10 size-36 rounded-full blur-2xl"
           />
+          {p.exclusive ? (
+            <p className="bg-pcs-orange relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold tracking-wider text-white uppercase shadow-md">
+              <LuCrown aria-hidden="true" className="size-3.5" />
+              Con exclusividad
+            </p>
+          ) : null}
           <p className="relative mt-3 text-sm text-white/80">
-            Precio de {p.operation === "arriendo" ? "arriendo" : "venta"}
+            Precio de {isRental(p.operation) ? "arriendo" : "venta"}
           </p>
           <p className="relative mt-1 flex flex-wrap items-baseline gap-x-2.5">
             <span className="font-display text-4xl leading-none font-medium tabular-nums">
@@ -232,25 +242,41 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
           </p>
         </div>
 
-        <div className="flex flex-col gap-5 p-6">
+        <div className="flex flex-col gap-5 p-4 sm:p-6">
+          {/* Montos en una sola lista: una línea por concepto, etiqueta a la izquierda y monto a la derecha. */}
+          {p.common_expenses !== null || (converted && rates) ? (
+            <dl className="bg-surface divide-line flex flex-col divide-y rounded-2xl px-3.5">
+              {p.common_expenses !== null ? (
+                <div className="flex items-baseline justify-between gap-2 py-2.5">
+                  <dt className="text-muted shrink-0 text-xs">Gastos comunes</dt>
+                  <dd className="text-ink min-w-0 text-right text-[0.8125rem] font-semibold whitespace-nowrap tabular-nums sm:text-sm">
+                    {formatPrice(p.common_expenses, p.common_expenses_currency)}
+                    <span className="text-muted font-normal"> / mes</span>
+                  </dd>
+                </div>
+              ) : null}
+              {converted && rates ? (
+                <>
+                  <div className="flex items-baseline justify-between gap-2 py-2.5">
+                    <dt className="text-muted shrink-0 text-xs">En pesos</dt>
+                    <dd className="text-ink min-w-0 text-right text-[0.8125rem] font-semibold whitespace-nowrap tabular-nums sm:text-sm">
+                      {p.currency === "CLP" ? "" : "≈ "}
+                      {formatPrice(converted.clp, "CLP")}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 py-2.5">
+                    <dt className="text-muted shrink-0 text-xs">En UF</dt>
+                    <dd className="text-ink min-w-0 text-right text-[0.8125rem] font-semibold whitespace-nowrap tabular-nums sm:text-sm">
+                      {p.currency === "UF" ? "" : "≈ "}
+                      {formatPrice(converted.uf, "UF")}
+                    </dd>
+                  </div>
+                </>
+              ) : null}
+            </dl>
+          ) : null}
           {converted && rates ? (
-            <div className="flex flex-col gap-3">
-              <dl className="grid grid-cols-2 gap-3">
-                <div className="bg-surface rounded-2xl p-3.5">
-                  <dt className="text-muted text-xs">En pesos (CLP)</dt>
-                  <dd className="text-ink mt-0.5 font-semibold tabular-nums">
-                    {p.currency === "CLP" ? "" : "≈ "}
-                    {formatPrice(converted.clp, "CLP")}
-                  </dd>
-                </div>
-                <div className="bg-surface rounded-2xl p-3.5">
-                  <dt className="text-muted text-xs">En UF</dt>
-                  <dd className="text-ink mt-0.5 font-semibold tabular-nums">
-                    {p.currency === "UF" ? "" : "≈ "}
-                    {formatPrice(converted.uf, "UF")}
-                  </dd>
-                </div>
-              </dl>
+            <div className="-mt-2 flex flex-col gap-3">
               <p className="text-muted text-xs leading-relaxed">
                 Conversión referencial con la UF del {longDate(rates.ufDate)} (
                 {formatPrice(rates.uf, "CLP")}). Fuente: mindicador.cl, datos del Banco Central.
@@ -280,25 +306,22 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
   );
 }
 
-function Characteristics({ p }: { p: PublicPropertyDetail }) {
+function Characteristics({ p, headingId }: { p: PublicPropertyDetail; headingId: string }) {
   const rows: [string, string | null][] = [
     ["Comuna", p.commune],
-    ["Rol", p.cadastral_roll],
-    ["Superficie construida", p.built_area_m2 !== null ? formatArea(p.built_area_m2) : null],
-    ["Superficie de terreno", p.land_area_m2 !== null ? formatArea(p.land_area_m2) : null],
-    ["Orientación", p.orientation],
-    ["Año de construcción", p.year_built !== null ? String(p.year_built) : null],
-    ["Número de pisos", p.floors !== null ? String(p.floors) : null],
+    ["Operación", OPERATION_LABEL[p.operation]],
+    ["Exclusividad", p.exclusive ? "Con exclusividad" : null],
+    ...p.details,
   ];
   if (rows.every(([, v]) => !v)) return null;
   return (
     <Reveal>
       <section
-        aria-labelledby="caracteristicas-ficha"
+        aria-labelledby={headingId}
         className="border-line shadow-card rounded-[2rem] border bg-white p-6"
       >
         <h2
-          id="caracteristicas-ficha"
+          id={headingId}
           className="text-brand-blue-text text-xs font-semibold tracking-[0.25em] uppercase"
         >
           Características
@@ -346,14 +369,20 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
       ? [{ icon: LuCar, label: "Estac.", value: String(p.parking_spots) }]
       : []),
     ...(p.built_area_m2 !== null
-      ? [{ icon: LuHouse, label: "Construida", value: formatArea(p.built_area_m2) }]
+      ? [
+          {
+            icon: LuHouse,
+            label: "Construida",
+            value: formatArea(p.built_area_m2, p.area_units.built),
+          },
+        ]
       : []),
     ...(p.land_area_m2 !== null
       ? [
           {
             icon: LuMaximize,
             label: landOnly ? "Superficie" : "Terreno",
-            value: formatArea(p.land_area_m2),
+            value: formatArea(p.land_area_m2, p.area_units.land),
           },
         ]
       : []),
@@ -380,75 +409,78 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
         }}
       />
 
-      <nav aria-label="Ruta de navegación">
-        <ol className="border-line shadow-card inline-flex max-w-full items-center gap-1 rounded-full border bg-white p-1.5 text-sm">
-          <li>
-            <Link
-              href="/"
-              className="text-ink hover:bg-surface inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 transition-colors"
-            >
-              <LuHouse aria-hidden="true" className="icon-hover size-4" />
-              Inicio
-            </Link>
-          </li>
-          <LuChevronRight aria-hidden="true" className="text-muted size-4 shrink-0" />
-          <li>
-            <Link
-              href="/#propiedades"
-              className="text-ink hover:bg-surface inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 transition-colors"
-            >
-              <TypeIcon aria-hidden="true" className="icon-hover size-4" />
-              Propiedades
-            </Link>
-          </li>
-          <LuChevronRight aria-hidden="true" className="text-muted size-4 shrink-0" />
-          <li className="min-w-0">
-            <span
-              aria-current="page"
-              className="bg-brand-blue inline-flex min-h-9 max-w-[11rem] items-center truncate rounded-full px-4 font-medium text-white sm:max-w-xs"
-            >
-              {TYPE_LABEL[p.type]}
-              {p.commune ? ` en ${p.commune}` : ""}
-            </span>
-          </li>
-        </ol>
-      </nav>
-
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="text-brand-blue-text flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
-            <span className="bg-brand-blue inline-flex items-center gap-1.5 rounded-full px-3 py-1 tracking-normal text-white normal-case">
-              <LuTag aria-hidden="true" className="size-3.5" />
-              {OPERATION_LABEL[p.operation]}
-            </span>
-            {TYPE_LABEL[p.type]}
-          </p>
-          <h1 className="font-display text-ink max-w-3xl text-4xl leading-tight font-medium text-balance sm:text-5xl">
-            {p.title}
-          </h1>
-          {place ? (
-            <p className="text-muted flex items-center gap-2 text-lg">
-              <LuMapPin aria-hidden="true" className="size-5 shrink-0" />
-              {place}
-            </p>
-          ) : null}
-          {p.published_at ? (
-            <p className="text-muted text-xs">Publicado: {shortDate(p.published_at)}</p>
-          ) : null}
-        </div>
+      {/* Ruta compacta: iconos de navegación y, a la derecha, compartir (siempre a mano). */}
+      <div className="flex items-center justify-between gap-3">
+        <nav aria-label="Ruta de navegación" className="min-w-0">
+          <ol className="border-line shadow-card inline-flex max-w-full items-center gap-0.5 rounded-full border bg-white p-1 text-sm">
+            <li>
+              <Link
+                href="/"
+                title="Inicio"
+                className="text-ink hover:bg-surface inline-flex size-9 items-center justify-center rounded-full transition-colors"
+              >
+                <LuHouse aria-hidden="true" className="icon-hover size-4" />
+                <span className="sr-only">Inicio</span>
+              </Link>
+            </li>
+            <LuChevronRight aria-hidden="true" className="text-muted size-3.5 shrink-0" />
+            <li>
+              <Link
+                href="/#propiedades"
+                title="Propiedades"
+                className="text-ink hover:bg-surface inline-flex size-9 items-center justify-center rounded-full transition-colors"
+              >
+                <TypeIcon aria-hidden="true" className="icon-hover size-4" />
+                <span className="sr-only">Propiedades</span>
+              </Link>
+            </li>
+            <LuChevronRight aria-hidden="true" className="text-muted size-3.5 shrink-0" />
+            <li className="min-w-0">
+              <span
+                aria-current="page"
+                className="bg-brand-blue block min-h-9 max-w-[10rem] truncate rounded-full px-3.5 text-xs leading-9 font-medium text-white sm:max-w-xs sm:text-sm"
+              >
+                {TYPE_LABEL[p.type]}
+                {p.commune ? ` en ${p.commune}` : ""}
+              </span>
+            </li>
+          </ol>
+        </nav>
         <ShareButton />
+      </div>
+
+      <header className="flex w-full min-w-0 flex-col gap-2">
+        <p className="text-brand-blue-text flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
+          <span className="bg-brand-blue inline-flex items-center gap-1.5 rounded-full px-3 py-1 tracking-normal text-white normal-case">
+            <LuTag aria-hidden="true" className="size-3.5" />
+            {OPERATION_LABEL[p.operation]}
+          </span>
+          {p.exclusive ? (
+            <span className="bg-pcs-orange inline-flex items-center gap-1.5 rounded-full px-3 py-1 tracking-normal text-white normal-case shadow-sm">
+              <LuCrown aria-hidden="true" className="size-3.5" />
+              Con exclusividad
+            </span>
+          ) : null}
+          {TYPE_LABEL[p.type]}
+        </p>
+        <h1 className="font-display text-ink w-full text-3xl leading-tight font-medium break-words sm:text-4xl lg:text-5xl">
+          {p.title}
+        </h1>
+        {place ? (
+          <p className="text-muted flex w-full items-start gap-2 text-base sm:text-lg">
+            <LuMapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+            <span className="min-w-0 break-words">{place}</span>
+          </p>
+        ) : null}
+        {p.published_at ? (
+          <p className="text-muted text-xs">Publicado: {shortDate(p.published_at)}</p>
+        ) : null}
       </header>
 
-      {/* En móvil el precio va antes de todo: el panel de indicadores queda al final de la ficha. */}
-      <p className="bg-brand-blue shadow-soft -mt-2 flex w-fit items-baseline gap-2 rounded-2xl px-5 py-2.5 text-white lg:hidden">
-        <span className="font-display text-2xl font-medium tabular-nums">{pin.amount}</span>
-        <span className="rounded-lg bg-white/20 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wider">
-          {pin.currency}
-        </span>
-      </p>
-
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-6">
+      {/* En móvil: fotos, luego el panel de precio y contacto (lo primero que busca el cliente) y después la ficha.
+          En escritorio el panel va en la columna derecha, a lo alto de las dos filas. */}
+      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           {p.images.length > 0 ? (
             <PropertyGallery images={p.images} title={p.title} />
           ) : (
@@ -457,10 +489,24 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
               Fotos pronto
             </div>
           )}
+        </div>
 
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Suspense fallback={<Skeleton className="h-80 rounded-[2rem]" />}>
+            <Indicators p={p} phone={brokerPhone} />
+          </Suspense>
+          <div className="hidden lg:block">
+            <Characteristics p={p} headingId="caracteristicas-ficha" />
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
           {keyFacts.length ? (
             <Reveal>
-              <ul aria-label="Datos principales" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <ul
+                aria-label="Datos principales"
+                className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3"
+              >
                 {keyFacts.map((f) => (
                   <KeyFact key={f.label} {...f} />
                 ))}
@@ -487,7 +533,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                   <h3 className="text-muted text-xs font-semibold tracking-[0.2em] uppercase">
                     {g.label}
                   </h3>
-                  <ul className="grid gap-2.5 sm:grid-cols-2">
+                  <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {g.items.map(([k, label]) => {
                       const Icon = FEATURE_ICON[k] ?? FEATURE_FALLBACK_ICON;
                       return (
@@ -563,14 +609,11 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
             </SectionCard>
           ) : null}
 
-          {p.broker ? <p className="text-muted text-sm">Ejecutivo a cargo: {p.broker}</p> : null}
-        </div>
+          <div className="lg:hidden">
+            <Characteristics p={p} headingId="caracteristicas-ficha-movil" />
+          </div>
 
-        <div className="flex min-w-0 flex-col gap-6">
-          <Suspense fallback={<Skeleton className="h-80 rounded-[2rem]" />}>
-            <Indicators p={p} phone={brokerPhone} />
-          </Suspense>
-          <Characteristics p={p} />
+          {p.broker ? <p className="text-muted text-sm">Ejecutivo a cargo: {p.broker}</p> : null}
         </div>
       </div>
     </>
