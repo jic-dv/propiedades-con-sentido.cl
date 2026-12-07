@@ -1,21 +1,21 @@
 // Seccion "Nuestro equipo": ejecutivos verificados por la administracion. Solo se publican datos
 // profesionales autorizados (nombre, foto, cargo, comunas, codigo y correo institucional).
 
-export const TEAM_TITLES = {
-  ejecutivo: {
-    label: "Ejecutivo Inmobiliario PCS",
-    heading: "Ejecutivo PCS",
-    badge: "Ejecutivo verificado",
-  },
-  ejecutiva: {
-    label: "Ejecutiva Inmobiliaria PCS",
-    heading: "Ejecutiva PCS",
-    badge: "Ejecutiva verificada",
-  },
-} as const;
+/** El cargo lo escribe la administracion (texto libre). */
+export const TEAM_TITLE_MAX = 60;
 
-export type TeamTitle = keyof typeof TEAM_TITLES;
-export const teamTitles = Object.keys(TEAM_TITLES) as TeamTitle[];
+// Valores de la lista cerrada anterior: la migracion 20261211000100 ya los convirtio, pero si quedara alguno
+// (por ejemplo en una copia antigua de la base) se muestra el texto completo y no la clave.
+const LEGACY_TITLES: Record<string, string> = {
+  ejecutivo: "Ejecutivo Inmobiliario PCS",
+  ejecutiva: "Ejecutiva Inmobiliaria PCS",
+};
+
+/** Texto del cargo listo para mostrar. */
+export function teamTitleLabel(title: string | null | undefined): string {
+  const t = (title ?? "").trim();
+  return LEGACY_TITLES[t] ?? t;
+}
 
 /** "Providencia, Las Condes ; Ñuñoa" -> ["Providencia", "Las Condes", "Ñuñoa"] sin repetidos. */
 export function parseCommunes(text: string): string[] {

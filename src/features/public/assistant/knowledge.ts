@@ -3,7 +3,6 @@ import { cacheLife, cacheTag } from "next/cache";
 import { LAND_TYPES } from "@/features/properties/constants";
 import { getIndicators } from "@/features/indicators/queries";
 import { listPublicTeam } from "@/features/team/queries";
-import { TEAM_TITLES } from "@/features/team/constants";
 import { createClient } from "@supabase/supabase-js";
 import { clientEnv } from "@/lib/env/client";
 import type { Database } from "@/types/database";
@@ -104,7 +103,7 @@ export async function getAssistantKnowledge(): Promise<Knowledge> {
     })),
     team: team.map((m) => ({
       name: `${m.firstName} ${m.lastName}`,
-      title: TEAM_TITLES[m.title].label,
+      title: m.title,
       communes: m.communes,
       email: m.email,
     })),

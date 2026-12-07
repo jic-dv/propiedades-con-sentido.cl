@@ -10,12 +10,17 @@ import { deleteObjects, putObject } from "@/lib/storage/s3";
 import { TEAM_PHOTO_MAX_BYTES, teamPhotoKey } from "@/lib/storage/team-photo";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
-import { matchCommunes, parseCommunes, teamTitles } from "./constants";
+import { matchCommunes, parseCommunes, TEAM_TITLE_MAX } from "./constants";
 
 const GENERIC = "No se pudo guardar. Inténtalo de nuevo.";
 
 const memberSchema = z.object({
-  title: z.enum(teamTitles, "Elige el cargo"),
+  title: z
+    .string()
+    .trim()
+    .min(2, "Escribe el cargo")
+    .max(TEAM_TITLE_MAX, `Hasta ${TEAM_TITLE_MAX} caracteres`)
+    .transform((v) => v.replace(/\s+/g, " ")),
   communes: z.string().trim().max(600, "Demasiadas comunas"),
   code: z
     .string()

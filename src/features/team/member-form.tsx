@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { LuHash, LuMail, LuMapPin } from "react-icons/lu";
+import { LuBriefcase, LuHash, LuMail, LuMapPin } from "react-icons/lu";
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
 import SubmitButton from "@/features/auth/components/submit-button";
@@ -9,7 +9,7 @@ import SelectInput from "@/shared/components/ui/select-input";
 import StickyActions from "@/shared/components/ui/sticky-actions";
 import type { FormState } from "@/shared/types/form-state";
 import { addTeamMemberAction, updateTeamMemberAction } from "./actions";
-import { TEAM_TITLES, teamTitles } from "./constants";
+import { TEAM_TITLE_MAX } from "./constants";
 import TeamPhotoEditor from "./team-photo-editor";
 
 const initial: FormState = { ok: false };
@@ -76,20 +76,17 @@ export default function MemberForm({
         {err.photo?.length ? <p className="text-danger text-sm">{err.photo[0]}</p> : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="title" className="text-sm font-medium">
-          Cargo
-        </label>
-        <SelectInput
-          id="title"
-          name="title"
-          defaultValue={v.title ?? d?.title ?? "ejecutiva"}
-          invalid={Boolean(err.title?.length)}
-          className="max-w-md"
-          options={teamTitles.map((t) => ({ value: t, label: TEAM_TITLES[t].label }))}
-        />
-        {err.title?.length ? <p className="text-danger text-sm">{err.title[0]}</p> : null}
-      </div>
+      <Field
+        name="title"
+        label="Cargo"
+        autoComplete="off"
+        maxLength={TEAM_TITLE_MAX}
+        defaultValue={v.title ?? d?.title}
+        errors={err.title}
+        placeholder="Ej: Agente Inmobiliario PCS"
+        hint="Se muestra en la web tal como lo escribas."
+        icon={<LuBriefcase className="size-4" />}
+      />
 
       <Field
         name="communes"

@@ -4,7 +4,6 @@ import { getSection } from "@/features/public/queries";
 import { clientEnv } from "@/lib/env/client";
 import Avatar from "@/shared/components/ui/avatar";
 import ContactMember from "./contact-member";
-import { TEAM_TITLES } from "./constants";
 import { listPublicTeam } from "./queries";
 
 /**
@@ -39,7 +38,6 @@ export default async function TeamSection() {
         </Reveal>
         <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {team.map((m, i) => {
-            const t = TEAM_TITLES[m.title];
             const name = `${m.firstName} ${m.lastName}`;
             return (
               <RevealItem
@@ -71,15 +69,15 @@ export default async function TeamSection() {
                   </div>
                   <div className="flex flex-1 flex-col gap-3 p-6">
                     <h3 className="text-brand-blue-text text-xs font-semibold tracking-[0.25em] uppercase">
-                      {t.heading}
+                      Equipo PCS
                     </h3>
                     <p className="bg-pcs-green inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white">
                       <LuBadgeCheck aria-hidden="true" className="size-4" />
-                      {t.badge}
+                      Verificado por PCS
                     </p>
                     <div>
                       <p className="font-display text-ink text-2xl">{name}</p>
-                      <p className="text-muted text-base">{t.label}</p>
+                      <p className="text-muted text-base">{m.title}</p>
                     </div>
                     <dl className="text-ink/80 flex flex-col gap-1.5 text-base">
                       <div className="flex gap-2">

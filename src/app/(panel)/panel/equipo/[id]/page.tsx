@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import { TEAM_TITLES, type TeamTitle } from "@/features/team/constants";
+import { teamTitleLabel } from "@/features/team/constants";
 import MemberForm from "@/features/team/member-form";
 import { getTeamMember } from "@/features/team/queries";
 import RemoveMember from "@/features/team/remove-member";
@@ -21,13 +21,13 @@ async function Detail({ params }: { params: PageProps<"/panel/equipo/[id]">["par
   if (!m || !m.team_code) notFound();
   // Recien retirada: se vuelve a la lista con el aviso, en lugar de mostrar un error.
   if (!m.team_verified_at) redirect("/panel/equipo?mensaje=equipo-retirado");
-  const title = (m.team_title ?? "ejecutiva") as TeamTitle;
+  const title = teamTitleLabel(m.team_title);
   return (
     <>
       <PageHeader
         back={{ href: "/panel/equipo", label: "Volver al equipo" }}
         title={`${m.first_name} ${m.last_name}`}
-        description={TEAM_TITLES[title].label}
+        description={title || undefined}
         actions={
           <Badge tone={m.status === "active" ? "ok" : "danger"}>
             {m.status === "active" ? "Visible en la web" : "Cuenta inactiva: no se muestra"}
@@ -38,7 +38,7 @@ async function Detail({ params }: { params: PageProps<"/panel/equipo/[id]">["par
         mode="edit"
         userId={m.id}
         defaults={{
-          title: m.team_title ?? "ejecutiva",
+          title,
           communes: m.team_communes.join(", "),
           code: m.team_code ?? "",
           email: m.team_email ?? "",

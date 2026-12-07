@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LuPencil } from "react-icons/lu";
 import { Suspense } from "react";
-import { TEAM_TITLES, type TeamTitle } from "@/features/team/constants";
+import { teamTitleLabel } from "@/features/team/constants";
 import { listTeamMembers } from "@/features/team/queries";
 import { requirePermission } from "@/lib/auth/dal";
 import { ActionLink } from "@/shared/components/ui/action-icon";
@@ -98,9 +98,7 @@ async function TeamList({
                           <Link href={`${BASE}/${m.id}`} className="font-medium underline">
                             {m.first_name} {m.last_name}
                           </Link>
-                          <span className="text-muted text-xs">
-                            {TEAM_TITLES[(m.team_title ?? "ejecutiva") as TeamTitle].label}
-                          </span>
+                          <span className="text-muted text-xs">{teamTitleLabel(m.team_title)}</span>
                         </div>
                       </div>
                     </td>

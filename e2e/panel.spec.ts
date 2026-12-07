@@ -466,8 +466,16 @@ test.describe("superadmin", () => {
       await page.goto("/panel/equipo/nuevo");
       await page.getByRole("button", { name: "Persona" }).click();
       await page.getByRole("option", { name: /Carlos Ejecutivo/ }).click();
+      // El cargo es texto libre: sin cargo no se puede guardar.
+      await expect(page.getByLabel("Cargo")).toHaveAttribute(
+        "placeholder",
+        "Ej: Agente Inmobiliario PCS",
+      );
       await page.getByLabel("Comunas donde trabaja").fill("Providencia, Narnia");
       await page.getByLabel("Correo institucional").fill("carlos@propiedadesconsentido.cl");
+      await page.getByRole("button", { name: "Agregar al equipo" }).click();
+      await expect(page.getByText("Escribe el cargo")).toBeVisible();
+      await page.getByLabel("Cargo").fill("Agente Inmobiliario PCS");
       await page.getByRole("button", { name: "Agregar al equipo" }).click();
       await expect(page.getByText("No reconocemos: Narnia")).toBeVisible();
       await page.getByLabel("Comunas donde trabaja").fill("providencia, Las Condes");
@@ -483,7 +491,8 @@ test.describe("superadmin", () => {
       await expect(
         page.locator("#equipo").getByRole("heading", { name: "Nuestro equipo" }),
       ).toBeVisible();
-      await expect(card.getByText("Ejecutiva verificada")).toBeVisible();
+      await expect(card.getByText("Verificado por PCS")).toBeVisible();
+      await expect(card.getByText("Agente Inmobiliario PCS")).toBeVisible();
       await expect(card.getByText("Providencia, Las Condes")).toBeVisible();
       // El codigo es interno: se ve en el CRM, nunca en la web.
       await expect(card).not.toContainText("PCS-E2E1");

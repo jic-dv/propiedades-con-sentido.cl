@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import type { TeamTitle } from "./constants";
+import { teamTitleLabel } from "./constants";
 
 export type PublicTeamMember = {
   id: string;
@@ -10,7 +10,8 @@ export type PublicTeamMember = {
   lastName: string;
   photoKey: string | null;
   avatarKey: string | null;
-  title: TeamTitle;
+  /** Cargo tal como lo escribio la administracion. */
+  title: string;
   communes: string[];
   email: string | null;
   form: boolean;
@@ -45,7 +46,7 @@ export async function listPublicTeam(): Promise<PublicTeamMember[]> {
             lastName: p.last_name,
             photoKey: p.team_photo_key,
             avatarKey: p.avatar_key,
-            title: p.team_title as TeamTitle,
+            title: teamTitleLabel(p.team_title),
             communes: p.team_communes,
             email: p.team_email,
             form: p.team_form,
