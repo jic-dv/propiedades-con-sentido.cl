@@ -21,7 +21,8 @@ export type Indicators = Rates & {
 /** Valores del dia o null si la API no responde: la web sigue mostrando el precio publicado. */
 export async function getIndicators(): Promise<Indicators | null> {
   "use cache";
-  cacheLife("minutes");
+  // UF y dolar cambian una vez al dia: con horas basta y la ficha no se regenera cada minuto.
+  cacheLife("hours");
   try {
     const res = await fetchWithTimeout(API, 5000);
     if (!res.ok) return null;

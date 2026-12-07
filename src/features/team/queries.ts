@@ -21,10 +21,10 @@ export type PublicTeamMember = {
  * autorizadas: jamas el telefono ni el correo personal. Solo cuentas activas y verificadas.
  */
 export async function listPublicTeam(): Promise<PublicTeamMember[]> {
-  // En cache para que la portada sea estatica (se sirve desde la CDN). Guardar el equipo invalida la etiqueta
-  // "cms" al instante; cualquier otro cambio (por ejemplo desactivar una cuenta) se ve en pocos minutos.
+  // En cache por horas para que la CDN sirva la portada sin ir al servidor. Guardar el equipo invalida "cms", y
+  // activar, desactivar, borrar o editar una cuenta (nombre, cargo, foto) invalida "team": se ve al instante.
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("cms");
   cacheTag("team");
   const { data } = await createAdminClient()

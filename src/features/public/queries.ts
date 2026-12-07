@@ -86,7 +86,9 @@ export const PUBLIC_LISTING_LIMIT = 500;
  */
 export async function listPublishedProperties(): Promise<PublicProperty[]> {
   "use cache";
-  cacheLife("minutes");
+  // Horas: la CDN sirve la portada y las fichas sin ir al servidor. Los cambios del panel invalidan la etiqueta
+  // "properties" al instante, asi que no hay que esperar a que venza.
+  cacheLife("hours");
   cacheTag("properties");
   const { data } = await anon()
     .from("properties")
@@ -161,7 +163,9 @@ function approx(n: number | null | undefined): number | null {
 
 export async function getProperty(slug: string): Promise<PublicPropertyDetail | null> {
   "use cache";
-  cacheLife("minutes");
+  // Horas: la CDN sirve la portada y las fichas sin ir al servidor. Los cambios del panel invalidan la etiqueta
+  // "properties" al instante, asi que no hay que esperar a que venza.
+  cacheLife("hours");
   cacheTag("properties");
   const db = anon();
   const { data: p } = await db

@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/dal";
@@ -54,6 +54,8 @@ export async function setUserStatusAction(_p: FormState, formData: FormData): Pr
     .eq("id", parsed.data.userId);
   if (error) return { ok: false, message: mapDbError(error) };
   if (!count) return { ok: false, message: "El usuario no existe." };
+  // El equipo de la web solo muestra cuentas activas: se actualiza al instante.
+  updateTag("team");
 
   return {
     ok: true,
@@ -93,6 +95,7 @@ export async function setUserRoleAction(_p: FormState, formData: FormData): Prom
     };
   }
   if (!count) return { ok: false, message: "El usuario no existe." };
+  updateTag("team");
   return { ok: true, message: "Rol actualizado." };
 }
 
@@ -138,6 +141,7 @@ export async function deleteUserAction(_p: FormState, formData: FormData): Promi
   }
   // Su foto ya no tiene dueno: se borra del almacenamiento.
   if (target?.avatar_key) await deleteObjects([target.avatar_key]).catch(() => undefined);
+  updateTag("team");
   redirect("/panel/usuarios?mensaje=usuario-eliminado");
 }
 

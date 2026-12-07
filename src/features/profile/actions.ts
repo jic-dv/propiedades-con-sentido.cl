@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { updatePasswordSchema } from "@/lib/auth/schemas";
 import { requireActiveUser } from "@/lib/auth/dal";
@@ -53,6 +53,8 @@ export async function updateProfileAction(_p: FormState, formData: FormData): Pr
     return { ok: false, message: "No se pudo guardar tu perfil. Inténtalo de nuevo." };
   }
   revalidatePath("/panel", "layout");
+  // Nombre y cargo se ven en el equipo de la web.
+  updateTag("team");
   return { ok: true, message: "Perfil actualizado." };
 }
 
@@ -112,6 +114,7 @@ export async function setAvatarAction(
   const file = formData.get("avatar");
   if (!(file instanceof File)) return { ok: false, message: "Elige una imagen." };
   const res = await saveAvatar(user.id, file);
+  if (res.ok) updateTag("team");
   return res.ok ? { ok: true, message: "Foto de perfil actualizada." } : res;
 }
 
@@ -119,5 +122,6 @@ export async function setAvatarAction(
 export async function removeAvatarAction(): Promise<{ ok: boolean; message: string }> {
   const user = await requireActiveUser();
   const res = await saveAvatar(user.id, null);
+  if (res.ok) updateTag("team");
   return res.ok ? { ok: true, message: "Foto de perfil eliminada." } : res;
 }
