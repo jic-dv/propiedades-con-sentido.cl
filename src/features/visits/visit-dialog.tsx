@@ -251,11 +251,19 @@ function Booking({
           <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0" />
           <span>
             Acepto que usen mis datos para coordinar la visita, según los{" "}
-            <Link href="/terminos" className="text-brand-blue-text underline underline-offset-2">
+            <Link
+              href="/terminos"
+              title="Términos y condiciones"
+              className="text-brand-blue-text underline underline-offset-2"
+            >
               términos
             </Link>{" "}
             y la{" "}
-            <Link href="/privacidad" className="text-brand-blue-text underline underline-offset-2">
+            <Link
+              href="/privacidad"
+              title="Política de privacidad"
+              className="text-brand-blue-text underline underline-offset-2"
+            >
               política de privacidad
             </Link>
             .
@@ -293,7 +301,7 @@ export default function VisitDialog({ propertyId }: { propertyId: string }) {
         type="button"
         onClick={openDialog}
         aria-haspopup="dialog"
-        className="border-pcs-orange bg-pcs-orange inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-5 text-sm font-semibold text-white shadow-md transition-colors hover:border-[#d96f10] hover:bg-[#d96f10]"
+        className="border-pcs-orange bg-pcs-orange text-ink inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-5 text-sm font-semibold shadow-md transition-colors hover:border-[#f59a47] hover:bg-[#f59a47]"
       >
         <LuCalendarCheck aria-hidden="true" className="icon-hover size-4" />
         Agendar visita

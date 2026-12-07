@@ -60,12 +60,12 @@ export default function CardCarousel({
         aria-label={`Fotos de ${title}`}
         className={`relative z-20 flex ${squarish ? "aspect-[4/3] sm:aspect-[1/1]" : "aspect-[4/3]"} border-brand-blue cursor-pointer snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-[1.35rem] border-2 [&::-webkit-scrollbar]:hidden`}
       >
-        {images.map((img) => (
+        {images.map((img, i) => (
           <div key={img.prefix} className="size-full shrink-0 snap-center overflow-hidden">
             <PropertyImage
               prefix={img.prefix}
               variant="thumb"
-              alt=""
+              alt={`${title}, foto ${i + 1}`}
               width={480}
               height={360}
               className="size-full object-cover transition-transform duration-700 group-hover/carousel:scale-105"

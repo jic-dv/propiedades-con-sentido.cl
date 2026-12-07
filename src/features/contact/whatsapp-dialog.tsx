@@ -151,6 +151,7 @@ export default function WhatsappDialog({
                   Acepto que registren mis datos para atender mi consulta, según los{" "}
                   <Link
                     href="/terminos"
+                    title="Términos y condiciones"
                     className="text-brand-blue-text underline underline-offset-2"
                   >
                     términos
@@ -158,6 +159,7 @@ export default function WhatsappDialog({
                   y la{" "}
                   <Link
                     href="/privacidad"
+                    title="Política de privacidad"
                     className="text-brand-blue-text underline underline-offset-2"
                   >
                     política de privacidad

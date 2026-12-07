@@ -4,7 +4,7 @@ export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand-blue text-white shadow-[0_6px_16px_oklch(0.626_0.171_248.5/0.3)] hover:-translate-y-px hover:bg-accent hover:shadow-[0_10px_22px_oklch(0.46_0.14_248.5/0.32)]",
+    "bg-brand-blue-text text-white shadow-[0_6px_16px_oklch(0.626_0.171_248.5/0.3)] hover:-translate-y-px hover:bg-accent hover:shadow-[0_10px_22px_oklch(0.46_0.14_248.5/0.32)]",
   secondary:
     "border border-line bg-white text-ink shadow-[0_1px_2px_oklch(0.27_0.08_248.5/0.05)] hover:border-brand-blue/40 hover:bg-surface-2",
   danger:

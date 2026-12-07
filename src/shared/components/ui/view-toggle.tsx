@@ -25,7 +25,7 @@ export default function ViewToggle({
           href={hrefFor(o.view)}
           aria-current={current === o.view ? "true" : undefined}
           className={`flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium ${
-            current === o.view ? "bg-brand-blue text-white" : "text-ink hover:bg-surface-2"
+            current === o.view ? "bg-brand-blue-text text-white" : "text-ink hover:bg-surface-2"
           }`}
         >
           <o.Icon aria-hidden="true" className="size-4" />

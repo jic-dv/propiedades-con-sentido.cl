@@ -33,18 +33,17 @@ export default function OperationStrip() {
           </button>
         </li>
         <li className="flex-1 text-center">
-          {/* En pantallas medianas y pequenas la palabra completa no cabe: se abrevia. */}
-          <Link href="/#administracion" aria-label="Administración" className={itemClass}>
-            <span aria-hidden="true" className="md:hidden">
+          {/* En pantallas medianas y pequenas la palabra completa no cabe: se abrevia. Sin aria-label: el
+              nombre accesible es el texto visible (la variante oculta no se lee) y el title da el nombre completo. */}
+          <Link href="/#administracion" title="Administración de arriendos" className={itemClass}>
+            <abbr title="Administración" className="no-underline md:hidden">
               Admin.
-            </span>
-            <span aria-hidden="true" className="hidden md:inline">
-              Administración
-            </span>
+            </abbr>
+            <span className="hidden md:inline">Administración</span>
           </Link>
         </li>
         <li className="flex-1 text-center">
-          <Link href="/#inversiones" className={itemClass}>
+          <Link href="/#inversiones" title="Asesoría para inversionistas" className={itemClass}>
             Inversión
           </Link>
         </li>

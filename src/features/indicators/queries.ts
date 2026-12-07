@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { z } from "zod";
+import { fetchWithTimeout } from "@/lib/fetch-timeout";
 
 // UF y dolar observado desde mindicador.cl (datos del Banco Central de Chile). Se consulta en el servidor
 // y se guarda unos minutos: el valor del dolar cambia durante el dia y el de la UF una vez al dia.
@@ -19,7 +20,7 @@ const backup = z.object({
 });
 
 async function fromMindicador(): Promise<Indicators> {
-  const res = await fetch("https://mindicador.cl/api", { signal: AbortSignal.timeout(4000) });
+  const res = await fetchWithTimeout("https://mindicador.cl/api", 4000);
   if (!res.ok) throw new Error(`mindicador ${res.status}`);
   const data = response.parse(await res.json());
   return {
@@ -31,9 +32,10 @@ async function fromMindicador(): Promise<Indicators> {
 /** Respaldo cuando mindicador.cl no responde: mismos valores oficiales desde otra fuente. */
 async function fromBoostr(): Promise<Indicators> {
   const get = async (name: "uf" | "dolar") => {
-    const res = await fetch(`https://api.boostr.cl/economy/indicator/${name}.json`, {
-      signal: AbortSignal.timeout(4000),
-    });
+    const res = await fetchWithTimeout(
+      `https://api.boostr.cl/economy/indicator/${name}.json`,
+      4000,
+    );
     if (!res.ok) throw new Error(`boostr ${res.status}`);
     return backup.parse(await res.json()).data;
   };

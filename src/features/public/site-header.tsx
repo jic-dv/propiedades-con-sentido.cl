@@ -162,6 +162,7 @@ export default function SiteHeader({
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link
             href="/"
+            title="Propiedades con Sentido, inicio"
             onClick={() => setOpen(false)}
             className="inline-flex min-h-11 items-center"
           >
@@ -176,10 +177,11 @@ export default function SiteHeader({
                   <li key={href}>
                     <Link
                       href={href}
+                      title={label}
                       aria-current={current ? "location" : undefined}
                       className={`group inline-flex min-h-10 items-center gap-2 rounded-full py-1 pr-4 pl-1.5 text-base font-medium transition-all duration-300 ${
                         current
-                          ? "bg-brand-blue text-white shadow-md"
+                          ? "bg-brand-blue-text text-white shadow-md"
                           : "text-ink hover:bg-surface-2"
                       }`}
                     >
@@ -204,8 +206,9 @@ export default function SiteHeader({
             <div className="hidden lg:block">{account}</div>
             <Link
               href="/#contacto"
+              title="Contáctanos"
               aria-current={contactActive ? "location" : undefined}
-              className="bg-brand-blue group hover:bg-accent hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-base font-medium text-white shadow-md transition-all lg:inline-flex"
+              className="bg-brand-blue-text group hover:bg-accent hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-base font-medium text-white shadow-md transition-all lg:inline-flex"
             >
               <span className="flex size-8 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:rotate-12">
                 <LuMessageCircle aria-hidden="true" className="size-4" />
@@ -259,6 +262,7 @@ export default function SiteHeader({
                     >
                       <Link
                         href={href}
+                        title={label}
                         onClick={() => setOpen(false)}
                         aria-current={current ? "location" : undefined}
                         className={`group flex min-h-[4.25rem] items-center gap-4 rounded-[1.4rem] px-3 transition-colors ${
@@ -292,8 +296,9 @@ export default function SiteHeader({
                 {accountMobile}
                 <Link
                   href="/#contacto"
+                  title="Contáctanos"
                   onClick={() => setOpen(false)}
-                  className="bg-brand-blue group shadow-soft flex min-h-14 items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-base font-medium text-white"
+                  className="bg-brand-blue-text group shadow-soft flex min-h-14 items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-base font-medium text-white"
                 >
                   Contáctanos
                   <span className="text-accent flex size-11 items-center justify-center rounded-full bg-white transition-transform duration-300 group-hover:rotate-12">

@@ -23,7 +23,7 @@ function Content({ user, onNavigate }: { user: AccountUser | null; onNavigate?: 
             Para ejecutivos y administradores de la plataforma.
           </p>
         </div>
-        <Link href="/ingresar" onClick={onNavigate} className={item}>
+        <Link href="/ingresar" title="Iniciar sesión" onClick={onNavigate} className={item}>
           <LuLogIn aria-hidden="true" className="icon-hover text-brand-blue-text size-4" />
           Iniciar sesión
         </Link>
@@ -36,7 +36,7 @@ function Content({ user, onNavigate }: { user: AccountUser | null; onNavigate?: 
         <p className="text-ink truncate text-sm font-semibold">{user.name}</p>
         <p className="text-muted text-xs">{user.role}</p>
       </div>
-      <Link href="/panel" onClick={onNavigate} className={item}>
+      <Link href="/panel" title="Ir al panel" onClick={onNavigate} className={item}>
         <LuLayoutDashboard aria-hidden="true" className="icon-hover text-brand-blue-text size-4" />
         Ir al panel
       </Link>

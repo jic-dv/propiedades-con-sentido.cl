@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { PAGE_SIZES } from "@/shared/lib/list-params";
+import { PAGE_SIZES } from "@/shared/lib/pagination";
 import Listbox from "./listbox";
 
 /** Selector de items por pagina (5, 10 o 50): al elegir uno vuelve a la primera pagina con ese tamano. */

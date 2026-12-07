@@ -7,6 +7,7 @@ export default function PropertyImage({
   prefix,
   variant,
   alt,
+  title,
   width,
   height,
   className,
@@ -15,6 +16,8 @@ export default function PropertyImage({
   prefix: string;
   variant: ImageVariant;
   alt: string;
+  /** Tooltip; por defecto el mismo texto alternativo. */
+  title?: string;
   width?: number | null;
   height?: number | null;
   className?: string;
@@ -25,6 +28,7 @@ export default function PropertyImage({
     <img
       src={publicImageUrl(clientEnv.NEXT_PUBLIC_IMAGES_BASE_URL, prefix, variant)}
       alt={alt}
+      title={title ?? (alt || undefined)}
       width={width ?? undefined}
       height={height ?? undefined}
       loading={priority ? "eager" : "lazy"}

@@ -32,6 +32,15 @@ function dbMessage(error: { code?: string; message?: string }): string {
  * `intent`: "save" guarda y "photos" guarda y lleva a subir las fotos de la propiedad.
  * Las imagenes se suben despues, ya con el id de la propiedad.
  */
+/**
+ * La ficha publica se prerenderiza: ademas del tag de datos se invalida su ruta exacta, para que la primera visita
+ * despues del cambio ya vea el estado nuevo (si no, esa primera respuesta podia salir con los datos anteriores).
+ */
+function revalidatePublicProperty(slug: string | null | undefined) {
+  updateTag("properties");
+  if (slug) revalidatePath(`/propiedades/${slug}`);
+}
+
 export async function savePropertyAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requirePermission("properties.create");
 
@@ -87,6 +96,7 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
 
   const row = toRow(payload);
   let propertyId: string;
+  let publicSlug: string | null = null;
 
   if (id?.success) {
     // La RLS limita la actualizacion al dueno (o a quien gestiona todas). Sin filas = sin acceso.
@@ -95,10 +105,11 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
       .update(row)
       .eq("id", id.data)
       .is("deleted_at", null)
-      .select("id");
+      .select("id, slug");
     if (error) return { ok: false, message: dbMessage(error) };
     if (!data?.length) return { ok: false, message: "Propiedad no encontrada." };
     propertyId = id.data;
+    publicSlug = data[0]?.slug ?? null;
   } else {
     // El sufijo aleatorio evita colisiones entre titulos iguales sin consultar antes (sin carrera).
     const { count } = await supabase
@@ -123,7 +134,7 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
 
   revalidatePath("/panel/propiedades");
   revalidatePath(`/panel/propiedades/${propertyId}`);
-  updateTag("properties");
+  revalidatePublicProperty(publicSlug);
 
   if (intent === "photos" && !id)
     redirect(`/panel/propiedades/${propertyId}?tab=fotos&mensaje=propiedad-creada`);
@@ -147,11 +158,11 @@ export async function deletePropertyAction(
     .update({ deleted_at: new Date().toISOString(), status: "archivada" })
     .eq("id", id.data)
     .is("deleted_at", null)
-    .select("id");
+    .select("id, slug");
   if (error || !data?.length) return { ok: false, message: GENERIC };
 
   revalidatePath("/panel/propiedades");
-  updateTag("properties");
+  revalidatePublicProperty(data[0]?.slug);
   redirect("/panel/propiedades?mensaje=propiedad-eliminada");
 }
 
@@ -170,7 +181,7 @@ export async function updatePropertyStatusAction(
     .update({ status: parsed.data.status })
     .eq("id", parsed.data.id)
     .is("deleted_at", null)
-    .select("id, commune_id");
+    .select("id, commune_id, slug");
   if (error) {
     return {
       ok: false,
@@ -183,6 +194,6 @@ export async function updatePropertyStatusAction(
   if (!data?.length) return { ok: false, message: "No tienes permiso para cambiar este estado." };
   revalidatePath("/panel/propiedades");
   revalidatePath(`/panel/propiedades/${parsed.data.id}`);
-  updateTag("properties");
+  revalidatePublicProperty(data[0]?.slug);
   return { ok: true, message: `Estado: ${STATUS_LABEL[parsed.data.status]}.` };
 }

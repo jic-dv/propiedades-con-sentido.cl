@@ -71,7 +71,7 @@ export default function Pagination({
             ) : (
               <li key={n}>
                 {n === current ? (
-                  <span aria-current="page" className={`${BTN} bg-brand-blue text-white`}>
+                  <span aria-current="page" className={`${BTN} bg-brand-blue-text text-white`}>
                     {n}
                   </span>
                 ) : (

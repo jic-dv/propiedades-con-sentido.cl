@@ -53,10 +53,10 @@ function servicePage(key: string, label: string, d: ServicePageDefaults): PageDe
       {
         key: "steps",
         label: "Cómo trabajamos",
-        description: "Tres pasos del proceso.",
+        description: "Cuatro pasos del proceso. El cuarto va con el fucsia de la marca.",
         fields: [
           { key: "title", label: "Título", type: "text", max: 80 },
-          ...[1, 2, 3].flatMap((n) => [
+          ...[1, 2, 3, 4].flatMap((n) => [
             { key: `s${n}_title`, label: `Paso ${n}: título`, type: "text" as const, max: 60 },
             { key: `s${n}_text`, label: `Paso ${n}: texto`, type: "textarea" as const, max: 220 },
           ]),
@@ -69,6 +69,8 @@ function servicePage(key: string, label: string, d: ServicePageDefaults): PageDe
           s2_text: d.steps[1]![1],
           s3_title: d.steps[2]![0],
           s3_text: d.steps[2]![1],
+          s4_title: d.steps[3]![0],
+          s4_text: d.steps[3]![1],
         },
       },
     ],
@@ -85,19 +87,25 @@ export const CMS_PAGES: PageDef[] = [
         label: "Título y descripción (SEO)",
         description: "Lo que aparece en Google y al compartir el enlace.",
         fields: [
-          { key: "title", label: "Título", type: "text", max: 70, hint: "Hasta 70 caracteres." },
+          {
+            key: "title",
+            label: "Título",
+            type: "text",
+            max: 65,
+            hint: "Entre 30 y 65 caracteres. Si es más corto, se completa con «Corredora de propiedades en Chile».",
+          },
           {
             key: "description",
             label: "Descripción",
             type: "textarea",
-            max: 160,
-            hint: "Hasta 160 caracteres.",
+            max: 320,
+            hint: "Entre 120 y 320 caracteres. Si es más corta, se completa con un texto sobre la corredora.",
           },
         ],
         defaults: {
-          title: "Propiedades con Sentido",
+          title: "Propiedades con Sentido | Corredora de propiedades en Chile",
           description:
-            "Corredora boutique: venta, arriendo, administración y asesoría inmobiliaria con atención personalizada.",
+            "Corredora boutique: venta, arriendo, administración y asesoría inmobiliaria con atención personalizada. Casas, departamentos y oficinas en Santiago y todo Chile.",
         },
       },
       {
@@ -200,6 +208,70 @@ export const CMS_PAGES: PageDef[] = [
           name: "Marcela Espinoza",
           role: "Directora de Propiedades Con Sentido",
           body: "Más de 13 años de experiencia en corretaje inmobiliario.\n\nSomos una corredora boutique con atención personalizada, experiencia y un equipo de asesores que te acompaña para que recibas información clara y tomes buenas decisiones.",
+        },
+      },
+      {
+        key: "value_prop",
+        label: "Propuesta de valor",
+        description: "Por qué elegir la corredora: seis razones con un texto corto cada una.",
+        fields: [
+          { key: "eyebrow", label: "Etiqueta superior", type: "text", max: 40 },
+          { key: "title", label: "Título", type: "text", max: 80 },
+          { key: "intro", label: "Introducción", type: "textarea", max: 300 },
+          ...[1, 2, 3, 4, 5, 6].flatMap((n) => [
+            { key: `p${n}_title`, label: `Razón ${n}: título`, type: "text" as const, max: 60 },
+            { key: `p${n}_text`, label: `Razón ${n}: texto`, type: "textarea" as const, max: 220 },
+          ]),
+        ],
+        defaults: {
+          eyebrow: "Propuesta de valor",
+          title: "¿Por qué Propiedades con Sentido?",
+          intro:
+            "No solo gestionamos propiedades: creamos experiencias inmobiliarias con propósito, centradas en ti y en tu proyecto de vida.",
+          p1_title: "Atención personal garantizada",
+          p1_text:
+            "Te atiende una persona de nuestro equipo, encabezado por Marcela. Sin call centers: tú llamas y te respondemos.",
+          p2_title: "Cupos limitados, mejor servicio",
+          p2_text:
+            "No tomamos todos los clientes disponibles. Seleccionamos para garantizar excelencia real en cada caso.",
+          p3_title: "Sin costos ocultos",
+          p3_text:
+            "Comisiones claras desde el inicio. Sin sorpresas ni cargos adicionales: transparencia total.",
+          p4_title: "Red de contactos exclusiva",
+          p4_text:
+            "Acceso a propiedades fuera del mercado público, compradores calificados y vendedores serios.",
+          p5_title: "Resultado o no cobro",
+          p5_text:
+            "Nuestro éxito está vinculado al tuyo. Trabajamos con seriedad y compromiso total hasta el cierre.",
+          p6_title: "Acompañamiento post cierre",
+          p6_text:
+            "La relación no termina en la firma. Somos tu referente inmobiliario de confianza para siempre.",
+        },
+      },
+      {
+        key: "vision",
+        label: "Visión de mercado",
+        description: "La visión de la corredora y sus tres pilares.",
+        fields: [
+          { key: "eyebrow", label: "Etiqueta superior", type: "text", max: 40 },
+          { key: "statement", label: "Visión", type: "textarea", max: 200 },
+          ...[1, 2, 3].flatMap((n) => [
+            { key: `v${n}_title`, label: `Pilar ${n}: título`, type: "text" as const, max: 60 },
+            { key: `v${n}_text`, label: `Pilar ${n}: texto`, type: "textarea" as const, max: 220 },
+          ]),
+        ],
+        defaults: {
+          eyebrow: "Nuestra visión de mercado",
+          statement: "Ser una corredora boutique líder, marcando la diferencia en cada operación.",
+          v1_title: "Confianza absoluta",
+          v1_text:
+            "Asesoría siempre alineada a tus intereses. Te decimos la verdad, aunque no sea lo que querías escuchar.",
+          v2_title: "Integridad intachable",
+          v2_text:
+            "Contratos transparentes, sin letra chica. Información completa y honesta en cada etapa del proceso.",
+          v3_title: "Alto estándar profesional",
+          v3_text:
+            "Más de 13 años de trayectoria. Cada operación con el mismo rigor y excelencia que la primera.",
         },
       },
       {
@@ -345,6 +417,10 @@ export const CMS_PAGES: PageDef[] = [
       ["Conversamos", "Conocemos tu propiedad y lo que esperas de tu arriendo."],
       ["Gestionamos", "Nos encargamos de cada paso con orden y transparencia."],
       ["Te acompañamos", "Seguimos disponibles durante todo el contrato."],
+      [
+        "Relación duradera",
+        "Al terminar el contrato seguimos contigo: renovación, nuevo arrendatario o lo que tu propiedad necesite.",
+      ],
     ],
   }),
   servicePage("inversiones", "Inicio: Asesoría para inversionistas", {
@@ -362,6 +438,10 @@ export const CMS_PAGES: PageDef[] = [
       ["Conocemos tu objetivo", "Conversamos sobre lo que buscas y el plazo que tienes."],
       ["Evaluamos opciones", "Te presentamos alternativas con información clara."],
       ["Te acompañamos", "Estamos contigo en la operación, de principio a fin."],
+      [
+        "Relación de largo plazo",
+        "Después de la firma seguimos a tu lado: arriendo, administración y nuevas oportunidades para tu patrimonio.",
+      ],
     ],
   }),
 ];

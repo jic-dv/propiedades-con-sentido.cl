@@ -6,7 +6,8 @@ import { getSection } from "./queries";
 import ServiceTabs, { type ServiceTabItem } from "./service-tabs";
 import type { ServiceTab } from "./service-tab-store";
 
-const STEP_DOTS = ["bg-brand-blue", "bg-brand-orange", "bg-brand-green"] as const;
+// Un color de la marca por paso; el cuarto lleva el fucsia del logo (#FC3C86).
+const STEP_DOTS = ["bg-brand-blue", "bg-brand-orange", "bg-brand-green", "bg-pcs-fuchsia"] as const;
 
 const SERVICES: {
   id: ServiceTab;
@@ -23,7 +24,7 @@ const SERVICES: {
   { id: "inversiones", label: "Asesoría para inversionistas", icon: LuTrendingUp, tone: "dark" },
 ];
 
-/** Contenido de un servicio (CMS): presentacion, que incluye y tres pasos. "dark" invierte los colores. */
+/** Contenido de un servicio (CMS): presentacion, que incluye y cuatro pasos. "dark" invierte los colores. */
 async function SpecialtyPanel({
   id,
   label,
@@ -122,10 +123,11 @@ async function SpecialtyPanel({
           <Reveal delay={0.35}>
             <Link
               href="/#contacto"
+              title="Conversemos sobre tu caso"
               className={`group inline-flex min-h-12 w-fit items-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-medium transition-all ${
                 dark
                   ? "text-accent bg-white hover:bg-white/90"
-                  : "bg-brand-blue hover:bg-accent text-white"
+                  : "bg-brand-blue-text hover:bg-accent text-white"
               }`}
             >
               Conversemos
@@ -157,7 +159,7 @@ async function SpecialtyPanel({
                   dark ? "bg-white/20" : "bg-line"
                 }`}
               />
-              {[1, 2, 3].map((n) => (
+              {[1, 2, 3, 4].map((n) => (
                 <RevealItem key={n} delay={0.3 + n * 0.1} className="relative flex gap-4">
                   <span
                     aria-hidden="true"

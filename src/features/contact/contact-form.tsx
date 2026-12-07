@@ -57,7 +57,7 @@ function Submit() {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="bg-brand-blue group shadow-soft hover:bg-accent inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full px-7 text-base font-medium text-white transition-all disabled:opacity-70 sm:w-auto"
+      className="bg-brand-blue-text group shadow-soft hover:bg-accent inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full px-7 text-base font-medium text-white transition-all disabled:opacity-70 sm:w-auto"
     >
       {pending ? "Enviando..." : "Enviar mensaje"}
       <span className="text-accent flex size-8 items-center justify-center rounded-full bg-white transition-transform group-hover:translate-x-0.5 group-hover:-rotate-12">
@@ -143,7 +143,7 @@ export default function ContactForm({
                   onClick={() => pickTopic(t)}
                   className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-all ${
                     active
-                      ? "bg-brand-blue border-brand-blue text-white shadow-md"
+                      ? "bg-brand-blue-text border-brand-blue text-white shadow-md"
                       : "border-line text-ink hover:border-brand-blue/40 bg-white hover:-translate-y-0.5"
                   }`}
                 >
@@ -221,11 +221,19 @@ export default function ContactForm({
           <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0" />
           <span>
             Acepto que usen mis datos para responder mi consulta, según los{" "}
-            <Link href="/terminos" className="text-brand-blue-text underline underline-offset-2">
+            <Link
+              href="/terminos"
+              title="Términos y condiciones"
+              className="text-brand-blue-text underline underline-offset-2"
+            >
               términos
             </Link>{" "}
             y la{" "}
-            <Link href="/privacidad" className="text-brand-blue-text underline underline-offset-2">
+            <Link
+              href="/privacidad"
+              title="Política de privacidad"
+              className="text-brand-blue-text underline underline-offset-2"
+            >
               política de privacidad
             </Link>
             .

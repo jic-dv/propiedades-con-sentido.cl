@@ -18,9 +18,24 @@ import { getIndicators } from "@/features/public/indicators";
 import JsonLd from "@/features/public/json-ld";
 import { Reveal } from "@/features/public/motion/reveal";
 import PropertyMap from "@/features/public/property-map";
-import { getProperty, getSection, type PublicPropertyDetail } from "@/features/public/queries";
+import {
+  getProperty,
+  getSection,
+  listSitemapEntries,
+  type PublicPropertyDetail,
+} from "@/features/public/queries";
 import ShareButton from "@/features/public/share-button";
 import { clientEnv } from "@/lib/env/client";
+import {
+  BASE_KEYWORDS,
+  isoCurrency,
+  mergeKeywords,
+  pageTitle,
+  propertyKeywords,
+  seoDescription,
+  SITE_NAME,
+  socialMetadata,
+} from "@/lib/seo";
 import { publicImageUrl } from "@/lib/storage/keys";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -49,6 +64,16 @@ import {
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
+/**
+ * Las fichas publicadas se generan en el build y se sirven estaticas desde la CDN; las nuevas se generan en la
+ * primera visita y quedan en cache. Con Cache Components hace falta al menos un valor: si no hay propiedades
+ * publicadas se usa uno que no existe (responde 404).
+ */
+export async function generateStaticParams() {
+  const entries = await listSitemapEntries();
+  return entries.length ? entries.map((e) => ({ slug: e.slug })) : [{ slug: "sin-propiedades" }];
+}
+
 async function load(params: PageProps<"/propiedades/[slug]">["params"]) {
   const { slug } = await params;
   if (!SLUG.test(slug) || slug.length > 120) return null;
@@ -59,26 +84,42 @@ export async function generateMetadata({
   params,
 }: PageProps<"/propiedades/[slug]">): Promise<Metadata> {
   const p = await load(params);
-  if (!p) return { title: "Propiedad no encontrada", robots: { index: false } };
-  const description = (
-    p.description || `${TYPE_LABEL[p.type]} en ${OPERATION_LABEL[p.operation].toLowerCase()}`
-  )
-    .replace(/\s+/g, " ")
-    .slice(0, 160);
+  if (!p) return { title: "Propiedad no encontrada", robots: { index: false, follow: true } };
+  const type = TYPE_LABEL[p.type];
+  const operation = OPERATION_LABEL[p.operation];
+  const where = p.commune ? ` en ${p.commune}` : "";
+  // Resumen buscable cuando no hay descripcion: "Casa en venta en Las Condes · 3 dormitorios · 2 baños".
+  const facts = [
+    `${type} en ${operation.toLowerCase()}${where}`,
+    p.bedrooms ? `${p.bedrooms} dormitorios` : null,
+    p.bathrooms ? `${p.bathrooms} baños` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const description = seoDescription(
+    p.description ? `${facts}. ${p.description}` : facts,
+    `Agenda una visita con ${SITE_NAME}, corredora de propiedades boutique en Chile, con atención personalizada.`,
+  );
+  const title = pageTitle(p.title);
+  const url = `/propiedades/${p.slug}`;
+  const images = p.cover
+    ? [
+        {
+          url: publicImageUrl(clientEnv.NEXT_PUBLIC_IMAGES_BASE_URL, p.cover.prefix, "large"),
+          alt: `${p.title}: ${type.toLowerCase()} en ${operation.toLowerCase()}${where}`,
+        },
+      ]
+    : undefined;
   return {
-    title: p.title,
+    title: { absolute: title },
     description,
-    alternates: { canonical: `/propiedades/${p.slug}` },
-    openGraph: {
-      title: p.title,
-      description,
-      type: "website",
-      locale: "es_CL",
-      url: `/propiedades/${p.slug}`,
-      images: p.cover
-        ? [{ url: publicImageUrl(clientEnv.NEXT_PUBLIC_IMAGES_BASE_URL, p.cover.prefix, "large") }]
-        : [],
-    },
+    keywords: mergeKeywords(
+      propertyKeywords({ operation, type, commune: p.commune }),
+      [p.title.toLowerCase()],
+      BASE_KEYWORDS.slice(0, 6),
+    ),
+    alternates: { canonical: url },
+    ...socialMetadata({ title, description, url, images, type: "article" }),
   };
 }
 
@@ -218,7 +259,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
         aria-labelledby="indicadores"
         className="border-line shadow-soft overflow-hidden rounded-[2rem] border bg-white"
       >
-        <div className="bg-brand-blue relative px-5 py-5 text-white sm:px-6">
+        <div className="bg-brand-blue-text relative px-5 py-5 text-white sm:px-6">
           <span
             aria-hidden="true"
             className="bg-brand-blue/30 absolute -top-12 -right-10 size-36 rounded-full blur-2xl"
@@ -229,7 +270,7 @@ async function Indicators({ p, phone }: { p: PublicPropertyDetail; phone: string
               Con exclusividad
             </p>
           ) : null}
-          <p className="relative mt-3 text-sm text-white/80">
+          <p className="relative mt-3 text-sm text-white/90">
             Precio de {isRental(p.operation) ? "arriendo" : "venta"}
           </p>
           <p className="relative mt-1 flex flex-wrap items-baseline gap-x-2.5">
@@ -399,13 +440,61 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
         data={{
           "@context": "https://schema.org",
           "@type": "RealEstateListing",
+          inLanguage: "es-CL",
           name: p.title,
           description: p.description || undefined,
           url: `${clientEnv.NEXT_PUBLIC_SITE_URL}/propiedades/${p.slug}`,
           datePosted: p.published_at ?? undefined,
           image: p.images.slice(0, 5).map((i) => publicImageUrl(base, i.prefix, "large")),
-          offers: { "@type": "Offer", price: p.price, priceCurrency: p.currency },
-          ...(p.commune ? { contentLocation: { "@type": "Place", name: p.commune } } : {}),
+          offers: {
+            "@type": "Offer",
+            price: p.price,
+            priceCurrency: isoCurrency(p.currency),
+            businessFunction: isRental(p.operation)
+              ? "http://purl.org/goodrelations/v1#LeaseOut"
+              : "http://purl.org/goodrelations/v1#Sell",
+            availability: "https://schema.org/InStock",
+            seller: { "@type": "RealEstateAgent", name: "Propiedades con Sentido" },
+          },
+          ...(p.commune
+            ? {
+                contentLocation: {
+                  "@type": "Place",
+                  name: p.commune,
+                  address: {
+                    "@type": "PostalAddress",
+                    addressLocality: p.commune,
+                    addressCountry: "CL",
+                  },
+                },
+              }
+            : {}),
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Inicio",
+              item: `${clientEnv.NEXT_PUBLIC_SITE_URL}/`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Propiedades",
+              item: `${clientEnv.NEXT_PUBLIC_SITE_URL}/#propiedades`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: p.title,
+              item: `${clientEnv.NEXT_PUBLIC_SITE_URL}/propiedades/${p.slug}`,
+            },
+          ],
         }}
       />
 
@@ -438,7 +527,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
             <li className="min-w-0">
               <span
                 aria-current="page"
-                className="bg-brand-blue block min-h-9 max-w-[10rem] truncate rounded-full px-3.5 text-xs leading-9 font-medium text-white sm:max-w-xs sm:text-sm"
+                className="bg-brand-blue-text block min-h-9 max-w-[10rem] truncate rounded-full px-3.5 text-xs leading-9 font-medium text-white sm:max-w-xs sm:text-sm"
               >
                 {TYPE_LABEL[p.type]}
                 {p.commune ? ` en ${p.commune}` : ""}
@@ -451,7 +540,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
 
       <header className="flex w-full min-w-0 flex-col gap-2">
         <p className="text-brand-blue-text flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
-          <span className="bg-brand-blue inline-flex items-center gap-1.5 rounded-full px-3 py-1 tracking-normal text-white normal-case">
+          <span className="bg-brand-blue-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 tracking-normal text-white normal-case">
             <LuTag aria-hidden="true" className="size-3.5" />
             {OPERATION_LABEL[p.operation]}
           </span>
@@ -541,7 +630,7 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                           key={k}
                           className="bg-surface text-ink flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm"
                         >
-                          <span className="bg-brand-blue flex size-6 shrink-0 items-center justify-center rounded-full text-white">
+                          <span className="bg-brand-blue-text flex size-6 shrink-0 items-center justify-center rounded-full text-white">
                             <LuCheck aria-hidden="true" className="size-3.5" />
                           </span>
                           <span className="flex-1">{label}</span>
@@ -579,9 +668,10 @@ async function Detail({ params }: { params: PageProps<"/propiedades/[slug]">["pa
                 mapLink ? (
                   <a
                     href={mapLink}
+                    title="Ver ubicación en el mapa"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-white shadow-md transition-[filter]"
+                    className="bg-brand-blue-text hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-white shadow-md transition-[filter]"
                   >
                     <LuExternalLink aria-hidden="true" className="icon-hover size-4" />
                     Abrir en Google Maps

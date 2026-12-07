@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { phoneSchema } from "@/shared/lib/phone-schema";
+import { CHATBOT_MESSAGE_MAX } from "./chatbot-limits";
 import { personName } from "./whatsapp-schema";
 
 export const CHATBOT_TOPICS = [
@@ -21,7 +22,7 @@ export const CHATBOT_TOPIC_LABEL: Record<ChatbotTopic, string> = {
   otro: "Consulta general",
 };
 
-export const CHATBOT_MESSAGE_MAX = 500;
+export { CHATBOT_MESSAGE_MAX };
 
 /**
  * Datos que deja un cliente desde el asistente virtual. Mismo estandar que los demas formularios de la web:

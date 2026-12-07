@@ -24,18 +24,50 @@ import PropertyExplorer from "@/features/public/property-explorer";
 import TeamSection from "@/features/team/team-section";
 import PublicShell from "@/features/public/public-shell";
 import { getSection, listPublishedProperties } from "@/features/public/queries";
+import MarketVision from "@/features/public/market-vision";
 import Specialties from "@/features/public/specialty";
+import ValueProposition from "@/features/public/value-proposition";
 import { clientEnv } from "@/lib/env/client";
+import { OPERATION_LABEL, TYPE_LABEL } from "@/features/properties/constants";
+import {
+  BASE_KEYWORDS,
+  mergeKeywords,
+  OG_IMAGE,
+  propertyKeywords,
+  seoDescription,
+  seoTitle,
+  SITE_DESCRIPTION,
+  SITE_FOUNDER,
+  SITE_NAME,
+  socialMetadata,
+} from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getSection("inicio", "seo");
-  const title = seo.content.title ?? "Propiedades con Sentido";
-  const description = seo.content.description ?? "";
+  const [seo, properties] = await Promise.all([
+    getSection("inicio", "seo"),
+    listPublishedProperties(),
+  ]);
+  // Dentro de los largos recomendados aunque en el CMS quede un texto corto: 30-65 y 120-320 caracteres.
+  const title = seoTitle(seo.content.title || SITE_NAME);
+  const description = seoDescription(seo.content.description || SITE_DESCRIPTION);
+  // Las keywords crecen solas con cada propiedad publicada: operacion, tipo y comuna reales del catalogo.
+  const keywords = mergeKeywords(
+    BASE_KEYWORDS,
+    properties.flatMap((p) =>
+      propertyKeywords({
+        operation: OPERATION_LABEL[p.operation],
+        type: TYPE_LABEL[p.type],
+        commune: p.commune,
+        region: p.region,
+      }),
+    ),
+  ).slice(0, 80);
   return {
     title: { absolute: title },
     description,
+    keywords,
     alternates: { canonical: "/" },
-    openGraph: { title, description, type: "website", locale: "es_CL", url: "/" },
+    ...socialMetadata({ title, description, url: "/" }),
   };
 }
 
@@ -136,30 +168,107 @@ export default async function Page() {
         .replace(/\+/g, "%20")}`
     : null;
 
+  const site = clientEnv.NEXT_PUBLIC_SITE_URL;
+
   return (
     <PublicShell home>
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "RealEstateAgent",
-          name: "Propiedades con Sentido",
-          url: clientEnv.NEXT_PUBLIC_SITE_URL,
-          ...(contact.visible && contact.content.email ? { email: contact.content.email } : {}),
-          ...(contact.visible && contact.content.phone ? { telephone: contact.content.phone } : {}),
+          "@graph": [
+            {
+              "@type": "RealEstateAgent",
+              "@id": `${site}/#organizacion`,
+              name: SITE_NAME,
+              alternateName: "Propiedades con Sentido Gestión Inmobiliaria",
+              description: SITE_DESCRIPTION,
+              slogan: "Tu próxima decisión inmobiliaria merece sentido.",
+              url: site,
+              logo: `${site}/images/logo/logo-pcs.png`,
+              image: `${site}${OG_IMAGE.url}`,
+              foundingDate: "2012",
+              founder: { "@type": "Person", name: SITE_FOUNDER },
+              areaServed: { "@type": "Country", name: "Chile" },
+              address: {
+                "@type": "PostalAddress",
+                addressCountry: "CL",
+                addressRegion: "Región Metropolitana",
+                ...(contact.content.address ? { streetAddress: contact.content.address } : {}),
+              },
+              knowsAbout: [
+                "Venta de propiedades",
+                "Arriendo de propiedades",
+                "Administración de arriendos",
+                "Asesoría para inversionistas inmobiliarios",
+              ],
+              ...(contact.visible && contact.content.email ? { email: contact.content.email } : {}),
+              ...(contact.visible && contact.content.phone
+                ? {
+                    telephone: contact.content.phone,
+                    contactPoint: {
+                      "@type": "ContactPoint",
+                      telephone: contact.content.phone,
+                      contactType: "customer service",
+                      areaServed: "CL",
+                      availableLanguage: "es",
+                    },
+                  }
+                : {}),
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${site}/#sitio`,
+              url: site,
+              name: SITE_NAME,
+              inLanguage: "es-CL",
+              publisher: { "@id": `${site}/#organizacion` },
+            },
+            ...(properties.length
+              ? [
+                  {
+                    "@type": "ItemList",
+                    name: "Propiedades publicadas",
+                    numberOfItems: properties.length,
+                    itemListElement: properties.slice(0, 30).map((p, i) => ({
+                      "@type": "ListItem",
+                      position: i + 1,
+                      url: `${site}/propiedades/${p.slug}`,
+                      name: p.title,
+                    })),
+                  },
+                ]
+              : []),
+          ],
         }}
       />
       <main className="flex flex-1 flex-col">
         {/* PORTADA */}
         {hero.visible ? (
           <section className="via-surface to-surface-2 relative isolate overflow-hidden bg-gradient-to-br from-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/hero/hero.webp"
-              alt=""
-              width={730}
-              height={800}
-              fetchPriority="high"
-              className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[58%] [mask-image:linear-gradient(to_right,transparent,transparent_6%,black_48%)] object-cover object-left lg:block"
+            {/* En movil la foto queda detras de un velo claro: basta una version mas liviana (560 px), que carga antes
+                y adelanta el LCP. Desde lg se usa la original. */}
+            <picture>
+              <source
+                media="(max-width: 1023px)"
+                srcSet="/images/hero/hero-mobile.webp"
+                width={560}
+                height={614}
+              />
+              <img
+                src="/images/hero/hero.webp"
+                alt="Living luminoso de un departamento en Santiago con vista a la cordillera de los Andes"
+                title="Propiedades con Sentido, corredora de propiedades en Chile"
+                width={730}
+                height={800}
+                fetchPriority="high"
+                className="absolute inset-0 -z-20 h-full w-full object-cover object-[60%_center] lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[58%] lg:[mask-image:linear-gradient(to_right,transparent,transparent_6%,black_48%)] lg:object-left"
+              />
+            </picture>
+            {/* En móvil la foto es el fondo de toda la portada: un velo claro arriba deja leer el título y
+                se abre hacia abajo para que la imagen siga presente detrás de los botones. */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-gradient-to-b from-white/92 via-white/78 to-white/45 lg:hidden"
             />
             <span
               aria-hidden="true"
@@ -167,31 +276,36 @@ export default async function Page() {
             />
             <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:py-16 lg:min-h-[680px] lg:grid-cols-[1.4fr_0.9fr] lg:items-center">
               <div className="flex flex-col gap-8">
-                <Reveal className="flex max-w-xl flex-col gap-3" y={18}>
+                <div className="hero-rise flex max-w-xl flex-col gap-3">
                   <BrandLogo size="lg" tagline="Corredora boutique" />
                   <p className="sr-only">Corredora boutique</p>
-                </Reveal>
+                </div>
                 <div className="flex max-w-2xl flex-col gap-6">
-                  <Reveal delay={0.1}>
+                  <div className="hero-rise" style={{ animationDelay: "0.1s" }}>
                     <h1 className="font-display text-ink text-[2.6rem] leading-[1.05] font-medium tracking-tight text-balance sm:text-6xl lg:text-[3.8rem]">
                       <HeroTitle text={hero.content.title ?? ""} />
                     </h1>
-                  </Reveal>
+                  </div>
                   {hero.content.subtitle ? (
-                    <Reveal delay={0.2}>
-                      <p className="text-ink/80 max-w-xl text-lg leading-relaxed whitespace-pre-line">
+                    <div className="hero-rise" style={{ animationDelay: "0.2s" }}>
+                      <p className="text-ink/80 max-w-xl text-lg leading-relaxed text-pretty sm:whitespace-pre-line">
                         {hero.content.subtitle}
                       </p>
-                    </Reveal>
+                    </div>
                   ) : null}
-                  <Reveal className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap" delay={0.3}>
+                  <div
+                    className="hero-rise flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap"
+                    style={{ animationDelay: "0.3s" }}
+                  >
                     {hero.content.cta_label && hero.content.cta_href ? (
                       <Link
                         href={hero.content.cta_href}
-                        className="bg-brand-blue shadow-soft group hover:bg-accent inline-flex min-h-13 w-full items-center justify-between gap-3 rounded-full py-2 pr-2 pl-7 text-base font-medium text-white transition-all sm:w-auto sm:justify-start"
+                        title={hero.content.cta_label}
+                        className="bg-brand-blue-text shadow-soft group hover:bg-accent inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full px-5 py-2 text-center text-base font-medium text-white transition-all sm:w-auto sm:justify-start sm:pr-2 sm:pl-7 sm:text-left"
                       >
                         {hero.content.cta_label}
-                        <span className="text-accent flex size-9 items-center justify-center rounded-full bg-white transition-transform group-hover:translate-x-0.5">
+                        {/* En móvil el botón ocupa todo el ancho y el texto va centrado: la flecha aparece desde sm. */}
+                        <span className="text-accent hidden size-9 shrink-0 items-center justify-center rounded-full bg-white transition-transform group-hover:translate-x-0.5 sm:flex">
                           <LuArrowRight aria-hidden="true" className="size-4" />
                         </span>
                       </Link>
@@ -199,27 +313,20 @@ export default async function Page() {
                     {hero.content.secondary_label && hero.content.secondary_href ? (
                       <Link
                         href={hero.content.secondary_href}
+                        title={hero.content.secondary_label}
                         className="border-brand-blue/25 text-accent hover:border-brand-blue/45 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border bg-white/80 px-7 text-base font-medium shadow-[0_6px_20px_-12px_oklch(0.27_0.08_248.5/0.35)] backdrop-blur transition-all hover:bg-white sm:w-auto"
                       >
                         {hero.content.secondary_label}
                         <LuArrowRight aria-hidden="true" className="size-4" />
                       </Link>
                     ) : null}
-                  </Reveal>
+                  </div>
                 </div>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero/hero.webp"
-                alt=""
-                width={730}
-                height={800}
-                className="shadow-soft aspect-[4/3] w-full rounded-[2rem] object-cover lg:hidden"
-              />
             </div>
-            <Reveal delay={0.4} y={14}>
+            <div className="hero-rise" style={{ animationDelay: "0.4s" }}>
               <OperationStrip />
-            </Reveal>
+            </div>
           </section>
         ) : (
           <h1 className="sr-only">Propiedades con Sentido</h1>
@@ -323,6 +430,7 @@ export default async function Page() {
                 ) : null}
                 <Link
                   href="/#contacto"
+                  title="Conversemos sobre tu propiedad"
                   className="text-accent group inline-flex min-h-11 w-fit items-center gap-2 font-medium"
                 >
                   <span className="underline-offset-4 group-hover:underline">
@@ -359,6 +467,7 @@ export default async function Page() {
                         {href ? (
                           <Link
                             href={href}
+                            title={`${services.content[`s${n}_title`]}: ver en detalle`}
                             className="text-accent inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
                           >
                             Ver en detalle
@@ -385,6 +494,9 @@ export default async function Page() {
           </div>
         </div>
 
+        {/* PROPUESTA DE VALOR */}
+        <ValueProposition />
+
         {/* NOSOTROS */}
         {about.visible ? (
           <section
@@ -406,6 +518,7 @@ export default async function Page() {
                 <img
                   src="/images/corredora/marcela-espinoza.webp"
                   alt={about.content.name ?? "Directora de la corredora"}
+                  title={about.content.name ?? "Directora de la corredora"}
                   width={1086}
                   height={1448}
                   loading="lazy"
@@ -446,7 +559,8 @@ export default async function Page() {
                   </div>
                   <Link
                     href="/#contacto"
-                    className="bg-brand-blue hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-medium text-white shadow-sm transition-all sm:ml-auto"
+                    title="Conversemos sobre tu propiedad"
+                    className="bg-brand-blue-text hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-medium text-white shadow-sm transition-all sm:ml-auto"
                   >
                     Conversemos
                     <LuArrowRight aria-hidden="true" className="size-4" />
@@ -456,6 +570,9 @@ export default async function Page() {
             </div>
           </section>
         ) : null}
+
+        {/* VISIÓN DE MERCADO */}
+        <MarketVision />
 
         {/* NUESTRO EQUIPO */}
         <Suspense fallback={null}>
@@ -501,6 +618,7 @@ export default async function Page() {
                     <RevealItem delay={0.2} y={18}>
                       <a
                         href={whatsapp}
+                        title="Escríbenos por WhatsApp"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="group border-line shadow-card hover:shadow-soft flex items-center gap-4 rounded-[1.5rem] border bg-white p-4 transition-all hover:-translate-y-0.5"
@@ -524,6 +642,7 @@ export default async function Page() {
                     <RevealItem delay={0.28} y={18}>
                       <a
                         href={mailto}
+                        title="Escríbenos por correo"
                         className="group border-line shadow-card hover:shadow-soft flex items-center gap-4 rounded-[1.5rem] border bg-white p-4 transition-all hover:-translate-y-0.5"
                       >
                         <span className="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-2xl">
@@ -555,7 +674,8 @@ export default async function Page() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/images/corredora/marcela-espinoza.webp"
-                      alt=""
+                      alt={about.content.name}
+                      title={about.content.name}
                       width={56}
                       height={56}
                       loading="lazy"

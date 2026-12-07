@@ -96,13 +96,13 @@ export default function PropertyCard({
               Fotos pronto
             </div>
           )}
-          <span className="bg-brand-blue pointer-events-none absolute top-5 left-5 z-30 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white shadow-md">
+          <span className="bg-brand-blue-text pointer-events-none absolute top-5 left-5 z-30 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white shadow-md">
             <OpIcon aria-hidden="true" className="size-3.5" />
             {OPERATION_LABEL[p.operation]}
           </span>
           {/* Precio sobre la imagen: siempre visible, con la moneda explicita (CLP, UF o USD). */}
           <span
-            className={`bg-brand-blue shadow-soft pointer-events-none absolute z-30 inline-flex items-center gap-2 rounded-2xl px-3 py-2 text-white ring-2 ring-white/80 ${
+            className={`bg-brand-blue-text shadow-soft pointer-events-none absolute z-30 inline-flex items-center gap-2 rounded-2xl px-3 py-2 text-white ring-2 ring-white/80 ${
               list ? "top-14 left-4 sm:top-[3.6rem]" : "top-4 right-4"
             }`}
           >
@@ -110,7 +110,7 @@ export default function PropertyCard({
             <span className="font-display inline-flex items-center text-lg leading-none font-semibold tabular-nums sm:text-xl">
               {priceAmount(p.price, p.currency)}
             </span>
-            <span className="inline-flex items-center rounded-lg bg-white/20 px-1.5 py-1 text-xs leading-none font-bold tracking-wider">
+            <span className="inline-flex items-center rounded-lg bg-black/20 px-1.5 py-1 text-xs leading-none font-bold tracking-wider">
               {p.currency}
             </span>
           </span>
@@ -125,6 +125,7 @@ export default function PropertyCard({
             {/* Enlace "estirado": toda la tarjeta es clicable sin anidar botones del carrusel dentro de un enlace. */}
             <Link
               href={href}
+              title={p.title}
               className="rounded-lg outline-none after:absolute after:inset-0 after:z-10 after:rounded-[1.75rem]"
             >
               {p.title}
@@ -155,7 +156,7 @@ export default function PropertyCard({
           <div className="border-line mt-auto flex items-center justify-between gap-3 border-t pt-4">
             <p className="text-sm text-gray-500">{date ? `Publicado el ${date}` : ""}</p>
             <span aria-hidden="true" className="flex items-center gap-2 text-sm font-medium">
-              <span className="bg-brand-blue flex size-10 shrink-0 items-center justify-center rounded-full text-white shadow-md transition-transform duration-300 group-hover/card:rotate-45">
+              <span className="bg-brand-blue-text flex size-10 shrink-0 items-center justify-center rounded-full text-white shadow-md transition-transform duration-300 group-hover/card:rotate-45">
                 <LuArrowUpRight className="size-5" />
               </span>
             </span>

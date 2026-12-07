@@ -19,6 +19,8 @@
   --color-pcs-pink: #ed2690;
   --color-pcs-green: #47a83e;
   --color-pcs-orange: #f3821d;
+  /* Fucsia del logo: cuarto paso de los servicios y acentos de la propuesta de valor. */
+  --color-pcs-fuchsia: #fc3c86;
   --color-danger: oklch(0.45 0.16 25);
   --color-danger-soft: oklch(0.95 0.03 25);
   --color-ok: oklch(0.42 0.09 150);
@@ -111,6 +113,22 @@ input[type="radio"] {
   input[type="checkbox"]:disabled {
     opacity: 0.5;
   }
+  /* Entrada de la portada. Solo desplaza, nunca oculta: el contenido se pinta con el HTML (sin esperar a que cargue
+   JavaScript), y asi el primer pintado y el LCP no se retrasan, que es lo que pasaba con un fundido desde opacidad 0. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-rise {
+      animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      transform: translateY(14px);
+    }
+    to {
+      transform: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     input[type="checkbox"] {
       transition: none;

@@ -21,22 +21,27 @@ export default function BrandLogo({
   tone?: "dark" | "light" | "brand";
 }) {
   const lg = size === "lg";
+  // Todo se dibuja en proporcion al ancho del logo (unidades cqw del contenedor), tomando como referencia el
+  // logo grande de la portada: la leyenda mide 3,125% del ancho, con 0,28em entre letras, y las lineas
+  // laterales quedan separadas por esa misma medida. Asi la "G" de "Gestion" cae siempre sobre la segunda "r"
+  // de "Corredora", sea cual sea el tamano.
   return (
-    <span className={`inline-flex w-fit flex-col ${lg ? "gap-2" : "gap-1"} ${className}`.trim()}>
+    <span
+      className={`@container inline-flex flex-col ${lg ? "w-[min(24rem,80vw)]" : "w-[10.5rem]"} ${className}`.trim()}
+    >
       <Image
         src={LOGO_SRC}
         alt="Propiedades con Sentido, Gestión inmobiliaria"
+        title="Propiedades con Sentido"
         width={LOGO_W}
         height={LOGO_H}
-        sizes={lg ? "(min-width: 640px) 24rem, 80vw" : "12rem"}
-        className={lg ? "h-auto w-[min(24rem,80vw)]" : "h-11 w-auto max-w-44"}
+        sizes={lg ? "(min-width: 640px) 24rem, 80vw" : "10.5rem"}
+        className="h-auto w-full"
       />
       {tagline ? (
-        <span className="flex items-center gap-3" aria-hidden="true">
+        <span className="mt-[2.083cqw] flex items-center gap-[3.125cqw]" aria-hidden="true">
           <span className="bg-ink/30 h-px flex-1" />
-          <span
-            className={`text-ink leading-none font-medium whitespace-nowrap uppercase ${lg ? "text-[0.65rem] tracking-[0.28em] sm:text-xs" : "text-[0.52rem] tracking-[0.2em]"}`}
-          >
+          <span className="text-ink text-[3.6cqw] leading-none font-medium tracking-[0.16em] whitespace-nowrap uppercase">
             {tagline}
           </span>
           <span className="bg-ink/30 h-px flex-1" />

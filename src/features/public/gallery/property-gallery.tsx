@@ -140,7 +140,7 @@ function Thumbs({
               <PropertyImage
                 prefix={img.prefix}
                 variant="thumb"
-                alt=""
+                alt={`Miniatura ${i + 1} de ${images.length}`}
                 width={192}
                 height={128}
                 className="h-16 w-24 object-cover sm:h-[4.5rem] sm:w-28"
@@ -363,7 +363,7 @@ export default function PropertyGallery({ images, title }: { images: Img[]; titl
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="bg-brand-blue hover:bg-accent absolute right-4 bottom-4 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-white shadow-md transition-[filter,transform] active:scale-95"
+          className="bg-brand-blue-text hover:bg-accent absolute right-4 bottom-4 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-white shadow-md transition-[filter,transform] active:scale-95"
         >
           <LuMaximize aria-hidden="true" className="size-4" />
           Ampliar

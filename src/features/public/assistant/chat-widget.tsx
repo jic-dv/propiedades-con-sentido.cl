@@ -78,6 +78,7 @@ function PropertyCard({
         <div className="min-w-0">
           <Link
             href={`/propiedades/${p.slug}`}
+            title={p.title}
             onClick={onNavigate}
             className="text-ink line-clamp-2 text-sm leading-snug font-semibold underline-offset-4 hover:underline"
           >
@@ -87,7 +88,7 @@ function PropertyCard({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        <span className="bg-brand-blue rounded-full px-2.5 py-1 font-semibold text-white">
+        <span className="bg-brand-blue-text rounded-full px-2.5 py-1 font-semibold text-white">
           {formatPrice(p.price, p.currency)}
         </span>
         {p.commune ? (
@@ -264,6 +265,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                   <a
                     key={i}
                     href={a.href}
+                    title={a.label}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[oklch(0.52_0.14_150)] px-3.5 text-xs font-semibold text-white"
@@ -275,6 +277,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                   <Link
                     key={i}
                     href={a.href}
+                    title={a.label}
                     onClick={() => setOpen(false)}
                     className="text-brand-blue-text border-line hover:border-accent inline-flex min-h-9 items-center gap-1 rounded-full border bg-white px-3.5 text-xs font-semibold transition-colors"
                   >
@@ -290,7 +293,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                     type="button"
                     disabled={!last}
                     onClick={() => openLead(a)}
-                    className="bg-brand-blue hover:bg-accent inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-white transition-colors disabled:opacity-60"
+                    className="bg-brand-blue-text hover:bg-accent inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-white transition-colors disabled:opacity-60"
                   >
                     {a.channel === "whatsapp" ? (
                       <FaWhatsapp aria-hidden="true" className="size-3.5" />
@@ -423,7 +426,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
                   type="submit"
                   aria-label="Enviar pregunta"
                   disabled={!input.trim() || typing || !kb}
-                  className="bg-brand-blue hover:bg-accent flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-all disabled:opacity-50"
+                  className="bg-brand-blue-text hover:bg-accent flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-all disabled:opacity-50"
                 >
                   <LuSend aria-hidden="true" className="size-4" />
                 </button>
@@ -444,7 +447,7 @@ export default function ChatWidget({ greeting: hello }: { greeting: string }) {
         aria-controls={open ? panelId : undefined}
         aria-label={open ? "Cerrar asistente" : "Abrir asistente virtual"}
         onClick={() => setOpen((o) => !o)}
-        className="bg-brand-blue shadow-soft hover:bg-accent fixed right-4 bottom-6 z-40 flex size-14 items-center justify-center rounded-full text-white ring-4 ring-white transition-all hover:scale-105 sm:right-6"
+        className="bg-brand-blue-text shadow-soft hover:bg-accent fixed right-4 bottom-6 z-40 flex size-14 items-center justify-center rounded-full text-white ring-4 ring-white transition-all hover:scale-105 sm:right-6"
       >
         {open ? (
           <LuX aria-hidden="true" className="size-6" />

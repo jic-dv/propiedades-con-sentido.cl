@@ -28,7 +28,7 @@ export default function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`${base} ${tone === "light" ? "text-accent bg-white" : "bg-brand-blue text-white"}`}
+      className={`${base} ${tone === "light" ? "text-accent bg-white" : "bg-brand-blue-text text-white"}`}
     >
       {initialsOf(firstName, lastName)}
     </span>

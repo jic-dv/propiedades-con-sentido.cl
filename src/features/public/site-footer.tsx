@@ -42,7 +42,7 @@ function Column({
     <nav aria-label={label} className="flex flex-col">
       <p className={heading}>{title}</p>
       {items.map((n) => (
-        <Link key={n.href} href={n.href} className={link}>
+        <Link key={n.href} href={n.href} title={n.label} className={link}>
           <span className="bg-brand-blue/0 group-hover:bg-brand-blue h-px w-0 transition-all duration-300 group-hover:w-3" />
           {n.label}
         </Link>
@@ -94,6 +94,7 @@ export default async function SiteFooter() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/#contacto"
+                title="Contáctanos"
                 className="text-ink hover:bg-surface-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold transition-colors"
               >
                 Contáctanos
@@ -102,6 +103,7 @@ export default async function SiteFooter() {
               {whatsapp ? (
                 <a
                   href={whatsapp}
+                  title="Escríbenos por WhatsApp"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
@@ -134,7 +136,7 @@ export default async function SiteFooter() {
             <div className="flex flex-col">
               <p className={heading}>Contacto</p>
               {email ? (
-                <a href={`mailto:${email}`} className={contactItem}>
+                <a href={`mailto:${email}`} title={`Escríbenos a ${email}`} className={contactItem}>
                   <span className={iconBox}>
                     <LuMail aria-hidden="true" className="size-4" />
                   </span>
@@ -142,7 +144,7 @@ export default async function SiteFooter() {
                 </a>
               ) : null}
               {phone ? (
-                <a href={`tel:+${digits}`} className={contactItem}>
+                <a href={`tel:+${digits}`} title={`Llámanos al ${phone}`} className={contactItem}>
                   <span className={iconBox}>
                     <LuPhone aria-hidden="true" className="size-4" />
                   </span>
@@ -158,7 +160,7 @@ export default async function SiteFooter() {
                 </p>
               ) : null}
               {!email && !phone && !address ? (
-                <Link href="/#contacto" className={link}>
+                <Link href="/#contacto" title="Formulario de contacto" className={link}>
                   Escríbenos desde el formulario
                 </Link>
               ) : null}

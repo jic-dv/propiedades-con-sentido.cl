@@ -342,18 +342,16 @@ test.describe("superadmin", () => {
     try {
       for (const hidden of ["Pausada", "Vendida", "Arrendada", "Archivada", "Borrador"]) {
         await setStatus(hidden);
-        expect(await onWeb(), `en estado ${hidden} no debe verse en la web`).toEqual({
-          home: false,
-          detail: false,
-          sitemap: false,
-        });
+        // La ficha es estatica: la primera respuesta despues del cambio puede salir aun con la version anterior
+        // (mientras se regenera); las siguientes ya reflejan el estado. Por eso se reintenta unos segundos.
+        await expect
+          .poll(onWeb, { message: `en estado ${hidden} no debe verse en la web`, timeout: 15_000 })
+          .toEqual({ home: false, detail: false, sitemap: false });
       }
       await setStatus("Activa");
-      expect(await onWeb(), "al volver a Activa se muestra de nuevo").toEqual({
-        home: true,
-        detail: true,
-        sitemap: true,
-      });
+      await expect
+        .poll(onWeb, { message: "al volver a Activa se muestra de nuevo", timeout: 15_000 })
+        .toEqual({ home: true, detail: true, sitemap: true });
     } finally {
       if (current !== "Activa") await setStatus("Activa");
     }

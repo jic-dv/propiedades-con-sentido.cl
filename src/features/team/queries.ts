@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { TeamTitle } from "./constants";
@@ -20,7 +21,12 @@ export type PublicTeamMember = {
  * autorizadas: jamas el telefono ni el correo personal. Solo cuentas activas y verificadas.
  */
 export async function listPublicTeam(): Promise<PublicTeamMember[]> {
-  // Sin cache: se consulta en cada visita (dentro de Suspense) para que retirar o agregar a alguien se vea al instante.
+  // En cache para que la portada sea estatica (se sirve desde la CDN). Guardar el equipo invalida la etiqueta
+  // "cms" al instante; cualquier otro cambio (por ejemplo desactivar una cuenta) se ve en pocos minutos.
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("cms");
+  cacheTag("team");
   const { data } = await createAdminClient()
     .from("profiles")
     .select(

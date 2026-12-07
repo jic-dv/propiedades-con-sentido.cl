@@ -41,21 +41,42 @@ export default function Turnstile({ resetSignal }: { resetSignal: unknown }) {
 
   useEffect(() => {
     let cancelled = false;
-    loadScript()
-      .then(() => {
-        if (cancelled || !containerRef.current || !window.turnstile) return;
-        widgetId.current = window.turnstile.render(containerRef.current, {
-          sitekey: clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-          // El widget normal mide 300px fijos: en pantallas angostas se usa el compacto.
-          size: containerRef.current.clientWidth < 300 ? "compact" : "normal",
-          callback: (t: string) => setToken(t),
-          "expired-callback": () => setToken(""),
-          "error-callback": () => setFailed(true),
-        });
-      })
-      .catch(() => setFailed(true));
+    const mount = () =>
+      loadScript()
+        .then(() => {
+          if (cancelled || !containerRef.current || !window.turnstile) return;
+          widgetId.current = window.turnstile.render(containerRef.current, {
+            sitekey: clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+            // El widget normal mide 300px fijos: en pantallas angostas se usa el compacto.
+            size: containerRef.current.clientWidth < 300 ? "compact" : "normal",
+            callback: (t: string) => setToken(t),
+            "expired-callback": () => setToken(""),
+            "error-callback": () => setFailed(true),
+          });
+        })
+        .catch(() => setFailed(true));
+
+    // El script de Cloudflare se baja cuando el formulario se acerca a la pantalla (no al abrir la pagina): asi no
+    // compite con la portada al cargar. Con 600px de margen el widget alcanza a estar listo antes de llegar.
+    const el = containerRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer?.disconnect();
+            void mount();
+          }
+        },
+        { rootMargin: "600px 0px" },
+      );
+      observer.observe(el);
+    } else {
+      void mount();
+    }
     return () => {
       cancelled = true;
+      observer?.disconnect();
       if (widgetId.current) window.turnstile?.remove(widgetId.current);
       widgetId.current = null;
     };

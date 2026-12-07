@@ -1,11 +1,15 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
-/** Espera a que Turnstile (claves de prueba) entregue su token antes de enviar un formulario. */
+/**
+ * Espera a que Turnstile (claves de prueba) entregue su token antes de enviar un formulario. El widget se carga
+ * cuando el formulario se acerca a la pantalla, por eso primero se lleva a la vista.
+ */
 export async function waitForCaptcha(page: Page, scope = "form") {
-  await expect(page.locator(`${scope} input[name="captchaToken"]`).first()).not.toHaveValue("", {
-    timeout: 20_000,
-  });
+  const input = page.locator(`${scope} input[name="captchaToken"]`).first();
+  await input.waitFor({ state: "attached" });
+  await input.locator("xpath=..").scrollIntoViewIfNeeded();
+  await expect(input).not.toHaveValue("", { timeout: 20_000 });
 }
 
 export async function login(page: Page, email: string, password: string) {

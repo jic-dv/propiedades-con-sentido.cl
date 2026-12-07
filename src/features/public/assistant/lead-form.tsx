@@ -9,7 +9,7 @@ import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
 import Turnstile from "@/features/auth/components/turnstile";
 import { submitChatbotLeadAction } from "@/features/contact/chatbot-actions";
-import { CHATBOT_MESSAGE_MAX } from "@/features/contact/chatbot-schema";
+import { CHATBOT_MESSAGE_MAX } from "@/features/contact/chatbot-limits";
 import PhoneField from "@/shared/components/ui/phone-field";
 import type { FormState } from "@/shared/types/form-state";
 import type { LeadTopic } from "./engine";
@@ -33,7 +33,7 @@ function Submit({ whatsapp }: { whatsapp: boolean }) {
       disabled={pending}
       aria-busy={pending}
       className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-md transition-[filter] hover:brightness-110 disabled:opacity-70 ${
-        whatsapp ? "bg-[oklch(0.52_0.14_150)]" : "bg-brand-blue"
+        whatsapp ? "bg-[oklch(0.52_0.14_150)]" : "bg-brand-blue-text"
       }`}
     >
       {pending ? (
@@ -152,11 +152,19 @@ export default function ChatLeadForm({
           <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0" />
           <span>
             Acepto que registren mis datos para atender mi consulta, según los{" "}
-            <Link href="/terminos" className="text-brand-blue-text underline underline-offset-2">
+            <Link
+              href="/terminos"
+              title="Términos y condiciones"
+              className="text-brand-blue-text underline underline-offset-2"
+            >
               términos
             </Link>{" "}
             y la{" "}
-            <Link href="/privacidad" className="text-brand-blue-text underline underline-offset-2">
+            <Link
+              href="/privacidad"
+              title="Política de privacidad"
+              className="text-brand-blue-text underline underline-offset-2"
+            >
               política de privacidad
             </Link>
             .

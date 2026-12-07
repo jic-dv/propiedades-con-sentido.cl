@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { LuBadgeCheck, LuMail, LuMapPin } from "react-icons/lu";
 import { Reveal, RevealItem } from "@/features/public/motion/reveal";
 import { getSection } from "@/features/public/queries";
@@ -14,8 +13,6 @@ import { listPublicTeam } from "./queries";
  * interno (solo se ve en el CRM) y nunca se publica.
  */
 export default async function TeamSection() {
-  // Dinamica: quien entra o sale del equipo se ve en la siguiente visita, sin esperar a regenerar la pagina.
-  await connection();
   const [section, team] = await Promise.all([getSection("inicio", "team"), listPublicTeam()]);
   if (!section.visible || team.length === 0) return null;
   return (
@@ -57,6 +54,7 @@ export default async function TeamSection() {
                       <img
                         src={`${clientEnv.NEXT_PUBLIC_IMAGES_BASE_URL}/${m.photoKey}`}
                         alt={name}
+                        title={name}
                         width={800}
                         height={800}
                         loading="lazy"
@@ -102,6 +100,7 @@ export default async function TeamSection() {
                           <dd className="min-w-0 break-words">
                             <a
                               href={`mailto:${m.email}`}
+                              title={`Escribir a ${name}`}
                               className="underline-offset-4 hover:underline"
                             >
                               {m.email}

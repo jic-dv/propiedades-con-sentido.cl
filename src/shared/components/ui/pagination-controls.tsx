@@ -1,7 +1,7 @@
 "use client";
 
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
-import { pageWindow } from "@/shared/lib/list-params";
+import { pageWindow } from "@/shared/lib/pagination";
 import Listbox from "./listbox";
 
 const BTN =
@@ -81,7 +81,7 @@ export default function PaginationControls({
                   aria-current={n === current ? "page" : undefined}
                   aria-label={n === current ? undefined : `Ir a la página ${n}`}
                   onClick={() => onPage(n)}
-                  className={`${BTN} ${n === current ? "bg-brand-blue text-white" : "hover:bg-surface-2"}`}
+                  className={`${BTN} ${n === current ? "bg-brand-blue-text text-white" : "hover:bg-surface-2"}`}
                 >
                   {n}
                 </button>

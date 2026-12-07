@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { z } from "zod";
+import { fetchWithTimeout } from "@/lib/fetch-timeout";
 import type { Rates } from "@/features/properties/conversion";
 
 // Indicadores economicos del dia desde mindicador.cl (API publica y gratuita, datos del Banco Central).
@@ -22,7 +23,7 @@ export async function getIndicators(): Promise<Indicators | null> {
   "use cache";
   cacheLife("minutes");
   try {
-    const res = await fetch(API, { signal: AbortSignal.timeout(5000) });
+    const res = await fetchWithTimeout(API, 5000);
     if (!res.ok) return null;
     const data = schema.safeParse(await res.json());
     if (!data.success) return null;
