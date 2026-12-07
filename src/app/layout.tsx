@@ -30,6 +30,9 @@ const display = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
   style: ["normal", "italic"],
+  // Sin precarga: son ~120 KB (normal + cursiva) que en movil competian con la foto del hero (el LCP). El titulo
+  // se pinta al tiro con un respaldo de medidas ajustadas y cambia a Newsreader apenas llega, sin saltos.
+  preload: false,
 });
 
 export const metadata: Metadata = {
