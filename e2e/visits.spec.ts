@@ -38,8 +38,14 @@ test.describe("agenda de visitas", () => {
 
     // 2. Un cliente abre el calendario desde la ficha y reserva la primera hora libre.
     const openDialog = async () => {
-      await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
-      await page.getByRole("button", { name: "Agendar visita" }).click();
+      // La ficha es estatica: justo despues de otras pruebas que cambian la propiedad puede salir una version
+      // anterior (sin el boton). Se recarga hasta que llegue la vigente.
+      const book = page.getByRole("button", { name: "Agendar visita" });
+      await expect(async () => {
+        await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
+        await expect(book).toBeVisible({ timeout: 5_000 });
+      }).toPass({ timeout: 60_000, intervals: [1_000, 2_000, 3_000] });
+      await book.click();
       const dialog = page.getByRole("dialog", { name: "Agenda una visita" });
       await expect(dialog.getByRole("group", { name: "Horas" })).toBeVisible();
       return dialog;
