@@ -1,3 +1,5 @@
+"use client";
+
 import {
   LAND_TYPES,
   OPERATION_LABEL,
@@ -17,14 +19,15 @@ import {
   LuMaximize,
   LuTag,
 } from "react-icons/lu";
+import { useI18n } from "@/lib/i18n/client";
 import { TYPE_ICON } from "./explorer/icons";
 import CardCarousel from "./gallery/card-carousel";
 import { RevealItem } from "./motion/reveal";
 import type { PublicProperty } from "./queries";
 
 /** Monto sin moneda: la moneda va aparte (CLP, UF, USD) para que nunca quede ambigua. */
-function priceAmount(price: number, currency: Currency): string {
-  const n = price.toLocaleString("es-CL", { maximumFractionDigits: currency === "CLP" ? 0 : 2 });
+function priceAmount(price: number, currency: Currency, locale: string): string {
+  const n = price.toLocaleString(locale, { maximumFractionDigits: currency === "CLP" ? 0 : 2 });
   return currency === "CLP" ? `$ ${n}` : currency === "USD" ? `US$ ${n}` : n;
 }
 
@@ -39,9 +42,9 @@ function Chip({ icon, children }: { icon: React.ReactNode; children: React.React
   );
 }
 
-function published(iso: string | null): string | null {
+function published(iso: string | null, locale: string): string | null {
   if (!iso) return null;
-  return new Date(iso).toLocaleDateString("es-CL", {
+  return new Date(iso).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -58,6 +61,7 @@ export default function PropertyCard({
   layout?: "grid" | "list";
   delay?: number;
 }) {
+  const { t, path, numberLocale } = useI18n();
   const list = layout === "list";
   const TypeIcon = TYPE_ICON[p.type];
   const OpIcon = isRental(p.operation) ? LuKeyRound : LuTag;
@@ -65,12 +69,12 @@ export default function PropertyCard({
   const mainArea = LAND_TYPES.has(p.type)
     ? (p.land_area_m2 ?? p.built_area_m2)
     : (p.built_area_m2 ?? p.land_area_m2);
-  const date = published(p.published_at);
+  const date = published(p.published_at, numberLocale);
   const place = [p.commune, p.region?.replace(/^Regi[oó]n (de |del )?/i, "")]
     .filter(Boolean)
     .join(", ");
 
-  const href = `/propiedades/${p.slug}`;
+  const href = path(`/propiedades/${p.slug}`);
 
   return (
     <RevealItem
@@ -93,12 +97,12 @@ export default function PropertyCard({
               className={`from-surface-2 to-accent-soft flex ${list ? "aspect-[4/3] sm:aspect-square" : "aspect-[4/3]"} border-brand-blue flex-col items-center justify-center gap-2 rounded-[1.35rem] border-2 bg-gradient-to-br text-sm text-gray-600`}
             >
               <TypeIcon aria-hidden="true" className="size-8 opacity-50" />
-              Fotos pronto
+              {t("Fotos pronto")}
             </div>
           )}
           <span className="bg-brand-blue-text pointer-events-none absolute top-5 left-5 z-30 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white shadow-md">
             <OpIcon aria-hidden="true" className="size-3.5" />
-            {OPERATION_LABEL[p.operation]}
+            {t(OPERATION_LABEL[p.operation])}
           </span>
           {/* Precio sobre la imagen: siempre visible, con la moneda explicita (CLP, UF o USD). */}
           <span
@@ -106,9 +110,9 @@ export default function PropertyCard({
               list ? "top-14 left-4 sm:top-[3.6rem]" : "top-4 right-4"
             }`}
           >
-            <span className="sr-only">Precio:</span>
+            <span className="sr-only">{t("Precio:")}</span>
             <span className="font-display inline-flex items-center text-lg leading-none font-semibold tabular-nums sm:text-xl">
-              {priceAmount(p.price, p.currency)}
+              {priceAmount(p.price, p.currency, numberLocale)}
             </span>
             <span className="inline-flex items-center rounded-lg bg-black/20 px-1.5 py-1 text-xs leading-none font-bold tracking-wider">
               {p.currency}
@@ -116,7 +120,7 @@ export default function PropertyCard({
           </span>
           <span className="pointer-events-none absolute bottom-5 left-5 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-gray-800 shadow-sm backdrop-blur">
             <TypeIcon aria-hidden="true" className="size-4 text-gray-500" />
-            {TYPE_LABEL[p.type]}
+            {t(TYPE_LABEL[p.type])}
           </span>
         </div>
 
@@ -137,24 +141,30 @@ export default function PropertyCard({
               {place}
             </p>
           ) : null}
-          <ul className="flex flex-wrap gap-1.5" aria-label="Características principales">
+          <ul className="flex flex-wrap gap-1.5" aria-label={t("Características principales")}>
             {mainArea ? (
               <Chip icon={<LuMaximize className="size-3.5" />}>{formatArea(mainArea)}</Chip>
             ) : null}
             {p.bedrooms ? (
-              <Chip icon={<LuBedDouble className="size-3.5" />}>{p.bedrooms} dorm.</Chip>
+              <Chip icon={<LuBedDouble className="size-3.5" />}>
+                {p.bedrooms} {t("dorm.")}
+              </Chip>
             ) : null}
             {p.bathrooms ? (
               <Chip icon={<LuBath className="size-3.5" />}>
-                {p.bathrooms} {p.bathrooms === 1 ? "baño" : "baños"}
+                {p.bathrooms} {p.bathrooms === 1 ? t("baño") : t("baños")}
               </Chip>
             ) : null}
             {p.parking_spots ? (
-              <Chip icon={<LuCar className="size-3.5" />}>{p.parking_spots} est.</Chip>
+              <Chip icon={<LuCar className="size-3.5" />}>
+                {p.parking_spots} {t("est.")}
+              </Chip>
             ) : null}
           </ul>
           <div className="border-line mt-auto flex items-center justify-between gap-3 border-t pt-4">
-            <p className="text-sm text-gray-500">{date ? `Publicado el ${date}` : ""}</p>
+            <p className="text-sm text-gray-500">
+              {date ? t("Publicado el {date}", { date }) : ""}
+            </p>
             <span aria-hidden="true" className="flex items-center gap-2 text-sm font-medium">
               <span className="bg-brand-blue-text flex size-10 shrink-0 items-center justify-center rounded-full text-white shadow-md transition-transform duration-300 group-hover/card:rotate-45">
                 <LuArrowUpRight className="size-5" />

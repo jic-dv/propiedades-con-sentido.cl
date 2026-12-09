@@ -7,7 +7,7 @@ const LOGO_H = 330;
 
 /**
  * Logo oficial de Propiedades con Sentido, tal cual viene en el archivo (sin redibujar ni cambiar colores).
- * Debajo va la leyenda "Corredora boutique" entre dos lineas; con `tagline=""` se oculta.
+ * Las lineas son bordes (no fondos) para que tambien salgan al imprimir. Debajo va la leyenda "Corredora boutique" entre dos lineas; con `tagline=""` se oculta.
  */
 export default function BrandLogo({
   size = "sm",
@@ -40,11 +40,11 @@ export default function BrandLogo({
       />
       {tagline ? (
         <span className="mt-[2.083cqw] flex items-center gap-[3.125cqw]" aria-hidden="true">
-          <span className="bg-ink/30 h-px flex-1" />
+          <span className="border-ink/30 h-0 flex-1 border-t" />
           <span className="text-ink text-[3.6cqw] leading-none font-medium tracking-[0.16em] whitespace-nowrap uppercase">
             {tagline}
           </span>
-          <span className="bg-ink/30 h-px flex-1" />
+          <span className="border-ink/30 h-0 flex-1 border-t" />
         </span>
       ) : null}
     </span>

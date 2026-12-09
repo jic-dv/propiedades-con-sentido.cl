@@ -20,6 +20,7 @@ type ServicePageDefaults = {
   title: string;
   intro: string;
   includes: string[];
+  /** Entre cuatro y seis pasos. */
   steps: [string, string][];
 };
 
@@ -53,10 +54,11 @@ function servicePage(key: string, label: string, d: ServicePageDefaults): PageDe
       {
         key: "steps",
         label: "Cómo trabajamos",
-        description: "Cuatro pasos del proceso. El cuarto va con el fucsia de la marca.",
+        description:
+          "Hasta seis pasos del proceso; los que queden vacíos no se muestran. Cada punto toma un color del logo.",
         fields: [
           { key: "title", label: "Título", type: "text", max: 80 },
-          ...[1, 2, 3, 4].flatMap((n) => [
+          ...[1, 2, 3, 4, 5, 6].flatMap((n) => [
             { key: `s${n}_title`, label: `Paso ${n}: título`, type: "text" as const, max: 60 },
             { key: `s${n}_text`, label: `Paso ${n}: texto`, type: "textarea" as const, max: 220 },
           ]),
@@ -71,6 +73,10 @@ function servicePage(key: string, label: string, d: ServicePageDefaults): PageDe
           s3_text: d.steps[2]![1],
           s4_title: d.steps[3]![0],
           s4_text: d.steps[3]![1],
+          s5_title: d.steps[4]?.[0] ?? "",
+          s5_text: d.steps[4]?.[1] ?? "",
+          s6_title: d.steps[5]?.[0] ?? "",
+          s6_text: d.steps[5]?.[1] ?? "",
         },
       },
     ],
@@ -163,11 +169,12 @@ export const CMS_PAGES: PageDef[] = [
       {
         key: "services",
         label: "Servicios",
-        description: "Qué hace la corredora: cinco servicios con un texto corto cada uno.",
+        description:
+          "Qué hace la corredora: hasta ocho servicios con un texto corto cada uno; los que queden vacíos no se muestran.",
         fields: [
           { key: "title", label: "Título", type: "text", max: 120 },
           { key: "intro", label: "Introducción", type: "textarea", max: 300 },
-          ...[1, 2, 3, 4, 5].flatMap((n) => [
+          ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => [
             { key: `s${n}_title`, label: `Servicio ${n}: título`, type: "text" as const, max: 60 },
             {
               key: `s${n}_text`,
@@ -191,6 +198,15 @@ export const CMS_PAGES: PageDef[] = [
           s4_text: "Te orientamos para que tomes decisiones de inversión informadas.",
           s5_title: "Acompañamiento en operaciones inmobiliarias",
           s5_text: "Estamos contigo antes, durante y después de la firma.",
+          s6_title: "Aseo profundo",
+          s6_text:
+            "Nos preocupamos de que tu propiedad quede impecable, ya sea para venderla o al terminar un arriendo.",
+          s7_title: "Pintura y renovación de espacios",
+          s7_text:
+            "Cuando un arrendatario se va, dejamos la propiedad lista para entregarla en perfectas condiciones.",
+          s8_title: "Remodelación",
+          s8_text:
+            "Remodelamos casas, departamentos, oficinas y locales comerciales para que ganen valor.",
         },
       },
       {
@@ -206,7 +222,7 @@ export const CMS_PAGES: PageDef[] = [
         defaults: {
           title: "Una marca boutique. Un equipo que te acompaña.",
           name: "Marcela Espinoza",
-          role: "Directora de Propiedades Con Sentido",
+          role: "Directorio ejecutivo - Corredora Boutique de Propiedades con Sentido",
           body: "Más de 13 años de experiencia en corretaje inmobiliario.\n\nSomos una corredora boutique con atención personalizada, experiencia y un equipo de asesores que te acompaña para que recibas información clara y tomes buenas decisiones.",
         },
       },
@@ -336,7 +352,7 @@ export const CMS_PAGES: PageDef[] = [
           form_title: "Escríbenos",
           form_text: "Completa el formulario y te contactamos a la brevedad.",
           title: "Conversemos",
-          body: "Cuéntanos qué necesitas: vender, arrendar, encontrar tu próxima propiedad o invertir. Te responderemos a la brevedad.",
+          body: "Cuéntanos qué necesitas: vender, arrendar, encontrar tu próxima propiedad o invertir.",
           email: "contacto@propiedadesconsentido.cl",
           email_cc: "propiedadesconsentido@gmail.com",
           phone: "+56 9 4227 6410",
@@ -420,6 +436,11 @@ export const CMS_PAGES: PageDef[] = [
       [
         "Relación duradera",
         "Al terminar el contrato seguimos contigo: renovación, nuevo arrendatario o lo que tu propiedad necesite.",
+      ],
+      ["Aseo profundo", "Nos preocupamos de que tu propiedad quede impecable."],
+      [
+        "Pintura y renovación de espacios",
+        "Cuando un arrendatario se va, la dejamos lista para entregarla en perfectas condiciones.",
       ],
     ],
   }),

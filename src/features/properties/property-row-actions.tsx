@@ -3,7 +3,9 @@
 import { useState } from "react";
 import {
   LuCamera,
+  LuClipboardCheck,
   LuFileDown,
+  LuHistory,
   LuMail,
   LuPencil,
   LuPhone,
@@ -13,13 +15,13 @@ import {
 } from "react-icons/lu";
 import SubmitButton from "@/features/auth/components/submit-button";
 import ActionForm from "@/shared/components/ui/action-form";
-import { ActionButton, ActionLink } from "@/shared/components/ui/action-icon";
+import ActionMenu from "@/shared/components/ui/action-menu";
 import Modal from "@/shared/components/ui/modal";
 import { deletePropertyAction } from "./actions";
 
 export type OwnerInfo = { name: string; email: string | null; phone: string | null };
 
-/** Acciones de una propiedad en la tabla: actualizar, subir fotos, ficha, ejecutivo dueño y eliminar. */
+/** Acciones de una propiedad en un solo menú: actualizar, fotos, ficha, órdenes de visita, ejecutivo dueño y eliminar. */
 export default function PropertyRowActions({
   id,
   title,
@@ -32,25 +34,39 @@ export default function PropertyRowActions({
   const [dialog, setDialog] = useState<"owner" | "delete" | null>(null);
   const close = () => setDialog(null);
   return (
-    <div className="flex items-center gap-0.5">
-      <ActionLink href={`/panel/propiedades/${id}`} label="Actualizar" icon={LuPencil} />
-      <ActionLink href={`/panel/propiedades/${id}?tab=fotos`} label="Subir fotos" icon={LuCamera} />
-      <ActionLink
-        href={`/panel/propiedades/${id}/ficha?imprimir=1`}
-        label="Descargar ficha"
-        icon={LuFileDown}
-        target="_blank"
-      />
-      <ActionButton
-        label="Detalles del ejecutivo"
-        icon={LuUserRound}
-        onClick={() => setDialog("owner")}
-      />
-      <ActionButton
-        label="Eliminar"
-        icon={LuTrash2}
-        tone="danger"
-        onClick={() => setDialog("delete")}
+    <div className="flex items-center">
+      <ActionMenu
+        items={[
+          { label: "Actualizar", icon: LuPencil, href: `/panel/propiedades/${id}` },
+          { label: "Subir fotos", icon: LuCamera, href: `/panel/propiedades/${id}?tab=fotos` },
+          {
+            label: "Descargar ficha",
+            icon: LuFileDown,
+            href: `/panel/propiedades/${id}/ficha?imprimir=1`,
+            target: "_blank",
+          },
+          {
+            label: "Generar orden de visita",
+            icon: LuClipboardCheck,
+            href: `/panel/propiedades/${id}/orden-visita`,
+          },
+          {
+            label: "Historial de órdenes de visita",
+            icon: LuHistory,
+            href: `/panel/propiedades/${id}/ordenes-visita`,
+          },
+          {
+            label: "Detalles del ejecutivo",
+            icon: LuUserRound,
+            onSelect: () => setDialog("owner"),
+          },
+          {
+            label: "Eliminar",
+            icon: LuTrash2,
+            tone: "danger",
+            onSelect: () => setDialog("delete"),
+          },
+        ]}
       />
 
       <Modal

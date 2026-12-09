@@ -5,12 +5,14 @@ import { NAV_ITEMS } from "@/features/panel/nav";
 import Indicators from "@/features/indicators/indicators";
 import TopBar from "@/features/panel/top-bar";
 import Sidebar from "@/features/panel/sidebar";
+import PanelThemeScope from "@/features/panel/theme-scope";
 import SidebarThemePicker from "@/features/panel/sidebar-theme-picker";
 import { SIDEBAR_COOKIE, parseSidebarTheme } from "@/features/panel/sidebar-theme";
 import { cookies } from "next/headers";
 import { countNewRequests } from "@/features/requests/queries";
 import { countUnreadVisits } from "@/features/visits/queries";
 import { can, requireActiveUser } from "@/lib/auth/dal";
+import InstallBanner from "@/features/panel/install-banner";
 import AutoRefresh from "@/features/panel/auto-refresh";
 import FlashToast from "@/shared/components/ui/flash-toast";
 
@@ -39,47 +41,53 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const name = `${user.firstName} ${user.lastName}`.trim();
 
   return (
-    <div className="flex min-h-screen flex-col bg-white lg:flex-row print:bg-white">
-      <Suspense>
-        <FlashToast />
-      </Suspense>
-      <AutoRefresh pending={newRequests + newVisits} />
-      <MobileNav
-        items={items}
-        name={name}
-        role={user.role.name}
-        firstName={user.firstName}
-        lastName={user.lastName}
-        avatarKey={user.avatarKey}
-        initialTheme={theme}
-      />
-      <Sidebar
-        items={items}
-        name={name}
-        role={user.role.name}
-        firstName={user.firstName}
-        lastName={user.lastName}
-        avatarKey={user.avatarKey}
-        initialTheme={theme}
-      />
-      <SidebarThemePicker initial={theme} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
+    <div className="flex min-h-screen flex-col bg-white print:bg-white">
+      <InstallBanner />
+      <PanelThemeScope
+        initial={theme}
+        className="flex flex-1 flex-col bg-white lg:flex-row print:bg-white"
+      >
+        <Suspense>
+          <FlashToast />
+        </Suspense>
+        <AutoRefresh pending={newRequests + newVisits} />
+        <MobileNav
+          items={items}
           name={name}
           role={user.role.name}
           firstName={user.firstName}
           lastName={user.lastName}
           avatarKey={user.avatarKey}
-          indicators={
-            <Suspense fallback={null}>
-              <Indicators />
-            </Suspense>
-          }
+          initialTheme={theme}
         />
-        <main className="mx-auto w-full max-w-6xl flex-1 animate-[auth-in_0.5s_cubic-bezier(0.22,1,0.36,1)_both] px-4 py-6 lg:px-8 lg:py-10 print:max-w-none print:animate-none print:p-0">
-          {children}
-        </main>
-      </div>
+        <Sidebar
+          items={items}
+          name={name}
+          role={user.role.name}
+          firstName={user.firstName}
+          lastName={user.lastName}
+          avatarKey={user.avatarKey}
+          initialTheme={theme}
+        />
+        <SidebarThemePicker initial={theme} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar
+            name={name}
+            role={user.role.name}
+            firstName={user.firstName}
+            lastName={user.lastName}
+            avatarKey={user.avatarKey}
+            indicators={
+              <Suspense fallback={null}>
+                <Indicators />
+              </Suspense>
+            }
+          />
+          <main className="mx-auto w-full max-w-6xl flex-1 animate-[auth-in_0.5s_cubic-bezier(0.22,1,0.36,1)_both] px-4 py-6 lg:px-8 lg:py-10 print:max-w-none print:animate-none print:p-0">
+            {children}
+          </main>
+        </div>
+      </PanelThemeScope>
     </div>
   );
 }

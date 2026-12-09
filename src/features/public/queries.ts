@@ -98,6 +98,7 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
     .eq("status", "publicada")
     .is("deleted_at", null)
     .order("position", { referencedTable: "images", ascending: true })
+    .order("highlighted", { ascending: false })
     .order("published_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(PUBLIC_LISTING_LIMIT);
@@ -135,6 +136,8 @@ export type PublicPropertyDetail = Omit<PublicProperty, "images" | "highlighted"
   common_expenses_currency: Currency;
   /** Con exclusividad: se destaca en la ficha. */
   exclusive: boolean;
+  /** Espacio apto como cowork (trabajo compartido). */
+  cowork: boolean;
   /** Filas de detalle publicas ("Etiqueta", "valor"), sin datos internos del corredor. */
   details: [string, string][];
   /** Unidad elegida para las superficies principales. */
@@ -171,7 +174,7 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
   const { data: p } = await db
     .from("properties")
     .select(
-      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses, common_expenses_currency, exclusive, owner_id, published_at, created_at, updated_at, features, attributes, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
+      "id, slug, title, description, operation, type, price, currency, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, common_expenses, common_expenses_currency, exclusive, cowork, owner_id, published_at, created_at, updated_at, features, attributes, commune:communes(name, region:regions(name)), property_images(id, storage_key, width, height, position)",
     )
     .eq("slug", slug)
     .eq("status", "publicada")
@@ -229,6 +232,7 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     common_expenses: p.common_expenses === null ? null : Number(p.common_expenses),
     common_expenses_currency: p.common_expenses_currency,
     exclusive: p.exclusive,
+    cowork: p.cowork,
     details: extra
       ? detailRows({
           built_area_m2: p.built_area_m2,

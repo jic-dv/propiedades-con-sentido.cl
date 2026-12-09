@@ -2,6 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n/client";
 
 export type MapCard = {
   title: string;
@@ -83,6 +84,7 @@ export default function PropertyMap({
   lng: number;
   card: MapCard;
 }) {
+  const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
 
@@ -139,7 +141,7 @@ export default function PropertyMap({
     <div
       ref={box}
       role="region"
-      aria-label={`Mapa con la ubicación de ${card.title}`}
+      aria-label={t("Mapa con la ubicación de {title}", { title: card.title })}
       className="border-line bg-surface-2 relative z-0 h-[22rem] overflow-hidden rounded-3xl border sm:h-[26rem]"
     />
   );

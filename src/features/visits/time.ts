@@ -72,9 +72,9 @@ export function weekdayOf(key: string): number {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
-export function dayLabel(key: string, style: "short" | "long" = "short"): string {
+export function dayLabel(key: string, style: "short" | "long" = "short", locale = "es-CL"): string {
   const [y, m, d] = key.split("-").map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat("es-CL", {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",
     weekday: style === "long" ? "long" : "short",
     day: "numeric",
@@ -82,9 +82,25 @@ export function dayLabel(key: string, style: "short" | "long" = "short"): string
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-export function fullWhen(iso: string): string {
+/** Dia de la semana, numero y mes por separado (el orden de la fecha varia segun el idioma). */
+export function dayParts(
+  key: string,
+  locale = "es-CL",
+): { weekday: string; day: string; month: string } {
+  const [y, m, d] = key.split("-").map(Number) as [number, number, number];
+  const parts = new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).formatToParts(new Date(Date.UTC(y, m - 1, d)));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value.replace(".", "") ?? "";
+  return { weekday: get("weekday"), day: get("day"), month: get("month") };
+}
+
+export function fullWhen(iso: string, locale = "es-CL"): string {
   const at = new Date(iso);
-  return `${dayLabel(chileDateKey(at), "long")}, ${chileTime(at)} h`;
+  return `${dayLabel(chileDateKey(at), "long", locale)}, ${chileTime(at)} h`;
 }
 
 const toMinutes = (t: string) => {

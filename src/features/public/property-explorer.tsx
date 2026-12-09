@@ -49,6 +49,7 @@ import { inputClass } from "@/shared/components/ui/input-class";
 import Listbox from "@/shared/components/ui/listbox";
 import PaginationControls from "@/shared/components/ui/pagination-controls";
 import Segmented from "@/shared/components/ui/segmented";
+import { useI18n } from "@/lib/i18n/client";
 import { Reveal } from "./motion/reveal";
 import PropertyCard from "./property-card";
 import type { PublicProperty } from "./queries";
@@ -118,6 +119,7 @@ function Pills({
   value?: number;
   onChange: (v?: number) => void;
 }) {
+  const { t } = useI18n();
   return (
     <div role="group" aria-label={label} className="grid grid-cols-5 gap-1.5">
       {[undefined, 1, 2, 3, 4].map((n) => {
@@ -134,7 +136,7 @@ function Pills({
                 : "border-line text-ink hover:border-brand-blue/40 bg-white"
             }`}
           >
-            {n === undefined ? "Todo" : `${n}+`}
+            {n === undefined ? t("Todo") : `${n}+`}
           </button>
         );
       })}
@@ -209,11 +211,12 @@ function Range({
   /** Decimales permitidos al escribir (UF y hectareas admiten 2). */
   decimals?: number;
 }) {
+  const { t } = useI18n();
   return (
     <div className="grid grid-cols-2 gap-2">
       <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor={`${idPrefix}-min`} className="text-muted text-xs">
-          Desde ({suffix})
+          {t("Desde")} ({suffix})
         </label>
         <NumberField
           id={`${idPrefix}-min`}
@@ -225,7 +228,7 @@ function Range({
       </div>
       <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor={`${idPrefix}-max`} className="text-muted text-xs">
-          Hasta ({suffix})
+          {t("Hasta")} ({suffix})
         </label>
         <NumberField
           id={`${idPrefix}-max`}
@@ -240,6 +243,7 @@ function Range({
 }
 
 export default function PropertyExplorer({ properties }: { properties: PublicProperty[] }) {
+  const { t, numberLocale } = useI18n();
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [paging, setPaging] = useState({ key: "", page: 1, size: DEFAULT_PAGE });
@@ -278,7 +282,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
   );
 
   // Opciones disponibles segun lo publicado (no se ofrece filtrar por algo que no existe).
-  const typesAvailable = propertyTypes.filter((t) => properties.some((p) => p.type === t));
+  const typesAvailable = propertyTypes.filter((ty) => properties.some((p) => p.type === ty));
   const zones = useMemo(() => {
     const byRegion = new Map<string, Set<string>>();
     for (const p of properties) {
@@ -296,9 +300,9 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
     return [...all.keys()].sort(
       (a, b) =>
         (featureCounts.get(b) ?? 0) - (featureCounts.get(a) ?? 0) ||
-        FEATURE_LABEL[a].localeCompare(FEATURE_LABEL[b], "es"),
+        t(FEATURE_LABEL[a]).localeCompare(t(FEATURE_LABEL[b]), numberLocale),
     );
-  }, [properties, featureCounts]);
+  }, [properties, featureCounts, t, numberLocale]);
   const featuresShown = allFeatures
     ? featuresAvailable
     : featuresAvailable.slice(0, FEATURES_PREVIEW);
@@ -325,7 +329,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
   const ha = landUnit === "ha";
   const toLandUi = (m2?: number) => (m2 === undefined ? undefined : ha ? m2 / 10_000 : m2);
   const fromLandUi = (v?: number) => (v === undefined ? undefined : ha ? v * 10_000 : v);
-  const priceLabel = (v: number) => formatPrice(v, filters.currency);
+  const priceLabel = (v: number) => formatPrice(v, filters.currency, numberLocale);
 
   // Filtros aplicados como fichas que se quitan de a una.
   const applied: { label: string; clear: () => void }[] = [];
@@ -333,18 +337,18 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
     applied.push({ label: `"${filters.q.trim()}"`, clear: () => update({ q: "" }) });
   if (filters.operation)
     applied.push({
-      label: OPERATION_LABEL[filters.operation],
+      label: t(OPERATION_LABEL[filters.operation]),
       clear: () => update({ operation: undefined }),
     });
   if (filters.type)
-    applied.push({ label: TYPE_LABEL[filters.type], clear: () => update({ type: undefined }) });
+    applied.push({ label: t(TYPE_LABEL[filters.type]), clear: () => update({ type: undefined }) });
   if (filters.commune)
     applied.push({ label: filters.commune, clear: () => update({ commune: undefined }) });
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined)
     applied.push({
       label: [
-        filters.minPrice !== undefined ? `desde ${priceLabel(filters.minPrice)}` : "",
-        filters.maxPrice !== undefined ? `hasta ${priceLabel(filters.maxPrice)}` : "",
+        filters.minPrice !== undefined ? `${t("desde")} ${priceLabel(filters.minPrice)}` : "",
+        filters.maxPrice !== undefined ? `${t("hasta")} ${priceLabel(filters.maxPrice)}` : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -357,22 +361,22 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
   ] as const) {
     const v = filters[k];
     if (v !== undefined)
-      applied.push({ label: `${v}+ ${label}`, clear: () => update({ [k]: undefined }) });
+      applied.push({ label: `${v}+ ${t(label)}`, clear: () => update({ [k]: undefined }) });
   }
   if (filters.builtMin !== undefined || filters.builtMax !== undefined)
     applied.push({
-      label: `Construida ${filters.builtMin ?? 0}-${filters.builtMax ?? "..."} m²`,
+      label: `${t("Construida")} ${filters.builtMin ?? 0}-${filters.builtMax ?? "..."} m²`,
       clear: () => update({ builtMin: undefined, builtMax: undefined }),
     });
   if (filters.landMin !== undefined || filters.landMax !== undefined)
     applied.push({
-      label: `Terreno ${filters.landMin !== undefined ? formatArea(filters.landMin) : "0"} - ${
+      label: `${t("Terreno")} ${filters.landMin !== undefined ? formatArea(filters.landMin) : "0"} - ${
         filters.landMax !== undefined ? formatArea(filters.landMax) : "..."
       }`,
       clear: () => update({ landMin: undefined, landMax: undefined }),
     });
   for (const k of filters.features)
-    applied.push({ label: FEATURE_LABEL[k], clear: () => toggleFeature(k) });
+    applied.push({ label: t(FEATURE_LABEL[k]), clear: () => toggleFeature(k) });
 
   return (
     <div className="flex flex-col gap-8">
@@ -381,15 +385,17 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
         <div className="border-line shadow-card relative flex flex-col gap-5 rounded-[2rem] border bg-white p-5 sm:p-7">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
             <div className="lg:w-56 lg:shrink-0">
-              <p className="font-display text-ink text-2xl leading-tight">Busca tu propiedad</p>
+              <p className="font-display text-ink text-2xl leading-tight">
+                {t("Busca tu propiedad")}
+              </p>
               <p className="text-muted text-sm" aria-live="polite">
                 <span className="text-ink font-semibold tabular-nums">{results.length}</span>{" "}
-                {results.length === 1 ? "propiedad encontrada" : "propiedades encontradas"}
+                {results.length === 1 ? t("propiedad encontrada") : t("propiedades encontradas")}
               </p>
             </div>
             <div className="relative flex-1">
               <label htmlFor="buscar-propiedades" className="sr-only">
-                Buscar propiedades
+                {t("Buscar propiedades")}
               </label>
               <LuSearch
                 aria-hidden="true"
@@ -400,14 +406,14 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 type="search"
                 value={filters.q}
                 onChange={(e) => update({ q: e.target.value.slice(0, 120) })}
-                placeholder="Comuna, piscina, 3 dormitorios..."
+                placeholder={t("Comuna, piscina, 3 dormitorios...")}
                 autoComplete="off"
                 className={`${inputClass} bg-surface/60 min-h-12 rounded-full! pr-4 pl-12 text-sm focus:bg-white`}
               />
             </div>
             <div
               role="group"
-              aria-label="Vista"
+              aria-label={t("Vista")}
               className="border-line bg-surface flex w-fit rounded-full border p-1"
             >
               {(
@@ -428,19 +434,19 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   }`}
                 >
                   <Icon aria-hidden="true" className="icon-hover size-4" />
-                  {label}
+                  {t(label)}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div role="group" aria-label="Operación" className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("Operación")} className="flex flex-wrap gap-2">
               <Chip
                 active={!filters.operation}
                 onClick={() => update({ operation: undefined })}
                 icon={LuSparkles}
-                label="Todas"
+                label={t("Todas")}
                 count={[...opCounts.values()].reduce((a, b) => a + b, 0)}
               />
               {operations.map((op) => (
@@ -448,7 +454,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   key={op}
                   active={filters.operation === op}
                   onClick={() => update({ operation: filters.operation === op ? undefined : op })}
-                  label={OPERATION_LABEL[op]}
+                  label={t(OPERATION_LABEL[op])}
                   count={opCounts.get(op) ?? 0}
                 />
               ))}
@@ -456,14 +462,14 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
             {/* En pantallas medianas y pequenas: una fila por selector, cada uno al 100 %. */}
             <div className="grid grid-cols-1 gap-2 md:flex">
               <Listbox
-                label="Zona"
+                label={t("Zona")}
                 icon={LuMapPin}
                 value={filters.commune ?? ""}
                 onChange={(v) => update({ commune: v || undefined })}
                 align="right"
                 className="w-full min-w-0 md:w-56"
                 options={[
-                  { value: "", label: "Todas las zonas", short: "Todas" },
+                  { value: "", label: t("Todas las zonas"), short: t("Todas") },
                   ...zones.flatMap(([region, communes]) =>
                     communes.map((c) => ({
                       value: c,
@@ -475,13 +481,16 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 ]}
               />
               <Listbox
-                label="Ordenar por"
+                label={t("Ordenar por")}
                 icon={LuArrowDownUp}
                 value={filters.sort}
                 onChange={(v) => update({ sort: v as Sort })}
                 align="right"
                 className="w-full min-w-0 md:w-56"
-                options={(Object.keys(SORTS) as Sort[]).map((s) => ({ value: s, label: SORTS[s] }))}
+                options={(Object.keys(SORTS) as Sort[]).map((s) => ({
+                  value: s,
+                  label: t(SORTS[s]),
+                }))}
               />
             </div>
           </div>
@@ -489,23 +498,23 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
           {typesAvailable.length > 1 ? (
             <div
               role="group"
-              aria-label="Tipo de propiedad"
+              aria-label={t("Tipo de propiedad")}
               className="border-line flex flex-wrap gap-2 border-t pt-5"
             >
               <Chip
                 active={!filters.type}
                 onClick={() => update({ type: undefined })}
                 icon={LuLayoutGrid}
-                label="Todos"
+                label={t("Todos")}
               />
-              {typesAvailable.map((t) => (
+              {typesAvailable.map((ty) => (
                 <Chip
-                  key={t}
-                  active={filters.type === t}
-                  onClick={() => update({ type: filters.type === t ? undefined : t })}
-                  icon={TYPE_ICON[t]}
-                  label={TYPE_LABEL[t]}
-                  count={typeCounts.get(t) ?? 0}
+                  key={ty}
+                  active={filters.type === ty}
+                  onClick={() => update({ type: filters.type === ty ? undefined : ty })}
+                  icon={TYPE_ICON[ty]}
+                  label={t(TYPE_LABEL[ty])}
+                  count={typeCounts.get(ty) ?? 0}
                 />
               ))}
             </div>
@@ -524,7 +533,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
             className="border-line text-ink shadow-card inline-flex min-h-12 items-center justify-center gap-2 rounded-full border bg-white px-5 text-sm font-medium lg:hidden"
           >
             <LuSlidersHorizontal aria-hidden="true" className="size-4" />
-            {mobileOpen ? "Ocultar filtros avanzados" : "Filtros avanzados"}
+            {mobileOpen ? t("Ocultar filtros avanzados") : t("Filtros avanzados")}
             {count > 0 ? (
               <span className="bg-accent flex size-5 items-center justify-center rounded-full text-xs font-semibold text-white">
                 {count}
@@ -533,7 +542,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
           </button>
           <aside
             id={sidebarId}
-            aria-label="Filtros avanzados"
+            aria-label={t("Filtros avanzados")}
             className={`border-line shadow-card w-full min-w-0 flex-col self-start rounded-[1.75rem] border bg-white lg:flex ${
               mobileOpen ? "flex" : "hidden"
             }`}
@@ -544,7 +553,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   aria-hidden="true"
                   className="icon-hover text-brand-blue-text size-4"
                 />
-                Filtros avanzados
+                {t("Filtros avanzados")}
               </p>
               {count > 0 ? (
                 <button
@@ -552,36 +561,36 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   onClick={reset}
                   className="text-brand-blue-text min-h-8 text-xs font-medium underline-offset-4 hover:underline"
                 >
-                  Limpiar
+                  {t("Limpiar")}
                 </button>
               ) : null}
             </div>
             <div className="px-5 pb-2">
-              <Group icon={LuBedDouble} title="Dormitorios" open>
+              <Group icon={LuBedDouble} title={t("Dormitorios")} open>
                 <Pills
-                  label="Dormitorios"
+                  label={t("Dormitorios")}
                   value={filters.bedrooms}
                   onChange={(v) => update({ bedrooms: v })}
                 />
               </Group>
-              <Group icon={LuBath} title="Baños" open>
+              <Group icon={LuBath} title={t("Baños")} open>
                 <Pills
-                  label="Baños"
+                  label={t("Baños")}
                   value={filters.bathrooms}
                   onChange={(v) => update({ bathrooms: v })}
                 />
               </Group>
-              <Group icon={LuCar} title="Estacionamientos">
+              <Group icon={LuCar} title={t("Estacionamientos")}>
                 <Pills
-                  label="Estacionamientos"
+                  label={t("Estacionamientos")}
                   value={filters.parking}
                   onChange={(v) => update({ parking: v })}
                 />
               </Group>
-              <Group icon={LuCoins} title="Precio">
+              <Group icon={LuCoins} title={t("Precio")}>
                 <div className="flex flex-col gap-2">
                   <Segmented
-                    label="Moneda"
+                    label={t("Moneda")}
                     value={filters.currency}
                     onChange={(c) => update({ currency: c })}
                     options={currencies.map((c) => ({ value: c, label: c }))}
@@ -596,7 +605,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   />
                 </div>
               </Group>
-              <Group icon={LuHouse} title="Superficie construida">
+              <Group icon={LuHouse} title={t("Superficie construida")}>
                 <Range
                   idPrefix="f-construida"
                   min={filters.builtMin}
@@ -605,15 +614,15 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   onChange={(builtMin, builtMax) => update({ builtMin, builtMax })}
                 />
               </Group>
-              <Group icon={LuMaximize} title="Superficie de terreno">
+              <Group icon={LuMaximize} title={t("Superficie de terreno")}>
                 <div className="flex flex-col gap-2">
                   <Segmented
-                    label="Unidad de superficie"
+                    label={t("Unidad de superficie")}
                     value={landUnit}
                     onChange={setLandUnit}
                     options={[
                       { value: "m2", label: "m²" },
-                      { value: "ha", label: "Hectáreas" },
+                      { value: "ha", label: t("Hectáreas") },
                     ]}
                   />
                   <Range
@@ -627,7 +636,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                 </div>
               </Group>
               {featuresAvailable.length ? (
-                <Group icon={LuTrees} title="Características" open>
+                <Group icon={LuTrees} title={t("Características")} open>
                   <ul className="flex flex-col gap-0.5">
                     {featuresShown.map((k) => {
                       const Icon = FEATURE_ICON[k] ?? FEATURE_FALLBACK_ICON;
@@ -645,7 +654,7 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                               aria-hidden="true"
                               className="icon-hover text-brand-blue-text size-4"
                             />
-                            <span className="text-ink flex-1">{FEATURE_LABEL[k]}</span>
+                            <span className="text-ink flex-1">{t(FEATURE_LABEL[k])}</span>
                             <span className="text-muted text-xs tabular-nums">{n}</span>
                           </label>
                         </li>
@@ -659,8 +668,8 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                       className="text-brand-blue-text mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-medium"
                     >
                       {allFeatures
-                        ? "Ver menos"
-                        : `Ver ${featuresAvailable.length - FEATURES_PREVIEW} más`}
+                        ? t("Ver menos")
+                        : t("Ver {n} más", { n: featuresAvailable.length - FEATURES_PREVIEW })}
                       <LuChevronDown
                         aria-hidden="true"
                         className={`size-4 transition-transform ${allFeatures ? "rotate-180" : ""}`}
@@ -678,13 +687,13 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
           <div className="flex min-h-10 flex-wrap items-center gap-2">
             {applied.length ? (
               <>
-                <ul className="flex flex-wrap gap-2" aria-label="Filtros aplicados">
+                <ul className="flex flex-wrap gap-2" aria-label={t("Filtros aplicados")}>
                   {applied.map((a) => (
                     <li key={a.label}>
                       <button
                         type="button"
                         onClick={a.clear}
-                        aria-label={`Quitar filtro ${a.label}`}
+                        aria-label={t("Quitar filtro {label}", { label: a.label })}
                         className="bg-accent-soft text-ink hover:bg-accent inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors hover:text-white"
                       >
                         {a.label}
@@ -699,27 +708,31 @@ export default function PropertyExplorer({ properties }: { properties: PublicPro
                   className="text-ink hover:text-brand-blue-text inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-medium"
                 >
                   <LuRotateCcw aria-hidden="true" className="size-3.5" />
-                  Limpiar todo
+                  {t("Limpiar todo")}
                 </button>
               </>
             ) : (
-              <p className="text-muted text-sm">Sin filtros aplicados</p>
+              <p className="text-muted text-sm">{t("Sin filtros aplicados")}</p>
             )}
           </div>
 
           {results.length === 0 ? (
             <div className="border-line flex flex-col items-center gap-3 rounded-[1.75rem] border border-dashed bg-white/60 p-12 text-center">
               <LuSearchX aria-hidden="true" className="text-muted size-8" />
-              <p className="text-ink font-medium">No encontramos propiedades con esos filtros.</p>
+              <p className="text-ink font-medium">
+                {t("No encontramos propiedades con esos filtros.")}
+              </p>
               <p className="text-muted max-w-sm text-sm">
-                Prueba quitando alguno o escríbenos: muchas propiedades llegan antes de publicarse.
+                {t(
+                  "Prueba quitando alguno o escríbenos: muchas propiedades llegan antes de publicarse.",
+                )}
               </p>
               <button
                 type="button"
                 onClick={reset}
                 className="text-brand-blue-text min-h-11 text-sm font-medium underline-offset-4 hover:underline"
               >
-                Ver todas las propiedades
+                {t("Ver todas las propiedades")}
               </button>
             </div>
           ) : (

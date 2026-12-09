@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import type { IconType } from "react-icons";
 import { LuArrowUpRight, LuHouse, LuMessageCircle, LuSparkles, LuUsers } from "react-icons/lu";
+import { useI18n } from "@/lib/i18n/client";
 import BrandLogo, { BrandMark } from "./brand-logo";
+import LanguageSwitcher, { LanguageInline } from "./language-switcher";
 
 export const NAV: {
   href: string;
@@ -93,6 +95,7 @@ export default function SiteHeader({
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const { t, path } = useI18n();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -161,23 +164,23 @@ export default function SiteHeader({
       >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link
-            href="/"
-            title="Propiedades con Sentido, inicio"
+            href={path("/")}
+            title={t("Propiedades con Sentido, inicio")}
             onClick={() => setOpen(false)}
             className="inline-flex min-h-11 items-center"
           >
             <BrandLogo />
           </Link>
 
-          <nav aria-label="Principal" className="hidden lg:block">
+          <nav aria-label={t("Principal")} className="hidden lg:block">
             <ul className="border-line/80 shadow-card flex items-center gap-1 rounded-full border bg-white/80 p-1.5 backdrop-blur">
               {NAV.map(({ href, label, icon: Icon, tint }) => {
                 const current = active === href;
                 return (
                   <li key={href}>
                     <Link
-                      href={href}
-                      title={label}
+                      href={path(href)}
+                      title={t(label)}
                       aria-current={current ? "location" : undefined}
                       className={`group inline-flex min-h-10 items-center gap-2 rounded-full py-1 pr-4 pl-1.5 text-base font-medium transition-all duration-300 ${
                         current
@@ -194,7 +197,7 @@ export default function SiteHeader({
                       >
                         <Icon aria-hidden="true" className="icon-hover size-4" />
                       </span>
-                      {label}
+                      {t(label)}
                     </Link>
                   </li>
                 );
@@ -203,23 +206,26 @@ export default function SiteHeader({
           </nav>
 
           <div className="flex items-center gap-2">
+            <div className="hidden lg:block">
+              <LanguageSwitcher />
+            </div>
             <div className="hidden lg:block">{account}</div>
             <Link
-              href="/#contacto"
-              title="Contáctanos"
+              href={path("/#contacto")}
+              title={t("Contáctanos")}
               aria-current={contactActive ? "location" : undefined}
               className="bg-brand-blue-text group hover:bg-accent hidden min-h-11 items-center gap-2 rounded-full py-1 pr-5 pl-1.5 text-base font-medium text-white shadow-md transition-all lg:inline-flex"
             >
               <span className="flex size-8 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:rotate-12">
                 <LuMessageCircle aria-hidden="true" className="size-4" />
               </span>
-              Contáctanos
+              {t("Contáctanos")}
             </Link>
             <button
               type="button"
               aria-expanded={open}
               aria-controls={menuId}
-              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+              aria-label={open ? t("Cerrar menú") : t("Abrir menú")}
               onClick={() => setOpen((o) => !o)}
               className={`flex size-12 items-center justify-center rounded-full border shadow-sm transition-colors duration-300 lg:hidden ${
                 open
@@ -237,7 +243,7 @@ export default function SiteHeader({
             <motion.nav
               key="panel"
               id={menuId}
-              aria-label="Principal"
+              aria-label={t("Principal")}
               style={{ transformOrigin: "top right" }}
               className="border-line shadow-soft absolute inset-x-3 top-full mt-2 overflow-hidden rounded-[2rem] border bg-white lg:hidden"
               initial={{ opacity: 0, y: -14, scale: 0.96 }}
@@ -261,8 +267,8 @@ export default function SiteHeader({
                       transition={{ delay: 0.08 + i * 0.07, duration: 0.4, ease: EASE }}
                     >
                       <Link
-                        href={href}
-                        title={label}
+                        href={path(href)}
+                        title={t(label)}
                         onClick={() => setOpen(false)}
                         aria-current={current ? "location" : undefined}
                         className={`group flex min-h-[4.25rem] items-center gap-4 rounded-[1.4rem] px-3 transition-colors ${
@@ -275,8 +281,8 @@ export default function SiteHeader({
                           <Icon aria-hidden="true" className="icon-hover size-5" />
                         </span>
                         <span className="flex flex-1 flex-col leading-tight">
-                          <span className="font-display text-ink text-[1.45rem]">{label}</span>
-                          <span className="text-muted text-sm">{hint}</span>
+                          <span className="font-display text-ink text-[1.45rem]">{t(label)}</span>
+                          <span className="text-muted text-sm">{t(hint)}</span>
                         </span>
                         <LuArrowUpRight
                           aria-hidden="true"
@@ -293,20 +299,21 @@ export default function SiteHeader({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.08 + NAV.length * 0.07, duration: 0.4, ease: EASE }}
               >
+                <LanguageInline onNavigate={() => setOpen(false)} />
                 {accountMobile}
                 <Link
-                  href="/#contacto"
-                  title="Contáctanos"
+                  href={path("/#contacto")}
+                  title={t("Contáctanos")}
                   onClick={() => setOpen(false)}
                   className="bg-brand-blue-text group shadow-soft flex min-h-14 items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-base font-medium text-white"
                 >
-                  Contáctanos
+                  {t("Contáctanos")}
                   <span className="text-accent flex size-11 items-center justify-center rounded-full bg-white transition-transform duration-300 group-hover:rotate-12">
                     <LuMessageCircle aria-hidden="true" className="size-5" />
                   </span>
                 </Link>
                 <p className="font-display text-muted text-center text-base italic">
-                  Una marca boutique. Un equipo que te acompaña.
+                  {t("Una marca boutique. Un equipo que te acompaña.")}
                 </p>
               </motion.div>
             </motion.nav>

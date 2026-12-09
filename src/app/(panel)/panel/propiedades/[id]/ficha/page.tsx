@@ -64,6 +64,7 @@ async function Ficha({
   const features = readFeatures(p.features).map((k) => FEATURE_LABEL[k as FeatureKey] ?? k);
   const facts: [string, string | null][] = [
     ["Con exclusividad", p.exclusive ? "Sí" : null],
+    ["Cowork", p.cowork ? "Sí" : null],
     [
       "Porcentaje de administración",
       p.admin_fee_pct !== null

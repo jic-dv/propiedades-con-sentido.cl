@@ -80,6 +80,9 @@ export async function getAssistantKnowledge(): Promise<Knowledge> {
     "/#administracion",
     "/#inversiones",
     "/#servicios",
+    "/#servicios",
+    "/#servicios",
+    "/#servicios",
   ];
 
   return {
@@ -117,7 +120,7 @@ export async function getAssistantKnowledge(): Promise<Knowledge> {
       name: about.content.name || "Marcela Espinoza",
       role: about.content.role || "Directora de Propiedades con Sentido",
     },
-    services: [1, 2, 3, 4, 5]
+    services: [1, 2, 3, 4, 5, 6, 7, 8]
       .map((n, i) => ({
         title: services.content[`s${n}_title`] ?? "",
         text: services.content[`s${n}_text`] ?? "",

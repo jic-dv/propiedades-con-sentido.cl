@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "chatbot_leads": {
+            "alliance_requests": {
+                  Row: {
+                    "brokerage": string,"consent_version": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"interest": string,"last_name": string,"phone": string,"proposal_type": string,"read_at": string | null,"reason": string,"role": string,"social_links": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brokerage": string,"consent_version"?: string | null,"created_at"?: string,"email": string,"first_name": string,"id"?: string,"interest": string,"last_name": string,"phone": string,"proposal_type": string,"read_at"?: string | null,"reason": string,"role": string,"social_links": (string)[]
+                  }
+                  Update: {
+                    "brokerage"?: string,"consent_version"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"interest"?: string,"last_name"?: string,"phone"?: string,"proposal_type"?: string,"read_at"?: string | null,"reason"?: string,"role"?: string,"social_links"?: (string)[]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"chatbot_leads": {
                   Row: {
                     "broker_id": string | null,"broker_name": string | null,"channel": string,"consent_version": string | null,"created_at": string,"first_name": string,"id": string,"last_name": string,"message": string | null,"phone": string,"property_id": string | null,"property_title": string | null,"read_at": string | null,"topic": string
                   }
@@ -261,14 +275,14 @@ isOneToOne: false
                   ]
                 },"properties": {
                   Row: {
-                    "address": string | null,"address_letter": string | null,"address_number": string | null,"admin_fee_pct": number | null,"attributes": NonNullable<Json>,"available_from": string | null,"available_to": string | null,"bathrooms": number | null,"bedrooms": number | null,"built_area_m2": number | null,"cadastral_roll": string | null,"characteristics": NonNullable<Json>,"common_expenses": number | null,"common_expenses_currency": Database["public"]['Enums']["price_currency"],"commune_id": number | null,"created_at": string,"currency": Database["public"]['Enums']["price_currency"],"customer_id": string | null,"deleted_at": string | null,"description": string,"exclusive": boolean,"features": NonNullable<Json>,"floors": number | null,"highlighted": boolean,"id": string,"land_area_m2": number | null,"latitude": number | null,"location_reference": string | null,"longitude": number | null,"observations": string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation": string | null,"owner_id": string,"parking_spots": number | null,"price": number,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["property_status"],"storage_units": number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at": string,"year_built": number | null
+                    "address": string | null,"address_letter": string | null,"address_number": string | null,"admin_fee_pct": number | null,"attributes": NonNullable<Json>,"available_from": string | null,"available_to": string | null,"bathrooms": number | null,"bedrooms": number | null,"built_area_m2": number | null,"cadastral_roll": string | null,"characteristics": NonNullable<Json>,"common_expenses": number | null,"common_expenses_currency": Database["public"]['Enums']["price_currency"],"commune_id": number | null,"cowork": boolean,"created_at": string,"currency": Database["public"]['Enums']["price_currency"],"customer_id": string | null,"deleted_at": string | null,"description": string,"exclusive": boolean,"features": NonNullable<Json>,"floors": number | null,"highlighted": boolean,"id": string,"land_area_m2": number | null,"latitude": number | null,"location_reference": string | null,"longitude": number | null,"observations": string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation": string | null,"owner_id": string,"parking_spots": number | null,"price": number,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["property_status"],"storage_units": number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at": string,"year_built": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"admin_fee_pct"?: number | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses"?: number | null,"common_expenses_currency"?: Database["public"]['Enums']["price_currency"],"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"exclusive"?: boolean,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id": string,"parking_spots"?: number | null,"price": number,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
+                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"admin_fee_pct"?: number | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses"?: number | null,"common_expenses_currency"?: Database["public"]['Enums']["price_currency"],"commune_id"?: number | null,"cowork"?: boolean,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"exclusive"?: boolean,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation": Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id": string,"parking_spots"?: number | null,"price": number,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
                   }
                   Update: {
-                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"admin_fee_pct"?: number | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses"?: number | null,"common_expenses_currency"?: Database["public"]['Enums']["price_currency"],"commune_id"?: number | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"exclusive"?: boolean,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation"?: Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id"?: string,"parking_spots"?: number | null,"price"?: number,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title"?: string,"type"?: Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
+                    "address"?: string | null,"address_letter"?: string | null,"address_number"?: string | null,"admin_fee_pct"?: number | null,"attributes"?: NonNullable<Json>,"available_from"?: string | null,"available_to"?: string | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_area_m2"?: number | null,"cadastral_roll"?: string | null,"characteristics"?: NonNullable<Json>,"common_expenses"?: number | null,"common_expenses_currency"?: Database["public"]['Enums']["price_currency"],"commune_id"?: number | null,"cowork"?: boolean,"created_at"?: string,"currency"?: Database["public"]['Enums']["price_currency"],"customer_id"?: string | null,"deleted_at"?: string | null,"description"?: string,"exclusive"?: boolean,"features"?: NonNullable<Json>,"floors"?: number | null,"highlighted"?: boolean,"id"?: string,"land_area_m2"?: number | null,"latitude"?: number | null,"location_reference"?: string | null,"longitude"?: number | null,"observations"?: string | null,"operation"?: Database["public"]['Enums']["property_operation"],"orientation"?: string | null,"owner_id"?: string,"parking_spots"?: number | null,"price"?: number,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["property_status"],"storage_units"?: number | null,"title"?: string,"type"?: Database["public"]['Enums']["property_type"],"updated_at"?: string,"year_built"?: number | null
                   }
                   Relationships: [
                     {
@@ -426,6 +440,56 @@ isOneToOne: false
       columns: ["author_id"]
 isOneToOne: false
       referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"visit_orders": {
+                  Row: {
+                    "client_email": string | null,"client_id": string | null,"client_name": string,"client_phone": string | null,"code": string,"created_at": string,"created_by": string,"executive_id": string,"id": string,"meeting_note": string | null,"number": number,"property_id": string,"valid_until": string,"visit_date": string,"visit_time": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_email"?: string | null,"client_id"?: string | null,"client_name": string,"client_phone"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string,"executive_id": string,"id"?: string,"meeting_note"?: string | null,"number"?: number,"property_id": string,"valid_until": string,"visit_date": string,"visit_time"?: string | null
+                  }
+                  Update: {
+                    "client_email"?: string | null,"client_id"?: string | null,"client_name"?: string,"client_phone"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string,"executive_id"?: string,"id"?: string,"meeting_note"?: string | null,"number"?: number,"property_id"?: string,"valid_until"?: string,"visit_date"?: string,"visit_time"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_orders_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_orders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_orders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_orders_executive_id_fkey"
+      columns: ["executive_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_orders_executive_id_fkey"
+      columns: ["executive_id"]
+isOneToOne: false
+      referencedRelation: "public_brokers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_orders_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
       referencedColumns: ["id"]
     }
                   ]

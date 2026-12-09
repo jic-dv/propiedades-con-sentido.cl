@@ -108,7 +108,7 @@ export default function PropertyListCard({
           href={href}
           aria-hidden="true"
           tabIndex={-1}
-          className="border-pcs-pink relative block shrink-0 self-start overflow-hidden rounded-2xl border-2 sm:w-52"
+          className="relative block shrink-0 self-start overflow-hidden rounded-2xl border-2 border-[var(--sb-bg,var(--color-pcs-pink))] sm:w-52"
         >
           {cover ? (
             <PropertyImage
@@ -228,7 +228,7 @@ export function PropertyGridCard({
           href={href}
           aria-hidden="true"
           tabIndex={-1}
-          className="border-pcs-pink block overflow-hidden border-b-2"
+          className="block overflow-hidden border-b-2 border-[var(--sb-bg,var(--color-pcs-pink))]"
         >
           {cover ? (
             <PropertyImage

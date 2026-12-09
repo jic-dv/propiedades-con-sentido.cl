@@ -98,9 +98,9 @@ export const STATUS_TONE: Record<PropertyStatus, "ok" | "warn" | "neutral" | "da
   archivada: "neutral",
 };
 
-export function formatPrice(price: number, currency: Currency): string {
-  if (currency === "UF") return `UF ${price.toLocaleString("es-CL", { maximumFractionDigits: 2 })}`;
+export function formatPrice(price: number, currency: Currency, locale = "es-CL"): string {
+  if (currency === "UF") return `UF ${price.toLocaleString(locale, { maximumFractionDigits: 2 })}`;
   if (currency === "USD")
-    return `US$ ${price.toLocaleString("es-CL", { maximumFractionDigits: 2 })}`;
-  return `$ ${price.toLocaleString("es-CL", { maximumFractionDigits: 0 })}`;
+    return `US$ ${price.toLocaleString(locale, { maximumFractionDigits: 2 })}`;
+  return `$ ${price.toLocaleString(locale, { maximumFractionDigits: 0 })}`;
 }

@@ -181,7 +181,13 @@ export async function markAllMessagesReadAction(): Promise<{
       .update({ read_at: new Date().toISOString() })
       .is("read_at", null)
       .select("id");
-    formCount = (forms?.length ?? 0) + (leads?.length ?? 0) + (bot?.length ?? 0);
+    const { data: alliances } = await supabase
+      .from("alliance_requests")
+      .update({ read_at: new Date().toISOString() })
+      .is("read_at", null)
+      .select("id");
+    formCount =
+      (forms?.length ?? 0) + (leads?.length ?? 0) + (bot?.length ?? 0) + (alliances?.length ?? 0);
   }
   revalidatePath("/panel", "layout");
   const count = (data?.length ?? 0) + formCount;
@@ -212,7 +218,9 @@ export async function setContactRequestReadAction(
       ? "whatsapp_leads"
       : raw === "chatbot"
         ? "chatbot_leads"
-        : "contact_requests";
+        : raw === "alianza"
+          ? "alliance_requests"
+          : "contact_requests";
   const { data, error } = await supabase
     .from(kind)
     .update({ read_at: parsed.data.read ? new Date().toISOString() : null })

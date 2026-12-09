@@ -1,13 +1,14 @@
 import { BrandMark } from "./brand-logo";
 import { Reveal, RevealItem } from "./motion/reveal";
-import { getSection } from "./queries";
+import { type Lang, DEFAULT_LANG } from "@/lib/i18n/config";
+import { getSectionT } from "./localized";
 
 // Barra de color sobre cada pilar, como en la presentacion de la marca: azul, fucsia y verde.
 const BARS = ["bg-brand-blue", "bg-pcs-fuchsia", "bg-brand-green"] as const;
 
 /** Vision de mercado (CMS): la frase de la corredora y sus tres pilares, sobre el azul de la marca. */
-export default async function MarketVision() {
-  const section = await getSection("inicio", "vision");
+export default async function MarketVision({ lang = DEFAULT_LANG }: { lang?: Lang }) {
+  const section = await getSectionT(lang, "inicio", "vision");
   if (!section.visible || !section.content.statement) return null;
   const c = section.content;
   const pillars = [1, 2, 3]

@@ -50,7 +50,13 @@ export default function StepCharacteristics({
   value: v,
   errors,
   patch,
-}: StepProps<"characteristics">) {
+  cowork,
+  onCowork,
+}: StepProps<"characteristics"> & {
+  /** Cowork vive en los datos principales, pero se activa junto a las amenidades del edificio. */
+  cowork: boolean;
+  onCowork: (cowork: boolean) => void;
+}) {
   const err = (k: string) => errorOf(errors, `characteristics.${k}`);
   const toggle = <T extends string>(list: readonly T[], item: T): T[] =>
     list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
@@ -340,6 +346,9 @@ export default function StepCharacteristics({
                     onChange={() => patch({ amenities: toggle(v.amenities, key as FeatureKey) })}
                   />
                 ))}
+                {g.label === "Edificio y condominio" ? (
+                  <Switch label="Cowork" checked={cowork} onChange={onCowork} />
+                ) : null}
               </div>
             </fieldset>
           ))}

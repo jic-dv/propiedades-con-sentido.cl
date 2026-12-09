@@ -149,27 +149,28 @@ const CURRENCY_ORDER: Record<Currency, number> = { CLP: 0, UF: 1, USD: 2 };
 const time = (p: PublicProperty) => (p.published_at ? Date.parse(p.published_at) : 0);
 const area = (p: PublicProperty) => p.land_area_m2 ?? p.built_area_m2 ?? 0;
 
+/** Las destacadas van siempre primero; el orden elegido se aplica dentro de cada grupo. */
 export function sortProperties(list: PublicProperty[], sort: Sort): PublicProperty[] {
-  const out = [...list];
-  switch (sort) {
-    case "destacadas":
-      return out.sort((a, b) => Number(b.highlighted) - Number(a.highlighted) || time(b) - time(a));
-    case "antiguas":
-      return out.sort((a, b) => time(a) - time(b));
-    // Sin tipo de cambio confiable, los precios se ordenan dentro de cada moneda (CLP, luego UF, USD).
-    case "precio_asc":
-      return out.sort(
-        (a, b) => CURRENCY_ORDER[a.currency] - CURRENCY_ORDER[b.currency] || a.price - b.price,
-      );
-    case "precio_desc":
-      return out.sort(
-        (a, b) => CURRENCY_ORDER[a.currency] - CURRENCY_ORDER[b.currency] || b.price - a.price,
-      );
-    case "superficie":
-      return out.sort((a, b) => area(b) - area(a));
-    default:
-      return out.sort((a, b) => time(b) - time(a));
-  }
+  const byHighlight = (a: PublicProperty, b: PublicProperty) =>
+    Number(b.highlighted) - Number(a.highlighted);
+  const compare = ((): ((a: PublicProperty, b: PublicProperty) => number) => {
+    switch (sort) {
+      case "antiguas":
+        return (a, b) => time(a) - time(b);
+      // Sin tipo de cambio confiable, los precios se ordenan dentro de cada moneda (CLP, luego UF, USD).
+      case "precio_asc":
+        return (a, b) =>
+          CURRENCY_ORDER[a.currency] - CURRENCY_ORDER[b.currency] || a.price - b.price;
+      case "precio_desc":
+        return (a, b) =>
+          CURRENCY_ORDER[a.currency] - CURRENCY_ORDER[b.currency] || b.price - a.price;
+      case "superficie":
+        return (a, b) => area(b) - area(a);
+      default:
+        return (a, b) => time(b) - time(a);
+    }
+  })();
+  return [...list].sort((a, b) => byHighlight(a, b) || compare(a, b));
 }
 
 export function applyFilters(list: PublicProperty[], f: Filters): PublicProperty[] {

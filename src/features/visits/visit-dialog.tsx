@@ -14,12 +14,14 @@ import StickyActions from "@/shared/components/ui/sticky-actions";
 import type { FormState } from "@/shared/types/form-state";
 import { bookVisitAction, loadCalendarAction } from "./public-actions";
 import type { PublicDay } from "./queries";
-import { dayLabel, fullWhen } from "./time";
+import { useI18n } from "@/lib/i18n/client";
+import { dayLabel, dayParts, fullWhen } from "./time";
 
 const initial: FormState = { ok: false };
 type Calendar = { broker: string | null; days: PublicDay[] } | null;
 
 function Submit() {
+  const { t } = useI18n();
   const { pending } = useFormStatus();
   return (
     <button
@@ -33,7 +35,7 @@ function Submit() {
       ) : (
         <LuCalendarCheck aria-hidden="true" className="size-4" />
       )}
-      {pending ? "Agendando..." : "Agendar visita"}
+      {pending ? t("Agendando...") : t("Agendar visita")}
     </button>
   );
 }
@@ -47,6 +49,7 @@ function Booking({
   calendar: NonNullable<Calendar>;
   reload: () => void;
 }) {
+  const { t, numberLocale } = useI18n();
   const uid = useId();
   const [state, action] = useActionState(bookVisitAction, initial);
   const days = calendar.days;
@@ -54,7 +57,8 @@ function Booking({
   const [day, setDay] = useState(firstFree);
   const [slotId, setSlotId] = useState("");
   const v = (k: string) => state.values?.[k] ?? "";
-  const err = (k: string) => state.fieldErrors?.[k];
+  const err = (k: string) => state.fieldErrors?.[k]?.map((e) => t(e));
+  const message = state.message ? t(state.message) : state.message;
   const current = days.find((d) => d.date === day) ?? days[0]!;
   const chosen = current.free.find((s) => s.id === slotId);
 
@@ -76,13 +80,17 @@ function Booking({
         <span className="bg-ok-soft text-ok flex size-14 items-center justify-center rounded-full">
           <LuCircleCheck aria-hidden="true" className="size-7" />
         </span>
-        <p className="font-display text-ink text-2xl">¡Solicitud enviada!</p>
+        <p className="font-display text-ink text-2xl">{t("¡Solicitud enviada!")}</p>
         {state.values?.when ? (
-          <p className="text-ink font-medium capitalize">{fullWhen(state.values.when)}</p>
+          <p className="text-ink font-medium capitalize">
+            {fullWhen(state.values.when, numberLocale)}
+          </p>
         ) : null}
         <p className="text-muted max-w-sm">
-          {calendar.broker ?? "El ejecutivo"} confirmará tu visita y se pondrá en contacto contigo
-          con los datos que dejaste. El horario ya quedó reservado a tu nombre.
+          {t(
+            "{broker} confirmará tu visita y se pondrá en contacto contigo con los datos que dejaste. El horario ya quedó reservado a tu nombre.",
+            { broker: calendar.broker ?? t("El ejecutivo") },
+          )}
         </p>
       </div>
     );
@@ -90,34 +98,34 @@ function Booking({
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      <FormMessage ok={state.ok} message={state.message} signal={state} />
+      <FormMessage ok={state.ok} message={message} signal={state} />
       <input type="hidden" name="propertyId" value={propertyId} />
       <input type="hidden" name="slotId" value={slotId} />
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
-          No completar
+          {t("No completar")}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 
       <fieldset className="flex flex-col gap-2.5">
-        <legend className="text-ink mb-2 text-sm font-medium">1. Elige el día</legend>
+        <legend className="text-ink mb-2 text-sm font-medium">{t("1. Elige el día")}</legend>
         <div
           className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6"
           role="group"
-          aria-label="Días"
+          aria-label={t("Días")}
         >
           {days.map((d) => {
             const full = d.free.length === 0;
             const on = d.date === day;
-            const [wd, num, mon] = dayLabel(d.date).replace(",", "").split(" ");
+            const { weekday: wd, day: num, month: mon } = dayParts(d.date, numberLocale);
             return (
               <button
                 key={d.date}
                 type="button"
                 disabled={full}
                 aria-pressed={on}
-                aria-label={`${dayLabel(d.date, "long")}, ${full ? "completo" : `${d.free.length} horarios libres`}`}
+                aria-label={`${dayLabel(d.date, "long", numberLocale)}, ${full ? t("completo") : t("{n} horarios libres", { n: d.free.length })}`}
                 onClick={() => {
                   setDay(d.date);
                   setSlotId("");
@@ -135,7 +143,7 @@ function Booking({
                 <span
                   className={`text-[0.68rem] capitalize ${on ? "text-white/85" : "text-muted"}`}
                 >
-                  {full ? "Completo" : mon}
+                  {full ? t("Completo") : mon}
                 </span>
               </button>
             );
@@ -145,15 +153,15 @@ function Booking({
 
       <fieldset className="flex flex-col gap-2.5">
         <legend className="text-ink mb-2 text-sm font-medium">
-          2. Elige la hora{" "}
+          {t("2. Elige la hora")}{" "}
           <span className="text-muted font-normal capitalize">
-            ({dayLabel(current.date, "long")})
+            ({dayLabel(current.date, "long", numberLocale)})
           </span>
         </legend>
-        <div className="flex flex-col gap-3" role="group" aria-label="Horas">
+        <div className="flex flex-col gap-3" role="group" aria-label={t("Horas")}>
           {[
-            { label: "Mañana", items: current.free.filter((s) => s.time < "13:00") },
-            { label: "Tarde", items: current.free.filter((s) => s.time >= "13:00") },
+            { label: t("Mañana"), items: current.free.filter((s) => s.time < "13:00") },
+            { label: t("Tarde"), items: current.free.filter((s) => s.time >= "13:00") },
           ]
             .filter((g) => g.items.length > 0)
             .map((g) => (
@@ -182,30 +190,32 @@ function Booking({
         {current.taken > 0 ? (
           <p className="text-muted text-xs">
             {current.taken === 1
-              ? "Otro horario de este día ya fue tomado."
-              : `Otros ${current.taken} horarios de este día ya fueron tomados.`}
+              ? t("Otro horario de este día ya fue tomado.")
+              : t("Otros {n} horarios de este día ya fueron tomados.", { n: current.taken })}
           </p>
         ) : null}
         {err("slotId") ? <p className="text-danger text-sm">{err("slotId")?.[0]}</p> : null}
         {chosen ? (
           <p className="bg-accent-soft text-ink rounded-xl px-3 py-2 text-sm">
-            Visita el{" "}
-            <span className="font-semibold capitalize">{dayLabel(current.date, "long")}</span> de{" "}
-            {chosen.time} a {chosen.endTime} h.
+            {t("Visita el {day} de {from} a {to} h.", {
+              day: dayLabel(current.date, "long", numberLocale),
+              from: chosen.time,
+              to: chosen.endTime,
+            })}
           </p>
         ) : null}
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
-        <legend className="text-ink mb-2 text-sm font-medium">3. Tus datos</legend>
+        <legend className="text-ink mb-2 text-sm font-medium">{t("3. Tus datos")}</legend>
         <Field
           id={`${uid}-name`}
           name="name"
-          label="Nombre"
+          label={t("Nombre")}
           required
           autoComplete="name"
           maxLength={80}
-          placeholder="¿Cómo te llamas?"
+          placeholder={t("¿Cómo te llamas?")}
           icon={<LuUser className="size-4" />}
           defaultValue={v("name")}
           errors={err("name")}
@@ -213,26 +223,26 @@ function Booking({
         <Field
           id={`${uid}-email`}
           name="email"
-          label="Correo"
+          label={t("Correo")}
           type="email"
           required
           autoComplete="email"
           maxLength={254}
-          placeholder="tu@correo.cl"
+          placeholder={t("tu@correo.cl")}
           icon={<LuMail className="size-4" />}
           defaultValue={v("email")}
           errors={err("email")}
         />
         <PhoneField
           idPrefix={`${uid}-phone`}
-          label="Teléfono"
+          label={t("Teléfono")}
           required
           defaultValue={v("phone")}
           errors={err("phone")}
         />
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${uid}-message`} className="text-sm font-medium">
-            Comentario (opcional)
+            {t("Comentario (opcional)")}
           </label>
           <textarea
             id={`${uid}-message`}
@@ -240,7 +250,7 @@ function Booking({
             rows={3}
             maxLength={500}
             defaultValue={v("message")}
-            placeholder="Por ejemplo: iré con mi pareja."
+            placeholder={t("Por ejemplo: iré con mi pareja.")}
             className={`${inputClass} resize-y py-3`}
           />
         </div>
@@ -250,21 +260,21 @@ function Booking({
         <label className="text-ink/80 flex items-start gap-3 text-sm">
           <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0" />
           <span>
-            Acepto que usen mis datos para coordinar la visita, según los{" "}
+            {t("Acepto que usen mis datos para coordinar la visita, según los")}{" "}
             <Link
               href="/terminos"
-              title="Términos y condiciones"
+              title={t("Términos y condiciones")}
               className="text-brand-blue-text underline underline-offset-2"
             >
-              términos
+              {t("términos")}
             </Link>{" "}
-            y la{" "}
+            {t("y la")}{" "}
             <Link
               href="/privacidad"
-              title="Política de privacidad"
+              title={t("Política de privacidad")}
               className="text-brand-blue-text underline underline-offset-2"
             >
-              política de privacidad
+              {t("política de privacidad")}
             </Link>
             .
           </span>
@@ -281,6 +291,7 @@ function Booking({
 
 /** Boton "Agendar visita" de la ficha: abre el calendario del ejecutivo con horarios libres reales. */
 export default function VisitDialog({ propertyId }: { propertyId: string }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [calendar, setCalendar] = useState<Calendar | undefined>(undefined);
   const close = useCallback(() => setOpen(false), []);
@@ -304,26 +315,29 @@ export default function VisitDialog({ propertyId }: { propertyId: string }) {
         className="border-pcs-orange bg-pcs-orange text-ink inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-5 text-sm font-semibold shadow-md transition-colors hover:border-[#f59a47] hover:bg-[#f59a47]"
       >
         <LuCalendarCheck aria-hidden="true" className="icon-hover size-4" />
-        Agendar visita
+        {t("Agendar visita")}
       </button>
-      <Modal open={open} onClose={close} title="Agenda una visita" size="lg">
+      <Modal open={open} onClose={close} title={t("Agenda una visita")} size="lg">
         {calendar === undefined ? (
           <p role="status" className="text-muted flex items-center gap-2 py-8 text-sm">
             <LuLoader aria-hidden="true" className="size-4 animate-spin" />
-            Buscando horarios disponibles...
+            {t("Buscando horarios disponibles...")}
           </p>
         ) : hasDays ? (
           <>
             <p className="text-muted mb-4 text-sm">
-              Estos son los horarios que {calendar!.broker ?? "el ejecutivo"} tiene libres. Elige
-              uno y te confirmará la visita.
+              {t(
+                "Estos son los horarios que {broker} tiene libres. Elige uno y te confirmará la visita.",
+                { broker: calendar!.broker ?? t("el ejecutivo") },
+              )}
             </p>
             <Booking propertyId={propertyId} calendar={calendar!} reload={reload} />
           </>
         ) : (
           <p className="text-muted py-6 text-sm">
-            Por ahora este ejecutivo no tiene horarios disponibles. Puedes escribirle con el botón
-            «Contactar ejecutivo/a» y coordinarán la visita.
+            {t(
+              "Por ahora este ejecutivo no tiene horarios disponibles. Puedes escribirle con el botón «Contactar ejecutivo/a» y coordinarán la visita.",
+            )}
           </p>
         )}
       </Modal>

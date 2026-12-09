@@ -60,6 +60,7 @@ async function PropertyList({
     )
     .is("deleted_at", null)
     .eq("cover.position", 0)
+    .order("highlighted", { ascending: false })
     .order("updated_at", { ascending: false })
     .order("id", { ascending: false })
     .range((pagina - 1) * por, pagina * por - 1);

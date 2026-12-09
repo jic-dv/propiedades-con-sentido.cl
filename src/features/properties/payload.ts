@@ -72,6 +72,7 @@ export const mainSchema = z
     title: z.string().trim().min(5, "Mínimo 5 caracteres").max(140, "Máximo 140 caracteres"),
     description: z.string().trim().max(10_000, "Máximo 10.000 caracteres"),
     exclusive: z.boolean(),
+    cowork: z.boolean(),
     // Texto tal como lo escribe la persona ("8,5"); se valida y se convierte al guardar.
     adminFeePct: z.string().trim().max(10).nullable(),
     commonExpenses: z
@@ -257,6 +258,7 @@ export function emptyPayload(canPublish = false): PropertyPayload {
       title: "",
       description: "",
       exclusive: false,
+      cowork: false,
       adminFeePct: null,
       commonExpenses: null,
       commonExpensesCurrency: "CLP",

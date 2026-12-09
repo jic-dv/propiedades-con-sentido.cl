@@ -15,7 +15,7 @@ export async function GET() {
     listPublishedProperties(),
   ]);
 
-  const serviceLines = [1, 2, 3, 4, 5]
+  const serviceLines = [1, 2, 3, 4, 5, 6, 7, 8]
     .map((n) => [services.content[`s${n}_title`], services.content[`s${n}_text`]] as const)
     .filter(([title]) => title)
     .map(([title, text]) => `- ${title}: ${text ?? ""}`.trim());

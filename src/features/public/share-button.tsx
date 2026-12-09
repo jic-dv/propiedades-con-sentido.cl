@@ -3,11 +3,13 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { LuCircleCheck, LuCircleX, LuShare2 } from "react-icons/lu";
+import { useI18n } from "@/lib/i18n/client";
 
 type Toast = { id: number; ok: boolean; text: string };
 
 /** Copia el enlace de la propiedad al portapapeles y lo confirma con un aviso breve. */
 export default function ShareButton() {
+  const { t } = useI18n();
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
@@ -23,9 +25,9 @@ export default function ShareButton() {
     const url = window.location.href;
     try {
       await navigator.clipboard.writeText(url);
-      show(true, "Enlace de la propiedad copiado al portapapeles");
+      show(true, t("Enlace de la propiedad copiado al portapapeles"));
     } catch {
-      show(false, "No se pudo copiar el enlace. Cópialo desde la barra de direcciones.");
+      show(false, t("No se pudo copiar el enlace. Cópialo desde la barra de direcciones."));
     }
   }
 
@@ -34,11 +36,11 @@ export default function ShareButton() {
       <button
         type="button"
         onClick={copy}
-        title="Compartir"
+        title={t("Compartir")}
         className="border-line text-ink hover:border-brand-blue/40 shadow-card inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border bg-white text-sm font-medium transition-colors sm:w-auto sm:px-5"
       >
         <LuShare2 aria-hidden="true" className="icon-hover size-4" />
-        <span className="sr-only sm:not-sr-only">Compartir</span>
+        <span className="sr-only sm:not-sr-only">{t("Compartir")}</span>
       </button>
 
       {/* Región viva siempre presente: los lectores de pantalla anuncian el aviso cuando aparece. */}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { LuCamera, LuChevronLeft, LuChevronRight } from "react-icons/lu";
+import { useI18n } from "@/lib/i18n/client";
 import PropertyImage from "@/features/properties/property-image";
 
 export const roundButton =
@@ -26,6 +27,7 @@ export default function CardCarousel({
   title: string;
   href: string;
 }) {
+  const { t } = useI18n();
   const router = useRouter();
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -57,7 +59,7 @@ export default function CardCarousel({
         // Region desplazable: se puede enfocar y recorrer con las flechas del teclado.
         tabIndex={0}
         role="region"
-        aria-label={`Fotos de ${title}`}
+        aria-label={t("Fotos de {title}", { title })}
         className={`relative z-20 flex ${squarish ? "aspect-[4/3] sm:aspect-[1/1]" : "aspect-[4/3]"} border-brand-blue cursor-pointer snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-[1.35rem] border-2 [&::-webkit-scrollbar]:hidden`}
       >
         {images.map((img, i) => (
@@ -65,7 +67,7 @@ export default function CardCarousel({
             <PropertyImage
               prefix={img.prefix}
               variant="thumb"
-              alt={`${title}, foto ${i + 1}`}
+              alt={t("{title}, foto {n}", { title, n: i + 1 })}
               width={480}
               height={360}
               className="size-full object-cover transition-transform duration-700 group-hover/carousel:scale-105"
@@ -78,7 +80,7 @@ export default function CardCarousel({
         <>
           <button
             type="button"
-            aria-label="Foto anterior"
+            aria-label={t("Foto anterior")}
             onClick={() => move(-1)}
             className={`${roundButton} absolute top-1/2 left-2.5 z-30 -translate-y-1/2 ${
               index === 0 ? "pointer-events-none opacity-0" : ""
@@ -88,7 +90,7 @@ export default function CardCarousel({
           </button>
           <button
             type="button"
-            aria-label="Foto siguiente"
+            aria-label={t("Foto siguiente")}
             onClick={() => move(1)}
             className={`${roundButton} absolute top-1/2 right-2.5 z-30 -translate-y-1/2 ${
               index >= images.length - 1 ? "pointer-events-none opacity-0" : ""
@@ -104,9 +106,7 @@ export default function CardCarousel({
         <span aria-hidden="true">
           {index + 1} / {photos}
         </span>
-        <span className="sr-only">
-          Foto {index + 1} de {photos}
-        </span>
+        <span className="sr-only">{t("Foto {n} de {total}", { n: index + 1, total: photos })}</span>
       </span>
     </div>
   );

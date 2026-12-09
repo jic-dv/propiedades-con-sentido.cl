@@ -2,11 +2,14 @@ import Link from "next/link";
 import type { IconType } from "react-icons";
 import { LuArrowRight, LuCheck, LuClipboardCheck, LuTrendingUp } from "react-icons/lu";
 import { Reveal, RevealItem } from "./motion/reveal";
+import { DEFAULT_LANG, langPath, type Lang } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/server";
+import { getSectionT } from "./localized";
 import { getSection } from "./queries";
 import ServiceTabs, { type ServiceTabItem } from "./service-tabs";
 import type { ServiceTab } from "./service-tab-store";
 
-// Un color de la marca por paso; el cuarto lleva el fucsia del logo (#FC3C86).
+// Un color del logo por paso (azul, naranja, verde y fucsia #FC3C86); del quinto en adelante se repiten.
 const STEP_DOTS = ["bg-brand-blue", "bg-brand-orange", "bg-brand-green", "bg-pcs-fuchsia"] as const;
 
 const SERVICES: {
@@ -30,21 +33,26 @@ async function SpecialtyPanel({
   label,
   icon: Icon,
   tone,
+  lang,
 }: {
   id: ServiceTab;
   label: string;
   icon: IconType;
   tone: "light" | "dark";
+  lang: Lang;
 }) {
+  const t = getT(lang);
   const [hero, includes, steps] = await Promise.all([
-    getSection(id, "hero"),
-    getSection(id, "includes"),
-    getSection(id, "steps"),
+    getSectionT(lang, id, "hero"),
+    getSectionT(lang, id, "includes"),
+    getSectionT(lang, id, "steps"),
   ]);
   const items = (includes.content.items ?? "")
     .split("\n")
     .map((v) => v.trim())
     .filter(Boolean);
+  // Solo se muestran los pasos con título (se editan en el CRM); se numeran de corrido.
+  const stepNumbers = [1, 2, 3, 4, 5, 6].filter((n) => steps.content[`s${n}_title`]?.trim());
   const dark = tone === "dark";
   const muted = dark ? "text-white/75" : "text-ink/75";
   const titleId = `${id}-titulo`;
@@ -76,7 +84,7 @@ async function SpecialtyPanel({
               >
                 <Icon aria-hidden="true" className="size-4.5" />
               </span>
-              {label}
+              {t(label)}
             </p>
           </Reveal>
           <Reveal delay={0.1}>
@@ -122,15 +130,15 @@ async function SpecialtyPanel({
           ) : null}
           <Reveal delay={0.35}>
             <Link
-              href="/#contacto"
-              title="Conversemos sobre tu caso"
+              href={langPath(lang, "/#contacto")}
+              title={t("Conversemos sobre tu caso")}
               className={`group inline-flex min-h-12 w-fit items-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-medium transition-all ${
                 dark
                   ? "text-accent bg-white hover:bg-white/90"
                   : "bg-brand-blue-text hover:bg-accent text-white"
               }`}
             >
-              Conversemos
+              {t("Conversemos")}
               <span
                 className={`flex size-9 items-center justify-center rounded-full transition-transform group-hover:translate-x-0.5 ${
                   dark ? "bg-accent text-white" : "text-accent bg-white"
@@ -159,15 +167,15 @@ async function SpecialtyPanel({
                   dark ? "bg-white/20" : "bg-line"
                 }`}
               />
-              {[1, 2, 3, 4].map((n) => (
-                <RevealItem key={n} delay={0.3 + n * 0.1} className="relative flex gap-4">
+              {stepNumbers.map((n, i) => (
+                <RevealItem key={n} delay={0.3 + i * 0.1} className="relative flex gap-4">
                   <span
                     aria-hidden="true"
-                    className={`${STEP_DOTS[n - 1]} relative flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ring-4 ${
+                    className={`${STEP_DOTS[i % STEP_DOTS.length]} relative flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ring-4 ${
                       dark ? "ring-accent" : "ring-surface"
                     }`}
                   >
-                    {n}
+                    {i + 1}
                   </span>
                   <div className="flex flex-col gap-1 pt-1">
                     <p className="font-semibold">{steps.content[`s${n}_title`]}</p>
@@ -189,17 +197,18 @@ async function SpecialtyPanel({
  * Seccion con pestanas: Administracion de arriendos (activa por defecto) e Inversiones. Los enlaces
  * /#administracion y /#inversiones llegan aqui: el segundo abre su pestana.
  */
-export default async function Specialties() {
+export default async function Specialties({ lang = DEFAULT_LANG }: { lang?: Lang }) {
+  const t = getT(lang);
   const visible = await Promise.all(SERVICES.map((s) => getSection(s.id, "hero")));
   const tabs: ServiceTabItem[] = SERVICES.filter((_, i) => visible[i]!.visible).map((s) => ({
     id: s.id,
-    label: s.label,
-    panel: <SpecialtyPanel {...s} />,
+    label: t(s.label),
+    panel: <SpecialtyPanel {...s} lang={lang} />,
   }));
   if (tabs.length === 0) return null;
 
   return (
-    <section id="administracion" aria-label="Servicios especializados" className="relative">
+    <section id="administracion" aria-label={t("Servicios especializados")} className="relative">
       {/* Ancla de la segunda pestana: /#inversiones se desplaza hasta el inicio de la seccion. */}
       <span id="inversiones" aria-hidden="true" className="absolute top-0 left-0" />
       <ServiceTabs tabs={tabs} />

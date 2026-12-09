@@ -52,6 +52,7 @@ export function toRow(p: PropertyPayloadParsed): Omit<PropertyInsert, "slug" | "
     customer_id: main.customerId,
     highlighted: main.highlighted,
     exclusive: main.exclusive,
+    cowork: main.cowork,
     // El porcentaje solo aplica al arriendo con administracion.
     admin_fee_pct:
       main.operation === "arriendo_administracion" && main.adminFeePct
@@ -146,6 +147,7 @@ export function fromRow(row: PropertyRowWithRegion): PropertyPayload {
       title: row.title,
       description: row.description,
       exclusive: row.exclusive,
+      cowork: row.cowork,
       adminFeePct: fee === null ? null : String(fee).replace(".", ","),
       commonExpenses: row.common_expenses === null ? null : Number(row.common_expenses),
       commonExpensesCurrency: row.common_expenses_currency === "UF" ? "UF" : "CLP",

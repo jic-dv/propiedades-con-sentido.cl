@@ -8,6 +8,7 @@ import { LuLoader, LuUser } from "react-icons/lu";
 import Field from "@/features/auth/components/field";
 import FormMessage from "@/features/auth/components/form-message";
 import Turnstile from "@/features/auth/components/turnstile";
+import { useI18n } from "@/lib/i18n/client";
 import Modal from "@/shared/components/ui/modal";
 import PhoneField from "@/shared/components/ui/phone-field";
 import StickyActions from "@/shared/components/ui/sticky-actions";
@@ -17,6 +18,7 @@ import { submitWhatsappLeadAction } from "./whatsapp-actions";
 const initial: FormState = { ok: false };
 
 function Submit() {
+  const { t } = useI18n();
   const { pending } = useFormStatus();
   return (
     <button
@@ -30,7 +32,7 @@ function Submit() {
       ) : (
         <FaWhatsapp aria-hidden="true" className="size-5" />
       )}
-      {pending ? "Registrando..." : "Contactar al ejecutivo"}
+      {pending ? t("Registrando...") : t("Contactar al ejecutivo")}
     </button>
   );
 }
@@ -46,12 +48,14 @@ export default function WhatsappDialog({
   propertyId: string;
   broker: string | null;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const [state, action] = useActionState(submitWhatsappLeadAction, initial);
   const uid = useId();
   const v = (k: string) => state.values?.[k] ?? "";
-  const err = (k: string) => state.fieldErrors?.[k];
+  const err = (k: string) => state.fieldErrors?.[k]?.map((e) => t(e));
+  const message = state.message ? t(state.message) : state.message;
   const opened = useRef<string | null>(null);
   const [blocked, setBlocked] = useState(false);
 
@@ -73,19 +77,21 @@ export default function WhatsappDialog({
         className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[oklch(0.52_0.14_150)] px-5 text-base font-semibold text-white shadow-md transition-[filter] hover:brightness-110"
       >
         <FaWhatsapp aria-hidden="true" className="icon-hover size-5" />
-        Consultar por WhatsApp
+        {t("Consultar por WhatsApp")}
       </button>
-      <Modal open={open} onClose={close} title="Consulta por WhatsApp" size="md">
+      <Modal open={open} onClose={close} title={t("Consulta por WhatsApp")} size="md">
         {state.ok && state.url ? (
           <div role="status" className="flex flex-col items-center gap-4 py-6 text-center">
             <span className="bg-pcs-green flex size-14 items-center justify-center rounded-full text-white">
               <FaWhatsapp aria-hidden="true" className="size-7" />
             </span>
-            <p className="font-display text-ink text-2xl">¡Listo!</p>
+            <p className="font-display text-ink text-2xl">{t("¡Listo!")}</p>
             <p className="text-muted max-w-xs">
               {blocked
-                ? "Tu navegador bloqueó la ventana. Toca el botón para ir al WhatsApp del ejecutivo."
-                : "Abrimos el WhatsApp del ejecutivo en otra pestaña."}
+                ? t(
+                    "Tu navegador bloqueó la ventana. Toca el botón para ir al WhatsApp del ejecutivo.",
+                  )
+                : t("Abrimos el WhatsApp del ejecutivo en otra pestaña.")}
             </p>
             <a
               href={state.url}
@@ -94,20 +100,26 @@ export default function WhatsappDialog({
               className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[oklch(0.52_0.14_150)] px-6 text-base font-semibold text-white shadow-md"
             >
               <FaWhatsapp aria-hidden="true" className="size-5" />
-              Ir a WhatsApp
+              {t("Ir a WhatsApp")}
             </a>
           </div>
         ) : (
           <form action={action} className="flex flex-col gap-5" noValidate>
-            <FormMessage ok={state.ok} message={state.message} signal={state} />
+            <FormMessage ok={state.ok} message={message} signal={state} />
             <p className="text-muted -mt-1 text-sm">
-              {broker ? `Para escribirle a ${broker}, ` : "Para escribirle al ejecutivo, "}
-              déjanos tus datos. Así la corredora puede registrar tu consulta y atenderte mejor.
+              {broker
+                ? t(
+                    "Para escribirle a {broker}, déjanos tus datos. Así la corredora puede registrar tu consulta y atenderte mejor.",
+                    { broker },
+                  )
+                : t(
+                    "Para escribirle al ejecutivo, déjanos tus datos. Así la corredora puede registrar tu consulta y atenderte mejor.",
+                  )}
             </p>
             <input type="hidden" name="propertyId" value={propertyId} />
             <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
               <label>
-                No completar
+                {t("No completar")}
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" />
               </label>
             </div>
@@ -115,11 +127,11 @@ export default function WhatsappDialog({
               <Field
                 id={`${uid}-first`}
                 name="firstName"
-                label="Nombre"
+                label={t("Nombre")}
                 required
                 autoComplete="given-name"
                 maxLength={80}
-                placeholder="Tu nombre"
+                placeholder={t("Tu nombre")}
                 icon={<LuUser className="size-4" />}
                 defaultValue={v("firstName")}
                 errors={err("firstName")}
@@ -127,11 +139,11 @@ export default function WhatsappDialog({
               <Field
                 id={`${uid}-last`}
                 name="lastName"
-                label="Apellido"
+                label={t("Apellido")}
                 required
                 autoComplete="family-name"
                 maxLength={80}
-                placeholder="Tu apellido"
+                placeholder={t("Tu apellido")}
                 icon={<LuUser className="size-4" />}
                 defaultValue={v("lastName")}
                 errors={err("lastName")}
@@ -139,7 +151,7 @@ export default function WhatsappDialog({
             </div>
             <PhoneField
               idPrefix={`${uid}-phone`}
-              label="Teléfono"
+              label={t("Teléfono")}
               required
               defaultValue={v("phone")}
               errors={err("phone")}
@@ -148,21 +160,21 @@ export default function WhatsappDialog({
               <label className="text-ink/80 flex items-start gap-3 text-sm">
                 <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0" />
                 <span>
-                  Acepto que registren mis datos para atender mi consulta, según los{" "}
+                  {t("Acepto que registren mis datos para atender mi consulta, según los")}{" "}
                   <Link
                     href="/terminos"
-                    title="Términos y condiciones"
+                    title={t("Términos y condiciones")}
                     className="text-brand-blue-text underline underline-offset-2"
                   >
-                    términos
+                    {t("términos")}
                   </Link>{" "}
-                  y la{" "}
+                  {t("y la")}{" "}
                   <Link
                     href="/privacidad"
-                    title="Política de privacidad"
+                    title={t("Política de privacidad")}
                     className="text-brand-blue-text underline underline-offset-2"
                   >
-                    política de privacidad
+                    {t("política de privacidad")}
                   </Link>
                   .
                 </span>

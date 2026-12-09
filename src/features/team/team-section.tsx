@@ -1,6 +1,8 @@
 import { LuBadgeCheck, LuMail, LuMapPin } from "react-icons/lu";
 import { Reveal, RevealItem } from "@/features/public/motion/reveal";
-import { getSection } from "@/features/public/queries";
+import { getSectionT } from "@/features/public/localized";
+import { DEFAULT_LANG, type Lang } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/server";
 import { clientEnv } from "@/lib/env/client";
 import Avatar from "@/shared/components/ui/avatar";
 import ContactMember from "./contact-member";
@@ -11,8 +13,12 @@ import { listPublicTeam } from "./queries";
  * administracion: foto, cargo, nombre, comunas y el medio de contacto oficial. El codigo del integrante es
  * interno (solo se ve en el CRM) y nunca se publica.
  */
-export default async function TeamSection() {
-  const [section, team] = await Promise.all([getSection("inicio", "team"), listPublicTeam()]);
+export default async function TeamSection({ lang = DEFAULT_LANG }: { lang?: Lang }) {
+  const t = getT(lang);
+  const [section, team] = await Promise.all([
+    getSectionT(lang, "inicio", "team"),
+    listPublicTeam(),
+  ]);
   if (!section.visible || team.length === 0) return null;
   return (
     <section
@@ -69,19 +75,19 @@ export default async function TeamSection() {
                   </div>
                   <div className="flex flex-1 flex-col gap-3 p-6">
                     <h3 className="text-brand-blue-text text-xs font-semibold tracking-[0.25em] uppercase">
-                      Equipo PCS
+                      {t("Equipo PCS")}
                     </h3>
                     <p className="bg-pcs-green inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white">
                       <LuBadgeCheck aria-hidden="true" className="size-4" />
-                      Verificado por PCS
+                      {t("Verificado por PCS")}
                     </p>
                     <div>
                       <p className="font-display text-ink text-2xl">{name}</p>
-                      <p className="text-muted text-base">{m.title}</p>
+                      <p className="text-muted text-base">{t(m.title)}</p>
                     </div>
                     <dl className="text-ink/80 flex flex-col gap-1.5 text-base">
                       <div className="flex gap-2">
-                        <dt className="sr-only">Comunas</dt>
+                        <dt className="sr-only">{t("Comunas")}</dt>
                         <LuMapPin
                           aria-hidden="true"
                           className="text-brand-blue-text mt-0.5 size-4 shrink-0"
@@ -90,7 +96,7 @@ export default async function TeamSection() {
                       </div>
                       {m.email ? (
                         <div className="flex gap-2">
-                          <dt className="sr-only">Correo institucional</dt>
+                          <dt className="sr-only">{t("Correo institucional")}</dt>
                           <LuMail
                             aria-hidden="true"
                             className="text-brand-blue-text mt-0.5 size-4 shrink-0"
@@ -98,7 +104,7 @@ export default async function TeamSection() {
                           <dd className="min-w-0 break-words">
                             <a
                               href={`mailto:${m.email}`}
-                              title={`Escribir a ${name}`}
+                              title={t("Escribir a {name}", { name })}
                               className="underline-offset-4 hover:underline"
                             >
                               {m.email}

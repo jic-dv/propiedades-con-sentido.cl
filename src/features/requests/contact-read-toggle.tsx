@@ -14,7 +14,7 @@ export default function ContactReadToggle({
 }: {
   id: string;
   read: boolean;
-  kind?: "whatsapp" | "chatbot";
+  kind?: "whatsapp" | "chatbot" | "alianza";
 }) {
   const router = useRouter();
   const { notify } = useToast();

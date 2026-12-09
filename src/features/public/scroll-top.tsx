@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { LuArrowUp } from "react-icons/lu";
+import { useI18n } from "@/lib/i18n/client";
 
 /** Boton para volver arriba: aparece tras bajar una pantalla y media. */
 export default function ScrollTop() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export default function ScrollTop() {
     <button
       type="button"
       onClick={toTop}
-      aria-label="Volver arriba"
+      aria-label={t("Volver arriba")}
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
       className={`border-line text-ink shadow-soft hover:bg-accent fixed bottom-6 left-4 z-40 flex size-12 items-center justify-center rounded-full border bg-white transition-all duration-300 hover:text-white sm:left-6 ${

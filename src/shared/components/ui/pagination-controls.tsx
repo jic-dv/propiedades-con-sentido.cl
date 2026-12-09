@@ -2,6 +2,7 @@
 
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { pageWindow } from "@/shared/lib/pagination";
+import { useI18n } from "@/lib/i18n/client";
 import Listbox from "./listbox";
 
 const BTN =
@@ -26,6 +27,7 @@ export default function PaginationControls({
   onPage: (page: number) => void;
   onSize: (size: number) => void;
 }) {
+  const { t, numberLocale } = useI18n();
   if (total <= 0) return null;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(page, pages);
@@ -34,12 +36,12 @@ export default function PaginationControls({
 
   return (
     <nav
-      aria-label="Paginación"
+      aria-label={t("Paginación")}
       className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"
     >
       <div className="flex flex-wrap items-center gap-3">
         <Listbox
-          label="Por página"
+          label={t("Por página")}
           value={String(pageSize)}
           onChange={(v) => onSize(Number(v))}
           options={sizes.map((n) => ({ value: String(n), label: String(n), short: String(n) }))}
@@ -48,7 +50,7 @@ export default function PaginationControls({
           className="w-auto"
         />
         <p className="text-muted text-sm">
-          {from}-{to} de {total.toLocaleString("es-CL")}
+          {from}-{to} {t("de")} {total.toLocaleString(numberLocale)}
         </p>
       </div>
       {pages > 1 ? (
@@ -58,11 +60,11 @@ export default function PaginationControls({
               type="button"
               disabled={current <= 1}
               onClick={() => onPage(current - 1)}
-              aria-label="Página anterior"
+              aria-label={t("Página anterior")}
               className={`${BTN} hover:bg-surface-2 gap-1 disabled:pointer-events-none disabled:opacity-40`}
             >
               <LuChevronLeft aria-hidden="true" className="size-4" />
-              <span className="hidden whitespace-nowrap sm:inline">Anterior</span>
+              <span className="hidden whitespace-nowrap sm:inline">{t("Anterior")}</span>
             </button>
           </li>
           {pageWindow(current, pages).map((n, i) =>
@@ -79,7 +81,7 @@ export default function PaginationControls({
                 <button
                   type="button"
                   aria-current={n === current ? "page" : undefined}
-                  aria-label={n === current ? undefined : `Ir a la página ${n}`}
+                  aria-label={n === current ? undefined : t("Ir a la página {n}", { n })}
                   onClick={() => onPage(n)}
                   className={`${BTN} ${n === current ? "bg-brand-blue-text text-white" : "hover:bg-surface-2"}`}
                 >
@@ -93,10 +95,10 @@ export default function PaginationControls({
               type="button"
               disabled={current >= pages}
               onClick={() => onPage(current + 1)}
-              aria-label="Página siguiente"
+              aria-label={t("Página siguiente")}
               className={`${BTN} hover:bg-surface-2 gap-1 disabled:pointer-events-none disabled:opacity-40`}
             >
-              <span className="hidden whitespace-nowrap sm:inline">Siguiente</span>
+              <span className="hidden whitespace-nowrap sm:inline">{t("Siguiente")}</span>
               <LuChevronRight aria-hidden="true" className="size-4" />
             </button>
           </li>

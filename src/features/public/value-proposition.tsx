@@ -8,7 +8,8 @@ import {
   LuUserRound,
 } from "react-icons/lu";
 import { Reveal, RevealItem } from "./motion/reveal";
-import { getSection } from "./queries";
+import { type Lang, DEFAULT_LANG } from "@/lib/i18n/config";
+import { getSectionT } from "./localized";
 
 // Icono y color de marca por razon, en el orden del CMS (p1..p6).
 const REASONS: { icon: IconType; tile: string }[] = [
@@ -21,8 +22,8 @@ const REASONS: { icon: IconType; tile: string }[] = [
 ];
 
 /** Propuesta de valor (CMS): por que elegir la corredora, en seis razones. */
-export default async function ValueProposition() {
-  const section = await getSection("inicio", "value_prop");
+export default async function ValueProposition({ lang = DEFAULT_LANG }: { lang?: Lang }) {
+  const section = await getSectionT(lang, "inicio", "value_prop");
   if (!section.visible) return null;
   const c = section.content;
   const reasons = REASONS.map((r, i) => ({
@@ -76,9 +77,7 @@ export default async function ValueProposition() {
               className="group border-line shadow-card hover:shadow-soft relative flex flex-col gap-4 rounded-[1.75rem] border bg-white p-6 transition-[box-shadow,translate] duration-300 hover:-translate-y-0.5 sm:p-7"
             >
               <div className="flex items-center justify-between gap-3">
-                <span
-                  className={`${r.tile} flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:-rotate-6`}
-                >
+                <span className={`${r.tile} flex size-12 items-center justify-center rounded-2xl`}>
                   <r.icon aria-hidden="true" className="size-6" />
                 </span>
                 <span

@@ -10,6 +10,7 @@ import {
   formatNational,
   splitPhone,
 } from "@/shared/lib/phone";
+import { useI18n } from "@/lib/i18n/client";
 import { inputClass } from "./input-class";
 import Listbox from "./listbox";
 
@@ -36,6 +37,7 @@ export default function PhoneField({
   required?: boolean;
   hint?: string;
 }) {
+  const { t } = useI18n();
   const initial = defaultValue ? splitPhone(defaultValue) : null;
   const [code, setCode] = useState(
     () => COUNTRIES.find((c) => c.dial === initial?.dial)?.code ?? DEFAULT_COUNTRY,
@@ -51,14 +53,14 @@ export default function PhoneField({
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
-        {label}
+        {t(label)}
       </label>
       <input type="hidden" name={name} value={digits ? `+${country.dial}${digits}` : ""} />
       <div className="flex gap-2">
         <Listbox
           id={`${idPrefix ?? name}-country`}
           variant="field"
-          label="Código de país"
+          label={t("Código de país")}
           value={code}
           onChange={(c) => {
             setCode(c);
@@ -85,7 +87,7 @@ export default function PhoneField({
             autoComplete="tel-national"
             required={required}
             value={text}
-            placeholder={country.dial === "56" ? "9 1234 5678" : "Número"}
+            placeholder={country.dial === "56" ? "9 1234 5678" : t("Número")}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
             onChange={(e) => setText(formatNational(country.dial, e.target.value))}
@@ -95,10 +97,10 @@ export default function PhoneField({
       </div>
       {error ? (
         <p id={`${id}-error`} className="text-danger text-sm">
-          {error}
+          {t(error)}
         </p>
       ) : (
-        <p className="text-muted text-xs">{hint}</p>
+        <p className="text-muted text-xs">{t(hint)}</p>
       )}
     </div>
   );

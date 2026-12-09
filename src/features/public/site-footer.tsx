@@ -1,10 +1,12 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { FaWhatsapp } from "react-icons/fa6";
-import { LuArrowRight, LuMail, LuMapPin, LuPhone } from "react-icons/lu";
+import { LuMail, LuMapPin, LuPhone } from "react-icons/lu";
+import AllianceDialog from "@/features/contact/alliance-dialog";
 import BrandLogo from "./brand-logo";
 import { Reveal } from "./motion/reveal";
-import { getSection } from "./queries";
+import { getT } from "@/lib/i18n/server";
+import { DEFAULT_LANG, langPath, type Lang } from "@/lib/i18n/config";
+import { getSectionT } from "./localized";
 
 const EXPLORE = [
   { href: "/#propiedades", label: "Propiedades" },
@@ -33,18 +35,21 @@ function Column({
   title,
   label,
   items,
+  lang,
 }: {
   title: string;
   label: string;
   items: { href: string; label: string }[];
+  lang: Lang;
 }) {
+  const t = getT(lang);
   return (
-    <nav aria-label={label} className="flex flex-col">
-      <p className={heading}>{title}</p>
+    <nav aria-label={t(label)} className="flex flex-col">
+      <p className={heading}>{t(title)}</p>
       {items.map((n) => (
-        <Link key={n.href} href={n.href} title={n.label} className={link}>
+        <Link key={n.href} href={langPath(lang, n.href)} title={t(n.label)} className={link}>
           <span className="bg-brand-blue/0 group-hover:bg-brand-blue h-px w-0 transition-all duration-300 group-hover:w-3" />
-          {n.label}
+          {t(n.label)}
         </Link>
       ))}
     </nav>
@@ -59,13 +64,14 @@ async function currentYear(): Promise<number> {
 }
 
 /** Pie de pagina:invitacion a contactar, datos de contacto del CMS, secciones y enlaces legales. */
-export default async function SiteFooter() {
-  const contact = await getSection("inicio", "contact");
+export default async function SiteFooter({ lang = DEFAULT_LANG }: { lang?: Lang }) {
+  const t = getT(lang);
+  const path = (href: string) => langPath(lang, href);
+  const contact = await getSectionT(lang, "inicio", "contact");
   const email = contact.content.email?.trim();
   const phone = contact.content.phone?.trim();
   const address = contact.content.address?.trim();
   const digits = (phone ?? "").replace(/\D/g, "");
-  const whatsapp = digits.length >= 8 ? `https://wa.me/${digits}` : null;
   const year = await currentYear();
 
   const contactItem =
@@ -85,34 +91,15 @@ export default async function SiteFooter() {
           <div className="bg-accent flex flex-col items-start justify-between gap-6 rounded-[1.75rem] p-7 text-white sm:p-9 md:flex-row md:items-center">
             <div className="max-w-xl">
               <p className="font-display text-2xl leading-snug sm:text-3xl">
-                ¿Listo para encontrar tu próxima propiedad?
+                {t("¿Eres corredor o corredora? Hagamos alianza.")}
               </p>
               <p className="mt-2 text-sm text-white/75">
-                Cuéntanos qué necesitas y un ejecutivo te acompaña de principio a fin.
+                {t(
+                  "Propón una captación compartida, un canje o colaboremos en otra región. Envíanos tu solicitud y la revisamos.",
+                )}
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/#contacto"
-                title="Contáctanos"
-                className="text-ink hover:bg-surface-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold transition-colors"
-              >
-                Contáctanos
-                <LuArrowRight aria-hidden="true" className="icon-hover size-4" />
-              </Link>
-              {whatsapp ? (
-                <a
-                  href={whatsapp}
-                  title="Escríbenos por WhatsApp"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-                >
-                  <FaWhatsapp aria-hidden="true" className="icon-hover size-4" />
-                  WhatsApp
-                </a>
-              ) : null}
-            </div>
+            <AllianceDialog />
           </div>
         </Reveal>
 
@@ -120,23 +107,27 @@ export default async function SiteFooter() {
           <Reveal className="flex flex-col gap-4 sm:col-span-2 lg:col-span-1">
             <BrandLogo />
             <p className="font-display text-ink max-w-xs text-lg italic">
-              Una marca boutique. Un equipo que te acompaña.
+              {t("Una marca boutique. Un equipo que te acompaña.")}
             </p>
           </Reveal>
           <Reveal delay={0.05}>
-            <Column title="Explorar" label="Secciones" items={EXPLORE} />
+            <Column title="Explorar" label="Secciones" items={EXPLORE} lang={lang} />
           </Reveal>
           <Reveal delay={0.1}>
-            <Column title="Servicios" label="Servicios" items={SERVICES} />
+            <Column title="Servicios" label="Servicios" items={SERVICES} lang={lang} />
           </Reveal>
           <Reveal delay={0.15}>
-            <Column title="Legal" label="Legal" items={LEGAL} />
+            <Column title="Legal" label="Legal" items={LEGAL} lang={lang} />
           </Reveal>
           <Reveal delay={0.2}>
             <div className="flex flex-col">
-              <p className={heading}>Contacto</p>
+              <p className={heading}>{t("Contacto")}</p>
               {email ? (
-                <a href={`mailto:${email}`} title={`Escríbenos a ${email}`} className={contactItem}>
+                <a
+                  href={`mailto:${email}`}
+                  title={t("Escríbenos a {email}", { email })}
+                  className={contactItem}
+                >
                   <span className={iconBox}>
                     <LuMail aria-hidden="true" className="size-4" />
                   </span>
@@ -144,7 +135,11 @@ export default async function SiteFooter() {
                 </a>
               ) : null}
               {phone ? (
-                <a href={`tel:+${digits}`} title={`Llámanos al ${phone}`} className={contactItem}>
+                <a
+                  href={`tel:+${digits}`}
+                  title={t("Llámanos al {phone}", { phone })}
+                  className={contactItem}
+                >
                   <span className={iconBox}>
                     <LuPhone aria-hidden="true" className="size-4" />
                   </span>
@@ -160,8 +155,12 @@ export default async function SiteFooter() {
                 </p>
               ) : null}
               {!email && !phone && !address ? (
-                <Link href="/#contacto" title="Formulario de contacto" className={link}>
-                  Escríbenos desde el formulario
+                <Link
+                  href={path("/#contacto")}
+                  title={t("Formulario de contacto")}
+                  className={link}
+                >
+                  {t("Escríbenos desde el formulario")}
                 </Link>
               ) : null}
             </div>
@@ -171,8 +170,10 @@ export default async function SiteFooter() {
 
       <div className="border-line border-t">
         <div className="text-muted mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs sm:flex-row">
-          <p>© {year} Propiedades con Sentido · Gestión inmobiliaria</p>
-          <p>Todos los derechos reservados</p>
+          <p>
+            © {year} Propiedades con Sentido · {t("Gestión inmobiliaria")}
+          </p>
+          <p>{t("Todos los derechos reservados")}</p>
         </div>
       </div>
     </footer>

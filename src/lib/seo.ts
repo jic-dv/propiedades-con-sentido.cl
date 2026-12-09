@@ -140,15 +140,18 @@ export function socialMetadata({
   url,
   images = [OG_IMAGE],
   type = "website",
+  locale = SITE_LOCALE,
 }: {
   title: string;
   description: string;
   url: string;
+  /** Idioma de la pagina para Open Graph (es_CL, en_US...). */
+  locale?: string;
   images?: { url: string; width?: number; height?: number; alt?: string }[];
   type?: "website" | "article";
 }): Pick<Metadata, "openGraph" | "twitter"> {
   return {
-    openGraph: { title, description, url, type, locale: SITE_LOCALE, siteName: SITE_NAME, images },
+    openGraph: { title, description, url, type, locale, siteName: SITE_NAME, images },
     twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
   };
 }

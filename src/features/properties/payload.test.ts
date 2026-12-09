@@ -154,6 +154,7 @@ describe("arriendo con administracion, exclusividad y gastos comunes", () => {
     p.main.operation = "arriendo_administracion";
     p.main.adminFeePct = "8,5";
     p.main.exclusive = true;
+    p.main.cowork = true;
     p.main.commonExpenses = 3.5;
     p.main.commonExpensesCurrency = "UF";
     p.characteristics.landAreaM2 = 25_000;
@@ -167,6 +168,7 @@ describe("arriendo con administracion, exclusividad y gastos comunes", () => {
     expect(row).toMatchObject({
       admin_fee_pct: 8.5,
       exclusive: true,
+      cowork: true,
       common_expenses: 3.5,
       common_expenses_currency: "UF",
     });

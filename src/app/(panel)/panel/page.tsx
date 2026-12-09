@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { LuArrowUpRight, LuChartColumn, LuMessageSquareText } from "react-icons/lu";
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
+import ExecutiveFilter from "@/features/panel/executive-filter";
 import DashboardCharts, { type DashboardData } from "@/features/panel/dashboard-charts";
 import {
   OPERATION_LABEL,
@@ -21,8 +22,23 @@ import RefreshRequests from "@/features/requests/refresh-button";
 import MessageList from "@/features/requests/message-list";
 import { can, requireActiveUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { z } from "zod";
 import PageHeader from "@/shared/components/ui/page-header";
 import TabsNav from "@/shared/components/ui/tabs-nav";
+
+/** Mensajes de propiedades sin leer de una persona (para el contador del resumen filtrado). */
+async function countPersonUnread(ownerId: string): Promise<number> {
+  const { count } = await (
+    await createClient()
+  )
+    .from("clients")
+    .select("id", { count: "exact", head: true })
+    .is("deleted_at", null)
+    .eq("source", "web")
+    .is("read_at", null)
+    .eq("owner_id", ownerId);
+  return count ?? 0;
+}
 
 /** Fecha ISO de hace `n` dias (fuera del componente: depende del reloj). */
 function daysAgo(n: number): string {
@@ -78,9 +94,24 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
   const wanted = (await searchParams).tab;
   const tab = wanted === "mensajes" && seesClients ? wanted : "estadisticas";
   const stats = tab === "estadisticas";
+  // El administrador puede ver el resumen de una persona (ejecutivo u otro administrador); por defecto, el general.
+  const people = global
+    ? ((
+        await supabase
+          .from("profiles")
+          .select("id, first_name, last_name")
+          .eq("status", "active")
+          .order("first_name")
+          .order("last_name")
+      ).data ?? [])
+    : [];
+  const wantedPerson = z.uuid().safeParse((await searchParams).ejecutivo);
+  const person = wantedPerson.success ? people.find((p) => p.id === wantedPerson.data) : undefined;
+  const personName = person ? `${person.first_name} ${person.last_name}`.trim() : null;
   // Alcance de las cifras: globales solo con dashboard.read_all; si no, solo lo propio.
+  const scopeOwner = person?.id ?? (global ? null : user.id);
   const scope = <T extends { eq: (c: string, v: string) => T }>(q: T) =>
-    global ? q : q.eq("owner_id", user.id);
+    scopeOwner ? q.eq("owner_id", scopeOwner) : q;
 
   const countProperties = async (status: (typeof propertyStatuses)[number]) => {
     const base = supabase
@@ -112,17 +143,28 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
   ] = await Promise.all([
     stats && seesProperties ? Promise.all(propertyStatuses.map((s) => countProperties(s))) : null,
     stats && seesClients ? Promise.all(clientStatuses.map((s) => countClients(s))) : null,
-    stats && global
+    stats && global && !person
       ? supabase
           .from("profiles")
           .select("id", { count: "exact", head: true })
           .eq("status", "active")
       : null,
-    seesClients ? countNewRequests({ all: adminClients, userId: user.id }) : null,
-    tab === "mensajes" && seesClients
-      ? listRequests({ all: adminClients, userId: user.id, pageSize: 10 })
+    seesClients
+      ? person
+        ? countPersonUnread(person.id)
+        : countNewRequests({ all: adminClients, userId: user.id })
       : null,
-    tab === "mensajes" && adminClients ? listContactRequests({ page: 1, pageSize: 5 }) : null,
+    tab === "mensajes" && seesClients
+      ? listRequests({
+          all: adminClients,
+          userId: user.id,
+          pageSize: 10,
+          ejecutivo: person?.id,
+        })
+      : null,
+    tab === "mensajes" && adminClients && !person
+      ? listContactRequests({ page: 1, pageSize: 5 })
+      : null,
     stats && seesClients
       ? scope(
           supabase
@@ -172,15 +214,21 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
     showClients: Boolean(clientCounts),
   };
 
+  const suffix = person ? `ejecutivo=${person.id}` : "";
   const tabs = [
-    { key: "estadisticas", label: "Estadísticas", href: "/panel", icon: LuChartColumn },
+    {
+      key: "estadisticas",
+      label: "Estadísticas",
+      href: suffix ? `/panel?${suffix}` : "/panel",
+      icon: LuChartColumn,
+    },
     ...(seesClients
       ? [
           {
             key: "mensajes",
             label: "Solicitudes de contacto",
             icon: LuMessageSquareText,
-            href: "/panel?tab=mensajes",
+            href: `/panel?tab=mensajes${suffix ? `&${suffix}` : ""}`,
             badge: newRequests ?? 0,
           },
         ]
@@ -192,9 +240,23 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
       <PageHeader
         title={`Hola, ${user.firstName}`}
         description={
-          global
-            ? "Resumen de toda la plataforma."
-            : "Resumen de tus propiedades, clientes y mensajes."
+          personName
+            ? `Resumen de ${personName}.`
+            : global
+              ? "Resumen de toda la plataforma."
+              : "Resumen de tus propiedades, clientes y mensajes."
+        }
+        actions={
+          global && people.length ? (
+            <ExecutiveFilter
+              value={person?.id ?? "todos"}
+              tab={tab}
+              options={people.map((p) => ({
+                value: p.id,
+                label: `${p.first_name} ${p.last_name}`.trim(),
+              }))}
+            />
+          ) : undefined
         }
       />
       <TabsNav label="Secciones del resumen" active={tab} tabs={tabs} />
@@ -270,7 +332,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/panel">["
             </h2>
             <div className="flex items-center gap-3">
               <RefreshRequests />
-              <MarkAllRead unread={newRequests ?? 0} />
+              {person ? null : <MarkAllRead unread={newRequests ?? 0} />}
               <Link href="/panel/solicitudes-contacto" className="text-sm underline">
                 Ver todas
               </Link>

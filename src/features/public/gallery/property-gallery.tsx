@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LuCamera, LuChevronLeft, LuChevronRight, LuMaximize, LuX } from "react-icons/lu";
 import PropertyImage from "@/features/properties/property-image";
 import { clientEnv } from "@/lib/env/client";
+import { useI18n } from "@/lib/i18n/client";
 import { publicImageUrl } from "@/lib/storage/keys";
 
 type Img = { id: string; prefix: string; width: number | null; height: number | null };
@@ -89,6 +90,7 @@ function Thumbs({
   onSelect: (i: number) => void;
   dark?: boolean;
 }) {
+  const { t } = useI18n();
   const row = useRef<HTMLUListElement>(null);
 
   // La miniatura activa siempre queda a la vista.
@@ -112,7 +114,7 @@ function Thumbs({
     <div className="flex items-center gap-2">
       <button
         type="button"
-        aria-label="Desplazar miniaturas a la izquierda"
+        aria-label={t("Desplazar miniaturas a la izquierda")}
         onClick={() => scrollRow(-1)}
         className={`${arrow} max-sm:hidden`}
       >
@@ -127,7 +129,7 @@ function Thumbs({
             <button
               type="button"
               onClick={() => onSelect(i)}
-              aria-label={`Ver foto ${i + 1} de ${images.length}`}
+              aria-label={t("Ver foto {n} de {total}", { n: i + 1, total: images.length })}
               aria-current={i === index ? "true" : undefined}
               className={`block overflow-hidden rounded-2xl transition-all duration-300 ${
                 i === index
@@ -140,7 +142,7 @@ function Thumbs({
               <PropertyImage
                 prefix={img.prefix}
                 variant="thumb"
-                alt={`Miniatura ${i + 1} de ${images.length}`}
+                alt={t("Miniatura {n} de {total}", { n: i + 1, total: images.length })}
                 width={192}
                 height={128}
                 className="h-16 w-24 object-cover sm:h-[4.5rem] sm:w-28"
@@ -151,7 +153,7 @@ function Thumbs({
       </ul>
       <button
         type="button"
-        aria-label="Desplazar miniaturas a la derecha"
+        aria-label={t("Desplazar miniaturas a la derecha")}
         onClick={() => scrollRow(1)}
         className={`${arrow} max-sm:hidden`}
       >
@@ -179,6 +181,7 @@ function Lightbox({
   select: (i: number) => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
   usePreload(images, index);
 
@@ -224,7 +227,7 @@ function Lightbox({
       data-lightbox
       role="dialog"
       aria-modal="true"
-      aria-label={`Fotos de ${title}`}
+      aria-label={t("Fotos de {title}", { title })}
       className="fixed inset-0 z-[60] flex flex-col bg-[oklch(0.17_0.04_248.5/0.97)] text-white"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -242,7 +245,7 @@ function Lightbox({
         <button
           ref={closeRef}
           type="button"
-          aria-label="Cerrar visor"
+          aria-label={t("Cerrar visor")}
           onClick={onClose}
           className={darkControl}
         >
@@ -256,7 +259,7 @@ function Lightbox({
             <Slide
               key={img.id}
               img={img}
-              alt={`${title}, foto ${index + 1} de ${images.length}`}
+              alt={t("{title}, foto {n} de {total}", { title, n: index + 1, total: images.length })}
               dir={dir}
               onSwipe={go}
               fit="contain"
@@ -265,7 +268,7 @@ function Lightbox({
         </div>
         <button
           type="button"
-          aria-label="Foto anterior"
+          aria-label={t("Foto anterior")}
           disabled={index === 0}
           onClick={() => go(-1)}
           className={`${darkControl} absolute top-1/2 left-3 -translate-y-1/2 sm:left-6`}
@@ -274,7 +277,7 @@ function Lightbox({
         </button>
         <button
           type="button"
-          aria-label="Foto siguiente"
+          aria-label={t("Foto siguiente")}
           disabled={index === images.length - 1}
           onClick={() => go(1)}
           className={`${darkControl} absolute top-1/2 right-3 -translate-y-1/2 sm:right-6`}
@@ -295,6 +298,7 @@ function Lightbox({
  * visor a pantalla completa al hacer clic.
  */
 export default function PropertyGallery({ images, title }: { images: Img[]; title: string }) {
+  const { t } = useI18n();
   const [{ index, dir }, setView] = useState({ index: 0, dir: 1 });
   const [open, setOpen] = useState(false);
   const count = images.length;
@@ -318,13 +322,13 @@ export default function PropertyGallery({ images, title }: { images: Img[]; titl
   if (!img) return null;
 
   return (
-    <section aria-label="Fotos de la propiedad" className="flex flex-col gap-3">
+    <section aria-label={t("Fotos de la propiedad")} className="flex flex-col gap-3">
       <div className="bg-surface-2 shadow-soft relative aspect-[3/2] overflow-hidden rounded-[2rem] sm:aspect-[16/10]">
         <AnimatePresence initial={false} mode="popLayout">
           <Slide
             key={img.id}
             img={img}
-            alt={`${title}, foto ${index + 1} de ${count}`}
+            alt={t("{title}, foto {n} de {total}", { title, n: index + 1, total: count })}
             dir={dir}
             onSwipe={go}
             fit="cover"
@@ -337,7 +341,7 @@ export default function PropertyGallery({ images, title }: { images: Img[]; titl
           <>
             <button
               type="button"
-              aria-label="Foto anterior"
+              aria-label={t("Foto anterior")}
               disabled={index === 0}
               onClick={() => go(-1)}
               className={`${lightControl} absolute top-1/2 left-4 -translate-y-1/2`}
@@ -346,7 +350,7 @@ export default function PropertyGallery({ images, title }: { images: Img[]; titl
             </button>
             <button
               type="button"
-              aria-label="Foto siguiente"
+              aria-label={t("Foto siguiente")}
               disabled={index === count - 1}
               onClick={() => go(1)}
               className={`${lightControl} absolute top-1/2 right-4 -translate-y-1/2`}
@@ -366,7 +370,7 @@ export default function PropertyGallery({ images, title }: { images: Img[]; titl
           className="bg-brand-blue-text hover:bg-accent absolute right-4 bottom-4 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-white shadow-md transition-[filter,transform] active:scale-95"
         >
           <LuMaximize aria-hidden="true" className="size-4" />
-          Ampliar
+          {t("Ampliar")}
         </button>
       </div>
 

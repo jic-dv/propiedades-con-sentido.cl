@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { IconType } from "react-icons";
 import { LuCheck, LuChevronDown } from "react-icons/lu";
+import { useI18n } from "@/lib/i18n/client";
 
 export type ListboxOption = {
   value: string;
@@ -56,6 +57,7 @@ export default function Listbox({
   invalid,
   placeholder,
 }: Props) {
+  const { t } = useI18n();
   const uid = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -185,7 +187,7 @@ export default function Listbox({
           <span
             className={`min-w-0 flex-1 truncate text-base ${selected ? "text-ink" : "text-muted"}`}
           >
-            {selected ? (selected.short ?? selected.label) : (placeholder ?? "Selecciona")}
+            {selected ? (selected.short ?? selected.label) : (placeholder ?? t("Selecciona"))}
           </span>
         ) : compact ? (
           <span className="flex min-w-0 flex-1 items-baseline gap-2 text-sm whitespace-nowrap">

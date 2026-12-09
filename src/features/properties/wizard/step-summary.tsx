@@ -103,6 +103,7 @@ export default function StepSummary({
             ],
             ["Tipo de inmueble", TYPE_LABEL[m.type]],
             ["Con exclusividad", m.exclusive ? "Sí" : "No"],
+            ["Cowork", m.cowork ? "Sí" : "No"],
             ["Moneda", m.currency],
             ["Precio", m.price > 0 ? formatPrice(m.price, m.currency) : null],
             [

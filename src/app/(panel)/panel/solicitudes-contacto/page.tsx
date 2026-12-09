@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
-import { LuBot, LuBuilding2, LuMail } from "react-icons/lu";
+import { LuBot, LuBuilding2, LuHandshake, LuMail } from "react-icons/lu";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
 import { CLIENT_STATUS_LABEL, clientStatuses } from "@/features/clients/constants";
@@ -12,6 +12,7 @@ import {
   operations,
   propertyTypes,
 } from "@/features/properties/constants";
+import AllianceRequestList, { listAllianceRequests } from "@/features/requests/alliance-requests";
 import ChatbotLeadList, { listChatbotLeads } from "@/features/requests/chatbot-leads";
 import ContactRequestList, { listContactRequests } from "@/features/requests/contact-requests";
 import { RANGES, rangeSchema, rangeStart, type Range } from "@/features/requests/date-range";
@@ -54,9 +55,12 @@ async function Requests({
   });
   // El ejecutivo solo ve los mensajes de sus propiedades; el formulario del inicio es de la administracion.
   const rawTab = firstParam(raw.tab);
-  const tab: "formulario" | "propiedades" | "whatsapp" | "chatbot" = !all
+  const tab: "formulario" | "propiedades" | "whatsapp" | "chatbot" | "alianzas" = !all
     ? "propiedades"
-    : rawTab === "propiedades" || rawTab === "whatsapp" || rawTab === "chatbot"
+    : rawTab === "propiedades" ||
+        rawTab === "whatsapp" ||
+        rawTab === "chatbot" ||
+        rawTab === "alianzas"
       ? rawTab
       : "formulario";
   const rango: Range = rangeSchema.parse(firstParam(raw.rango));
@@ -69,13 +73,15 @@ async function Requests({
     : undefined;
 
   const split = await countUnreadSplit({ all, userId: user.id });
-  const unread = split.properties + split.forms + split.whatsapp + split.chatbot;
+  const unread = split.properties + split.forms + split.whatsapp + split.chatbot + split.alliances;
   const form =
     tab === "formulario" ? await listContactRequests({ desde, page: pagina, pageSize: por }) : null;
   const leads =
     tab === "whatsapp" ? await listWhatsappLeads({ desde, page: pagina, pageSize: por }) : null;
   const bot =
     tab === "chatbot" ? await listChatbotLeads({ desde, page: pagina, pageSize: por }) : null;
+  const alliances =
+    tab === "alianzas" ? await listAllianceRequests({ desde, page: pagina, pageSize: por }) : null;
   const props =
     tab === "propiedades"
       ? await listRequests({
@@ -103,8 +109,8 @@ async function Requests({
             .order("first_name")
         ).data ?? [])
       : [];
-  const rows = form?.rows ?? leads?.rows ?? bot?.rows ?? props?.rows ?? [];
-  const count = form?.count ?? leads?.count ?? bot?.count ?? props?.count ?? 0;
+  const rows = form?.rows ?? leads?.rows ?? bot?.rows ?? alliances?.rows ?? props?.rows ?? [];
+  const count = form?.count ?? leads?.count ?? bot?.count ?? alliances?.count ?? props?.count ?? 0;
 
   const href = (extra: Record<string, string | number | undefined>) =>
     buildHref(BASE, {
@@ -166,6 +172,17 @@ async function Requests({
               }),
               icon: LuBot,
               badge: split.chatbot,
+            },
+            {
+              key: "alianzas",
+              label: "Alianzas",
+              href: buildHref(BASE, {
+                tab: "alianzas",
+                rango: rango === "todas" ? undefined : rango,
+                por,
+              }),
+              icon: LuHandshake,
+              badge: split.alliances,
             },
           ]}
         />
@@ -294,6 +311,8 @@ async function Requests({
         <WhatsappLeadList rows={leads.rows} />
       ) : bot ? (
         <ChatbotLeadList rows={bot.rows} />
+      ) : alliances ? (
+        <AllianceRequestList rows={alliances.rows} />
       ) : props ? (
         <MessageList rows={props.rows} showBroker={all} />
       ) : null}

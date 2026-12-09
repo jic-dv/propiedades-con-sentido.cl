@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { LuX } from "react-icons/lu";
+import { useI18n } from "@/lib/i18n/client";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -24,6 +25,7 @@ export default function Modal({
   size?: "md" | "lg";
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
 
@@ -57,7 +59,7 @@ export default function Modal({
         >
           <button
             type="button"
-            aria-label="Cerrar"
+            aria-label={t("Cerrar")}
             tabIndex={-1}
             onClick={onClose}
             className="bg-accent/55 absolute inset-0 cursor-default backdrop-blur-sm"
@@ -89,7 +91,7 @@ export default function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Cerrar"
+                aria-label={t("Cerrar")}
                 className="grid size-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/15"
               >
                 <LuX aria-hidden="true" className="size-4" />

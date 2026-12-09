@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { LuChevronDown, LuCircleUser, LuLayoutDashboard, LuLogIn, LuLogOut } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
+import { useI18n } from "@/lib/i18n/client";
 
 export type AccountUser = { name: string; role: string };
 
@@ -14,18 +15,19 @@ const item =
   "text-ink hover:bg-surface-2 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors";
 
 function Content({ user, onNavigate }: { user: AccountUser | null; onNavigate?: () => void }) {
+  const { t } = useI18n();
   if (!user) {
     return (
       <>
         <div className="px-3 pt-2 pb-1">
-          <p className="text-ink text-sm font-semibold">Acceso de equipo</p>
+          <p className="text-ink text-sm font-semibold">{t("Acceso de equipo")}</p>
           <p className="text-muted text-xs leading-snug">
-            Para ejecutivos y administradores de la plataforma.
+            {t("Para ejecutivos y administradores de la plataforma.")}
           </p>
         </div>
-        <Link href="/ingresar" title="Iniciar sesión" onClick={onNavigate} className={item}>
+        <Link href="/ingresar" title={t("Iniciar sesión")} onClick={onNavigate} className={item}>
           <LuLogIn aria-hidden="true" className="icon-hover text-brand-blue-text size-4" />
-          Iniciar sesión
+          {t("Iniciar sesión")}
         </Link>
       </>
     );
@@ -36,14 +38,14 @@ function Content({ user, onNavigate }: { user: AccountUser | null; onNavigate?: 
         <p className="text-ink truncate text-sm font-semibold">{user.name}</p>
         <p className="text-muted text-xs">{user.role}</p>
       </div>
-      <Link href="/panel" title="Ir al panel" onClick={onNavigate} className={item}>
+      <Link href="/panel" title={t("Ir al panel")} onClick={onNavigate} className={item}>
         <LuLayoutDashboard aria-hidden="true" className="icon-hover text-brand-blue-text size-4" />
-        Ir al panel
+        {t("Ir al panel")}
       </Link>
       <form action={signOutAction}>
         <button type="submit" className={item}>
           <LuLogOut aria-hidden="true" className="icon-hover text-muted size-4" />
-          Cerrar sesión
+          {t("Cerrar sesión")}
         </button>
       </form>
     </>
@@ -67,6 +69,7 @@ export function AccountInline({
 
 /** Boton "Ir a mi cuenta" con menu desplegable. Solo ofrece ingresar: no hay registro publico. */
 export default function AccountDropdown({ user }: { user: AccountUser | null }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -104,7 +107,7 @@ export default function AccountDropdown({ user }: { user: AccountUser | null }) 
         <span className="bg-surface-2 text-brand-blue-text flex size-8 items-center justify-center rounded-full">
           <LuCircleUser aria-hidden="true" className="icon-hover size-4" />
         </span>
-        Ir a mi cuenta
+        {t("Ir a mi cuenta")}
         <LuChevronDown
           aria-hidden="true"
           className={`text-muted size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}

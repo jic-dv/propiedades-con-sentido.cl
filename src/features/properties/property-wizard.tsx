@@ -252,6 +252,8 @@ export default function PropertyWizard({
                 value={payload.characteristics}
                 errors={errors}
                 patch={(x) => patch("characteristics", x)}
+                cowork={payload.main.cowork}
+                onCowork={(cowork) => patch("main", { cowork })}
               />
             ) : step === 2 ? (
               <StepLocation
