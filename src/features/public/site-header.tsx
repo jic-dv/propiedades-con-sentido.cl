@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import type { IconType } from "react-icons";
 import { LuArrowUpRight, LuHouse, LuMessageCircle, LuSparkles, LuUsers } from "react-icons/lu";
 import { useI18n } from "@/lib/i18n/client";
@@ -207,7 +207,10 @@ export default function SiteHeader({
 
           <div className="flex items-center gap-2">
             <div className="hidden lg:block">
-              <LanguageSwitcher />
+              {/* usePathname exige Suspense: sin él, regenerar una ficha en el servidor deja la página vacía. */}
+              <Suspense fallback={<span className="inline-block h-11 w-[4.5rem]" />}>
+                <LanguageSwitcher />
+              </Suspense>
             </div>
             <div className="hidden lg:block">{account}</div>
             <Link
@@ -299,7 +302,9 @@ export default function SiteHeader({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.08 + NAV.length * 0.07, duration: 0.4, ease: EASE }}
               >
-                <LanguageInline onNavigate={() => setOpen(false)} />
+                <Suspense fallback={null}>
+                  <LanguageInline onNavigate={() => setOpen(false)} />
+                </Suspense>
                 {accountMobile}
                 <Link
                   href={path("/#contacto")}
