@@ -15,14 +15,11 @@ test.describe("agenda de visitas", () => {
     page,
   }) => {
     test.setTimeout(180_000);
-    page.on("dialog", (d) => void d.accept());
     const client = `Cliente Agenda ${Date.now()}`;
 
     // 1. El ejecutivo publica horarios de 09:00 a 11:00 (dos de 60 min) durante tres dias.
     await page.goto("/panel/agenda-visitas?tab=calendario");
     await expect(page.getByRole("heading", { name: "Publicar horarios" })).toBeVisible();
-    await page.getByLabel("Desde", { exact: true }).fill(dayFromNow(2));
-    await page.getByLabel("Hasta", { exact: true }).fill(dayFromNow(4));
     // Solo se pueden elegir los dias de la semana que caen dentro del rango: los demas salen deshabilitados.
     const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
     const inRange = new Set(
@@ -31,6 +28,17 @@ test.describe("agenda de visitas", () => {
         return WEEKDAYS[(dow + 6) % 7];
       }),
     );
+    // Si se escribe antes de que la pagina termine de cargar, el formulario restablece las fechas: se reintenta
+    // hasta que el rango quede aplicado (solo habilitados los dias que caen dentro).
+    await expect(async () => {
+      await page.getByLabel("Desde", { exact: true }).fill(dayFromNow(2));
+      await page.getByLabel("Hasta", { exact: true }).fill(dayFromNow(4));
+      for (const d of WEEKDAYS.filter((w) => !inRange.has(w))) {
+        await expect(page.getByRole("checkbox", { name: new RegExp(`^${d}`) })).toBeDisabled({
+          timeout: 1_000,
+        });
+      }
+    }).toPass({ timeout: 20_000 });
     for (const d of WEEKDAYS) {
       const box = page.getByRole("checkbox", { name: new RegExp(`^${d}`) });
       if (!inRange.has(d)) {
@@ -92,6 +100,11 @@ test.describe("agenda de visitas", () => {
     await expect(page.getByText("Visita confirmada.").first()).toBeVisible();
     await expect(card.getByText("Confirmada")).toBeVisible();
     await card.getByRole("button", { name: "Cancelar" }).click();
+    // La cancelacion pide confirmacion en un dialogo propio (no el confirm nativo del navegador).
+    await page
+      .getByRole("dialog", { name: "Cancelar visita" })
+      .getByRole("button", { name: "Sí, cancelar visita" })
+      .click();
     await expect(card.getByText("Cancelada")).toBeVisible();
 
     dialog = await openDialog();
@@ -104,6 +117,10 @@ test.describe("agenda de visitas", () => {
     // 5. Limpieza: se retiran los horarios libres de la prueba.
     await page.goto("/panel/agenda-visitas?tab=calendario");
     await page.getByRole("button", { name: "Retirar horarios libres" }).click();
+    await page
+      .getByRole("dialog", { name: "Retirar horarios libres" })
+      .getByRole("button", { name: "Sí, retirar" })
+      .click();
     await expect(page.getByText(/Se retiraron \d+ horarios libres/)).toBeVisible();
   });
 
