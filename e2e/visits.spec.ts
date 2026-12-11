@@ -23,9 +23,21 @@ test.describe("agenda de visitas", () => {
     await expect(page.getByRole("heading", { name: "Publicar horarios" })).toBeVisible();
     await page.getByLabel("Desde", { exact: true }).fill(dayFromNow(2));
     await page.getByLabel("Hasta", { exact: true }).fill(dayFromNow(4));
-    for (const d of ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]) {
-      // Se hace clic en la etiqueta visible, como un usuario real (el input real esta oculto).
+    // Solo se pueden elegir los dias de la semana que caen dentro del rango: los demas salen deshabilitados.
+    const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    const inRange = new Set(
+      [2, 3, 4].map((n) => {
+        const dow = new Date(`${dayFromNow(n)}T00:00:00Z`).getUTCDay();
+        return WEEKDAYS[(dow + 6) % 7];
+      }),
+    );
+    for (const d of WEEKDAYS) {
       const box = page.getByRole("checkbox", { name: new RegExp(`^${d}`) });
+      if (!inRange.has(d)) {
+        await expect(box).toBeDisabled();
+        continue;
+      }
+      // Se hace clic en la etiqueta visible, como un usuario real (el input real esta oculto).
       if (!(await box.isChecked())) {
         await page.locator("label").filter({ has: box }).click();
       }
