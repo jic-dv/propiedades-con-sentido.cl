@@ -14,7 +14,7 @@ export async function loadDrive(section: DriveSection) {
       .order("name"),
     supabase
       .from("drive_files")
-      .select("id, folder_id, name, ext, size_bytes, owner_name, updated_at")
+      .select("id, folder_id, name, ext, size_bytes, url, owner_name, updated_at")
       .eq("section", section)
       .order("name"),
   ]);

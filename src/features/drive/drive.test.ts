@@ -5,6 +5,8 @@ import {
   cleanBaseName,
   formatSize,
   hasValidSignature,
+  linkHost,
+  normalizeUrl,
   splitFileName,
   STORAGE_KEY_PATTERN,
 } from "./constants";
@@ -23,6 +25,7 @@ const file = (id: string, name: string, folder_id: string | null): DriveFile => 
   folder_id,
   ext: "pdf",
   size_bytes: 10,
+  url: null,
   owner_name: "Ana",
   updated_at: "2026-12-01T00:00:00Z",
 });
@@ -136,5 +139,32 @@ describe("buildRows", () => {
   });
   it("limita la busqueda a la carpeta abierta", () => {
     expect(ids(buildRows({ folders, files, query: "logo", currentFolderId: "f1" }))).toEqual([]);
+  });
+});
+
+describe("normalizeUrl", () => {
+  it("completa con https y acepta http/https", () => {
+    expect(normalizeUrl("www.sii.cl/info")).toEqual({ ok: true, url: "https://www.sii.cl/info" });
+    expect(normalizeUrl("  http://ejemplo.cl ")).toEqual({ ok: true, url: "http://ejemplo.cl/" });
+    expect(normalizeUrl("https://a.cl/x?y=1#z")).toMatchObject({ ok: true });
+  });
+
+  it("rechaza esquemas peligrosos, espacios y direcciones sin dominio", () => {
+    for (const bad of [
+      "javascript:alert(1)",
+      "data:text/html,hola",
+      "mailto:a@b.cl",
+      "ftp://a.cl",
+      "https://",
+      "hola",
+      "a b.cl",
+      "",
+    ]) {
+      expect(normalizeUrl(bad).ok).toBe(false);
+    }
+  });
+
+  it("muestra solo el dominio", () => {
+    expect(linkHost("https://www.sii.cl/ruta?x=1")).toBe("sii.cl");
   });
 });

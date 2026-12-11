@@ -14,6 +14,7 @@ import {
   LuX,
 } from "react-icons/lu";
 import { ActionButton } from "@/shared/components/ui/action-icon";
+import ConfirmDialog from "@/shared/components/ui/confirm-dialog";
 import { useToast } from "@/shared/components/ui/toaster";
 import { clientEnv } from "@/lib/env/client";
 import { publicImageUrl } from "@/lib/storage/keys";
@@ -248,7 +249,8 @@ export default function ImageManager({
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
-  const [, startTransition] = useTransition();
+  const [deleting, startTransition] = useTransition();
+  const [toDelete, setToDelete] = useState<string | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
   const { notify } = useToast();
 
@@ -409,7 +411,6 @@ export default function ImageManager({
   }
 
   function remove(id: string) {
-    if (!window.confirm("¿Eliminar esta imagen? No se puede deshacer.")) return;
     startTransition(async () => {
       const res = await deleteImageAction({ propertyId, imageId: id });
       if (!res.ok) setErrors([res.message ?? "No se pudo eliminar."]);
@@ -418,12 +419,23 @@ export default function ImageManager({
           ? { tone: "success", message: "Imagen eliminada.", key: `image-deleted-${id}` }
           : { tone: "error", message: res.message ?? "No se pudo eliminar." },
       );
+      setToDelete(null);
       router.refresh();
     });
   }
 
   return (
     <section aria-labelledby="imagenes" className="flex flex-col gap-4">
+      <ConfirmDialog
+        open={toDelete !== null}
+        onClose={() => setToDelete(null)}
+        title="Eliminar imagen"
+        pending={deleting}
+        confirmLabel="Sí, eliminar imagen"
+        onConfirm={() => toDelete && remove(toDelete)}
+      >
+        <p>Vas a eliminar esta imagen de la propiedad. No se puede deshacer.</p>
+      </ConfirmDialog>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="imagenes" className="text-lg font-semibold">
@@ -484,7 +496,7 @@ export default function ImageManager({
                 onDrag={onDrag}
                 onDrop={onDrop}
                 onCover={makeCover}
-                onRemove={remove}
+                onRemove={setToDelete}
                 onOpen={setViewer}
                 registerRef={registerRef}
               />

@@ -27,6 +27,7 @@ import {
   cleanBaseName,
   driveKey,
   hasValidSignature,
+  normalizeUrl,
   splitFileName,
 } from "./constants";
 
@@ -132,7 +133,7 @@ export async function deleteFolderAction(input: unknown): Promise<Result> {
   const { error } = await supabase.from("drive_folders").delete().eq("id", p.data.id);
   if (error) return { ok: false, message: GENERIC };
   try {
-    await deleteObjects((files ?? []).map((f) => f.storage_key));
+    await deleteObjects((files ?? []).flatMap((f) => (f.storage_key ? [f.storage_key] : [])));
   } catch {
     // Los registros ya no existen; un objeto huerfano no es visible para nadie.
   }
@@ -324,7 +325,7 @@ export async function deleteFileAction(input: unknown): Promise<Result> {
     .maybeSingle();
   const { error } = await supabase.from("drive_files").delete().eq("id", p.data.id);
   if (error) return { ok: false, message: GENERIC };
-  if (data) await deleteObjects([data.storage_key]).catch(() => undefined);
+  if (data?.storage_key) await deleteObjects([data.storage_key]).catch(() => undefined);
   done();
   return { ok: true };
 }
@@ -351,6 +352,7 @@ export async function requestReplaceAction(
     .eq("id", p.data.id)
     .maybeSingle();
   if (!row) return { ok: false, message: "Archivo no encontrado." };
+  if (!row.ext) return { ok: false, message: "Un link no se actualiza con un archivo." };
   if (row.ext !== check.ext) {
     return {
       ok: false,
@@ -378,6 +380,7 @@ export async function confirmReplaceAction(input: unknown): Promise<Result> {
     .from("drive_files")
     .select("storage_key, section")
     .eq("id", p.data.id)
+    .not("storage_key", "is", null)
     .maybeSingle();
   if (!row || !p.data.key.startsWith(`drive/${row.section}/`)) {
     return { ok: false, message: "Archivo no encontrado." };
@@ -392,7 +395,69 @@ export async function confirmReplaceAction(input: unknown): Promise<Result> {
     await deleteObjects([p.data.key]).catch(() => undefined);
     return { ok: false, message: GENERIC };
   }
-  await deleteObjects([row.storage_key]).catch(() => undefined);
+  if (row.storage_key) await deleteObjects([row.storage_key]).catch(() => undefined);
+  done();
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- links
+
+const linkFields = z.object({
+  name: z
+    .string()
+    .transform((v) => cleanBaseName(v, 100))
+    .pipe(z.string().min(1, "Escribe un título para el link")),
+  url: z.string().max(2100),
+});
+
+/** Crea un link (solo en "Links de interes"): titulo y direccion http/https, en una carpeta o suelto. */
+export async function createLinkAction(input: unknown): Promise<Result<{ id: string }>> {
+  const user = await requirePermission("drive.create");
+  const p = linkFields.extend({ folderId }).safeParse(input);
+  if (!p.success) return { ok: false, message: p.error.issues[0]?.message ?? "Datos no válidos." };
+  const url = normalizeUrl(p.data.url);
+  if (!url.ok) return { ok: false, message: url.message };
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("drive_files")
+    .select("id", { count: "exact", head: true })
+    .eq("section", "links");
+  if ((count ?? 0) >= MAX_FILES_PER_SECTION) {
+    return { ok: false, message: `Se admiten hasta ${MAX_FILES_PER_SECTION} elementos.` };
+  }
+  const { data, error } = await supabase
+    .from("drive_files")
+    .insert({
+      section: "links",
+      folder_id: p.data.folderId,
+      name: p.data.name,
+      url: url.url,
+      owner_id: user.id,
+      owner_name: ownerName(user),
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, message: GENERIC };
+  done();
+  return { ok: true, id: data.id };
+}
+
+/** Cambia el titulo y la direccion de un link existente. */
+export async function updateLinkAction(input: unknown): Promise<Result> {
+  await requirePermission("drive.edit");
+  const p = linkFields.extend({ id: z.uuid() }).safeParse(input);
+  if (!p.success) return { ok: false, message: p.error.issues[0]?.message ?? "Datos no válidos." };
+  const url = normalizeUrl(p.data.url);
+  if (!url.ok) return { ok: false, message: url.message };
+  const { data, error } = await (
+    await createClient()
+  )
+    .from("drive_files")
+    .update({ name: p.data.name, url: url.url })
+    .eq("id", p.data.id)
+    .not("url", "is", null)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: GENERIC };
   done();
   return { ok: true };
 }
@@ -410,7 +475,7 @@ export async function getDownloadUrlAction(input: unknown): Promise<Result<{ url
     .select("storage_key, name, ext")
     .eq("id", p.data.id)
     .maybeSingle();
-  if (!data) return { ok: false, message: "Archivo no encontrado." };
+  if (!data?.storage_key || !data.ext) return { ok: false, message: "Archivo no encontrado." };
   try {
     return { ok: true, url: await presignGet(data.storage_key, `${data.name}.${data.ext}`) };
   } catch {

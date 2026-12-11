@@ -7,6 +7,7 @@ import { useId, useState } from "react";
 import type { IconType } from "react-icons";
 import {
   LuCalendarDays,
+  LuCirclePlay,
   LuBuilding2,
   LuFileText,
   LuLayoutDashboard,
@@ -35,6 +36,7 @@ const ICONS: Record<string, IconType> = {
   "/panel/equipo": LuBadgeCheck,
   "/panel/roles": LuShieldCheck,
   "/panel/soporte": LuLifeBuoy,
+  "/panel/tutoriales": LuCirclePlay,
 };
 
 export type NavLinkItem = { href: string; label: string; badge?: number; group?: string };

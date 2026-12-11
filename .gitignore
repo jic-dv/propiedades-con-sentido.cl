@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Respaldos locales de la base (datos de clientes: nunca al repo)
 backup-*.sql
+
+# Videos de tutoriales del CRM: pesan cientos de MB, no van al repositorio (se sirven solo a administradores).
+/public/videos/

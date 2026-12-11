@@ -3,6 +3,7 @@ import { LuCircleCheck, LuCircleX } from "react-icons/lu";
 import { createClient } from "@/lib/supabase/server";
 import Badge from "@/shared/components/ui/badge";
 import ContactReadToggle from "./contact-read-toggle";
+import DeleteMessageButton from "./delete-message";
 import { MessageContact } from "./message-actions";
 
 const when = (iso: string) =>
@@ -89,7 +90,10 @@ export default function ContactRequestList({ rows }: { rows: ContactRequestRow[]
                 </Badge>
               )}
             </p>
-            <ContactReadToggle id={r.id} read={r.read_at !== null} />
+            <div className="flex flex-wrap items-center gap-2">
+              <ContactReadToggle id={r.id} read={r.read_at !== null} />
+              <DeleteMessageButton id={r.id} kind="formulario" name={r.name} />
+            </div>
           </div>
         </li>
       ))}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireActiveUser, requirePermission, can } from "@/lib/auth/dal";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
 import { ticketStatuses } from "./status";
@@ -100,13 +101,26 @@ export async function setTicketStatusAction(_p: FormState, formData: FormData): 
   return { ok: true, message: "Estado actualizado." };
 }
 
+/** Elimina una solicitud de soporte: la administracion cualquiera; cada ejecutivo, las que el mismo creo. */
 export async function deleteTicketAction(_p: FormState, formData: FormData): Promise<FormState> {
-  await requirePermission("support.manage");
+  const user = await requireActiveUser();
+  const manage = can(user, "support.manage");
+  if (!manage && !can(user, "support.create")) return { ok: false, message: GENERIC };
   const id = z.uuid().safeParse(formData.get("ticketId"));
   if (!id.success) return { ok: false, message: "Solicitud no válida." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase
+  // La RLS de lectura deja ver solo las propias (o todas a la administracion): si no la ve, no la elimina.
+  const { data: ticket } = await supabase
+    .from("support_tickets")
+    .select("id")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (!ticket) return { ok: false, message: "La solicitud no existe." };
+  // Solo la administracion tiene permiso de borrado por RLS; para un ejecutivo (ya comprobado que es suya) se
+  // borra con el cliente de servicio. Los mensajes se eliminan en cascada.
+  const client = manage ? supabase : createAdminClient();
+  const { data, error } = await client
     .from("support_tickets")
     .delete()
     .eq("id", id.data)

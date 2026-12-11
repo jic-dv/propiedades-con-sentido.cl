@@ -54,4 +54,10 @@ export const NAV_ITEMS: NavItem[] = [
     anyOf: ["roles.manage"],
   },
   { href: "/panel/soporte", label: "Soporte", anyOf: ["support.create", "support.manage"] },
+  // Siempre al final: videos de capacitacion. El administrador ve todos; el ejecutivo, solo los suyos.
+  {
+    href: "/panel/tutoriales",
+    label: "Tutoriales",
+    anyOf: ["roles.manage", "properties.create", "clients.manage_own"],
+  },
 ];

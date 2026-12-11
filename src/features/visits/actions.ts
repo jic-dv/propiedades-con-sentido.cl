@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { can, requireActiveUser } from "@/lib/auth/dal";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/shared/types/form-state";
 import {
@@ -100,6 +101,44 @@ export async function createSlotsAction(_p: FormState, formData: FormData): Prom
   }
 
   const supabase = await createClient();
+  // Un horario no puede toparse con otro ya publicado del mismo ejecutivo. Publicar exactamente el mismo bloque
+  // otra vez no es un choque (se ignora); cualquier otro cruce, aunque sea parcial, se rechaza completo.
+  const first = slots[0]!.startsAt.toISOString();
+  const lastEnd = slots[slots.length - 1]!.endsAt.toISOString();
+  const { data: existing } = await supabase
+    .from("visit_slots")
+    .select("starts_at, ends_at")
+    .eq("owner_id", ownerId)
+    .lt("starts_at", lastEnd)
+    .gt("ends_at", first);
+  const taken = (existing ?? []).map((e) => ({
+    start: new Date(e.starts_at).getTime(),
+    end: new Date(e.ends_at).getTime(),
+  }));
+  const clashes = slots.filter((s) => {
+    const a = s.startsAt.getTime();
+    const b = s.endsAt.getTime();
+    return taken.some((t) => t.start < b && t.end > a && !(t.start === a && t.end === b));
+  });
+  if (clashes.length > 0) {
+    const fmt = new Intl.DateTimeFormat("es-CL", {
+      timeZone: "America/Santiago",
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const sample = clashes
+      .slice(0, 3)
+      .map((s) => fmt.format(s.startsAt))
+      .join("; ");
+    return {
+      ok: false,
+      message: `No se publicó nada: ${clashes.length} horario${clashes.length === 1 ? "" : "s"} se topa${clashes.length === 1 ? "" : "n"} con otros ya publicados (${sample}${clashes.length > 3 ? "…" : ""}). Borra esos horarios o elige otra hora.`,
+      values,
+    };
+  }
   // Los horarios que ya existen (mismo inicio) se conservan: crear el mismo bloque dos veces no duplica nada.
   const { data, error } = await supabase
     .from("visit_slots")
@@ -115,7 +154,11 @@ export async function createSlotsAction(_p: FormState, formData: FormData): Prom
   if (error) {
     return {
       ok: false,
-      message: error.code === "23514" ? "El calendario abarca como máximo un mes." : GENERIC,
+      message: error.message?.includes("VISIT_SLOT_OVERLAP")
+        ? "Alguno de esos horarios se topa con otro ya publicado."
+        : error.code === "23514"
+          ? "El calendario abarca como máximo un mes."
+          : GENERIC,
       values,
     };
   }
@@ -220,6 +263,33 @@ export async function setVisitStatusAction(
           ? "Visita marcada como realizada."
           : "Visita cancelada. El horario quedó libre.",
   };
+}
+
+/**
+ * Elimina una solicitud de visita (en cualquier estado). Al borrarla el horario vuelve a quedar libre.
+ * Ejecutivo: las suyas; administracion: todas. Nadie tiene permiso de borrado por RLS, asi que se borra con el
+ * cliente de servicio una vez comprobado, con la RLS de lectura, que la persona puede ver esa visita.
+ */
+export async function deleteVisitAction(id: string): Promise<{ ok: boolean; message: string }> {
+  const a = await actor();
+  if (!a || !z.uuid().safeParse(id).success) return { ok: false, message: GENERIC };
+  const { data: visible } = await (
+    await createClient()
+  )
+    .from("visit_requests")
+    .select("id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!visible) return { ok: false, message: "No se encontró la visita." };
+  const { data, error } = await createAdminClient()
+    .from("visit_requests")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: GENERIC };
+  revalidatePath("/panel/agenda-visitas");
+  revalidatePath("/panel", "layout");
+  return { ok: true, message: "Solicitud de visita eliminada." };
 }
 
 export async function markVisitsReadAction(): Promise<{ ok: boolean; message: string }> {

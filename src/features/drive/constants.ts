@@ -176,3 +176,43 @@ export const STORAGE_KEY_PATTERN =
 export function driveKey(section: DriveSection, id: string, ext: string): string {
   return `drive/${section}/${id}.${ext}`;
 }
+
+export const MAX_URL_LENGTH = 2000;
+
+export type UrlCheck = { ok: true; url: string } | { ok: false; message: string };
+
+/**
+ * Valida la direccion de un link: solo http o https. Si la persona la escribe sin el esquema ("empresa.cl/info")
+ * se completa con https://. Rechaza javascript:, data: y cualquier otro esquema, porque todo el equipo abre estos links.
+ */
+export function normalizeUrl(raw: string): UrlCheck {
+  const text = raw.trim();
+  if (!text) return { ok: false, message: "Escribe la dirección del link." };
+  if (/\s/.test(text)) return { ok: false, message: "La dirección no puede tener espacios." };
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) && !/^[^/]*:\d+(\/|$)/.test(text);
+  const full = hasScheme ? text : `https://${text}`;
+  if (full.length > MAX_URL_LENGTH)
+    return { ok: false, message: "La dirección es demasiado larga." };
+  let parsed: URL;
+  try {
+    parsed = new URL(full);
+  } catch {
+    return { ok: false, message: "La dirección no es válida." };
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return { ok: false, message: "Solo se admiten direcciones http o https." };
+  }
+  if (!parsed.hostname.includes(".") && parsed.hostname !== "localhost") {
+    return { ok: false, message: "La dirección no es válida." };
+  }
+  return { ok: true, url: parsed.href };
+}
+
+/** "https://www.sii.cl/ruta" -> "sii.cl": para mostrar de donde es el link. */
+export function linkHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}

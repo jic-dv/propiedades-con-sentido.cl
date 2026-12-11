@@ -127,7 +127,7 @@ function VisitCard({ v }: { v: VisitRow }) {
         <div className="flex flex-wrap items-center gap-3">
           <MessageContact email={v.email} phone={v.phone} />
         </div>
-        <VisitActions id={v.id} status={v.status} />
+        <VisitActions id={v.id} status={v.status} name={v.name} />
       </div>
     </li>
   );

@@ -5,10 +5,12 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   LuChevronRight,
   LuDownload,
+  LuExternalLink,
   LuFolderInput,
   LuFolderOpen,
   LuFolderPlus,
   LuLayoutGrid,
+  LuLink,
   LuLoader,
   LuPalette,
   LuPencil,
@@ -25,6 +27,7 @@ import {
   confirmReplaceAction,
   confirmUploadAction,
   createFolderAction,
+  createLinkAction,
   deleteFileAction,
   deleteFolderAction,
   getDownloadUrlAction,
@@ -35,6 +38,7 @@ import {
   requestReplaceAction,
   requestUploadAction,
   setFolderColorAction,
+  updateLinkAction,
   type Result,
   type UploadTicket,
 } from "./actions";
@@ -48,6 +52,7 @@ import {
   SECTION_LABEL,
   checkFile,
   formatSize,
+  linkHost,
   type DriveSection,
 } from "./constants";
 import {
@@ -55,6 +60,8 @@ import {
   ConfirmDialog,
   FileIcon,
   FolderIcon,
+  LinkDialog,
+  LinkIcon,
   MoveDialog,
   NameDialog,
   RowMenu,
@@ -73,6 +80,8 @@ import {
 
 type Dialog =
   | { type: "newFolder" }
+  | { type: "newLink" }
+  | { type: "editLink"; file: DriveFile }
   | { type: "renameFolder"; folder: DriveFolder }
   | { type: "color"; folder: DriveFolder }
   | { type: "deleteFolder"; folder: DriveFolder }
@@ -144,6 +153,9 @@ export default function DriveBrowser({
   const replaceInput = useRef<HTMLInputElement>(null);
   const replaceTarget = useRef<DriveFile | null>(null);
   const uploadId = useRef(0);
+  // "Links de interes" guarda direcciones; solo "Archivos de utilidad" recibe archivos subidos.
+  const linksSection = section === "links";
+  const canUpload = perms.create && !linksSection;
 
   // Si la carpeta abierta ya no existe (la eliminaron), se vuelve al inicio.
   const current = folders.find((f) => f.id === folderId) ?? null;
@@ -324,11 +336,16 @@ export default function DriveBrowser({
   }
 
   async function download(file: DriveFile) {
-    if (file.size_bytes > BIG_FILE_BYTES) {
+    if (file.url) {
+      window.open(file.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    const size = file.size_bytes ?? 0;
+    if (size > BIG_FILE_BYTES) {
       notify({
         tone: "warning",
         title: "Descargando en segundo plano",
-        message: `«${file.name}» pesa ${formatSize(file.size_bytes)}. Se guardará en tus descargas al terminar.`,
+        message: `«${file.name}» pesa ${formatSize(size)}. Se guardará en tus descargas al terminar.`,
         key: `dl-${file.id}`,
       });
     }
@@ -395,22 +412,34 @@ export default function DriveBrowser({
       : []),
   ];
   const fileEntries = (file: DriveFile): MenuEntry[] => [
-    { label: "Descargar", icon: LuDownload, onSelect: () => void download(file) },
+    file.url
+      ? { label: "Abrir link", icon: LuExternalLink, onSelect: () => void download(file) }
+      : { label: "Descargar", icon: LuDownload, onSelect: () => void download(file) },
     ...(perms.edit
       ? [
-          {
-            label: "Cambiar nombre",
-            icon: LuPencil,
-            onSelect: () => setDialog({ type: "renameFile", file }),
-          },
-          {
-            label: "Actualizar",
-            icon: LuRefreshCw,
-            onSelect: () => {
-              replaceTarget.current = file;
-              replaceInput.current?.click();
-            },
-          },
+          file.url
+            ? {
+                label: "Editar link",
+                icon: LuPencil,
+                onSelect: () => setDialog({ type: "editLink", file }),
+              }
+            : {
+                label: "Cambiar nombre",
+                icon: LuPencil,
+                onSelect: () => setDialog({ type: "renameFile", file }),
+              },
+          ...(file.url
+            ? []
+            : [
+                {
+                  label: "Actualizar",
+                  icon: LuRefreshCw,
+                  onSelect: () => {
+                    replaceTarget.current = file;
+                    replaceInput.current?.click();
+                  },
+                },
+              ]),
           {
             label: "Mover a...",
             icon: LuFolderInput,
@@ -497,13 +526,17 @@ export default function DriveBrowser({
       <button
         type="button"
         onClick={() => void download(row.file)}
-        title="Descargar"
+        title={row.file.url ? `Abrir ${row.file.url}` : "Descargar"}
         className="hover:text-brand-blue-text flex min-w-0 items-center gap-3 text-left font-medium"
       >
-        <FileIcon ext={row.file.ext} className="size-6" />
+        {row.file.url ? (
+          <LinkIcon className="size-6" />
+        ) : (
+          <FileIcon ext={row.file.ext ?? ""} className="size-6" />
+        )}
         <span className="truncate">
           {row.file.name}
-          <span className="text-muted font-normal">.{row.file.ext}</span>
+          {row.file.ext ? <span className="text-muted font-normal">.{row.file.ext}</span> : null}
         </span>
       </button>
     );
@@ -522,7 +555,7 @@ export default function DriveBrowser({
     <div
       className={`relative flex flex-col gap-4 rounded-2xl transition-shadow ${filesOver ? "ring-brand-blue ring-2 ring-offset-4" : ""}`}
       onDragOver={(e) => {
-        if (perms.create && !dragId && e.dataTransfer.types.includes("Files")) {
+        if (canUpload && !dragId && e.dataTransfer.types.includes("Files")) {
           e.preventDefault();
           setFilesOver(true);
         }
@@ -532,7 +565,7 @@ export default function DriveBrowser({
       }}
       onDrop={(e) => {
         setFilesOver(false);
-        if (perms.create && !dragId && e.dataTransfer.files.length > 0) {
+        if (canUpload && !dragId && e.dataTransfer.files.length > 0) {
           e.preventDefault();
           void uploadFiles([...e.dataTransfer.files]);
         }
@@ -595,10 +628,17 @@ export default function DriveBrowser({
               <LuFolderPlus aria-hidden="true" className="size-4" />
               Nueva carpeta
             </Button>
-            <Button onClick={() => uploadInput.current?.click()}>
-              <LuUpload aria-hidden="true" className="size-4" />
-              Subir archivo
-            </Button>
+            {linksSection ? (
+              <Button onClick={() => setDialog({ type: "newLink" })}>
+                <LuLink aria-hidden="true" className="size-4" />
+                Crear link
+              </Button>
+            ) : (
+              <Button onClick={() => uploadInput.current?.click()}>
+                <LuUpload aria-hidden="true" className="size-4" />
+                Subir archivo
+              </Button>
+            )}
           </div>
         ) : null}
         <input
@@ -727,7 +767,9 @@ export default function DriveBrowser({
               : current
                 ? "Esta carpeta está vacía."
                 : perms.create
-                  ? "Aún no hay nada aquí. Crea una carpeta o sube un archivo; también puedes arrastrarlos a esta zona."
+                  ? linksSection
+                    ? "Aún no hay links. Crea un link o una carpeta para organizarlos."
+                    : "Aún no hay nada aquí. Crea una carpeta o sube un archivo; también puedes arrastrarlos a esta zona."
                   : "Aún no hay nada aquí."}
           </p>
         ) : view === "tabla" ? (
@@ -746,7 +788,7 @@ export default function DriveBrowser({
                     Fecha de modificación
                   </th>
                   <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
-                    Tamaño
+                    {linksSection ? "Sitio" : "Tamaño"}
                   </th>
                   <th scope="col" className="w-14 px-2 py-3">
                     <span className="sr-only">Acciones</span>
@@ -783,7 +825,11 @@ export default function DriveBrowser({
                         {dateFmt.format(new Date(entity.updated_at))}
                       </td>
                       <td className="text-muted hidden px-4 py-2.5 whitespace-nowrap sm:table-cell">
-                        {row.kind === "file" ? formatSize(row.file.size_bytes) : "—"}
+                        {row.kind === "file"
+                          ? row.file.url
+                            ? linkHost(row.file.url)
+                            : formatSize(row.file.size_bytes ?? 0)
+                          : "—"}
                       </td>
                       <td className="px-2 py-1.5">{menuFor(row)}</td>
                     </tr>
@@ -811,8 +857,10 @@ export default function DriveBrowser({
                     <span className="bg-surface-2 grid size-14 place-items-center rounded-xl">
                       {row.kind === "folder" ? (
                         <FolderIcon color={row.folder.color} className="size-8" />
+                      ) : row.file.url ? (
+                        <LinkIcon className="size-8" />
                       ) : (
-                        <FileIcon ext={row.file.ext} className="size-8" />
+                        <FileIcon ext={row.file.ext ?? ""} className="size-8" />
                       )}
                     </span>
                     {menuFor(row)}
@@ -821,7 +869,9 @@ export default function DriveBrowser({
                     {nameButton(row)}
                     <p className="text-muted mt-1 truncate text-xs">
                       {row.kind === "file"
-                        ? `${fileKindLabel(row.file.ext)} · ${formatSize(row.file.size_bytes)}`
+                        ? row.file.url
+                          ? `Link · ${linkHost(row.file.url)}`
+                          : `${fileKindLabel(row.file.ext ?? "")} · ${formatSize(row.file.size_bytes ?? 0)}`
                         : `${row.count} ${row.count === 1 ? "elemento" : "elementos"}`}
                       {" · "}
                       {dateFmt.format(new Date(entity.updated_at))}
@@ -853,6 +903,31 @@ export default function DriveBrowser({
           )
         }
       />
+      <LinkDialog
+        open={dialog?.type === "newLink"}
+        onClose={close}
+        title="Crear link"
+        initialName=""
+        initialUrl=""
+        submitLabel="Crear"
+        pending={pending}
+        onSubmit={({ name, url }) =>
+          run(() => createLinkAction({ name, url, folderId: activeFolderId }), "Link creado.")
+        }
+      />
+      <LinkDialog
+        open={dialog?.type === "editLink"}
+        onClose={close}
+        title="Editar link"
+        initialName={dialog?.type === "editLink" ? dialog.file.name : ""}
+        initialUrl={dialog?.type === "editLink" ? (dialog.file.url ?? "") : ""}
+        submitLabel="Guardar"
+        pending={pending}
+        onSubmit={({ name, url }) =>
+          dialog?.type === "editLink" &&
+          run(() => updateLinkAction({ id: dialog.file.id, name, url }), "Link actualizado.")
+        }
+      />
       <NameDialog
         open={dialog?.type === "renameFolder"}
         onClose={close}
@@ -872,7 +947,7 @@ export default function DriveBrowser({
         title="Cambiar nombre"
         label="Nombre del archivo"
         initial={dialog?.type === "renameFile" ? dialog.file.name : ""}
-        suffix={dialog?.type === "renameFile" ? dialog.file.ext : undefined}
+        suffix={dialog?.type === "renameFile" ? (dialog.file.ext ?? undefined) : undefined}
         submitLabel="Guardar"
         pending={pending}
         onSubmit={(name) =>
@@ -922,19 +997,25 @@ export default function DriveBrowser({
       <ConfirmDialog
         open={dialog?.type === "deleteFile"}
         onClose={close}
-        title="Eliminar archivo"
+        title={
+          dialog?.type === "deleteFile" && dialog.file.url ? "Eliminar link" : "Eliminar archivo"
+        }
         confirmLabel="Eliminar"
         pending={pending}
         onConfirm={() =>
           dialog?.type === "deleteFile" &&
-          run(() => deleteFileAction({ id: dialog.file.id }), "Archivo eliminado.")
+          run(
+            () => deleteFileAction({ id: dialog.file.id }),
+            dialog.file.url ? "Link eliminado." : "Archivo eliminado.",
+          )
         }
       >
         {dialog?.type === "deleteFile" ? (
           <p>
             Se eliminará{" "}
             <strong>
-              {dialog.file.name}.{dialog.file.ext}
+              {dialog.file.name}
+              {dialog.file.ext ? `.${dialog.file.ext}` : ""}
             </strong>{" "}
             y no se podrá recuperar.
           </p>

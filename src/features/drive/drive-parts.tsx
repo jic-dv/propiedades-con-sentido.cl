@@ -11,7 +11,7 @@ import {
   FaFileWord,
   FaFolder,
 } from "react-icons/fa6";
-import { LuEllipsisVertical } from "react-icons/lu";
+import { LuEllipsisVertical, LuLink } from "react-icons/lu";
 import type { IconType } from "react-icons";
 import Button from "@/shared/components/ui/button";
 import { inputClass } from "@/shared/components/ui/input-class";
@@ -21,6 +21,7 @@ import {
   FOLDER_COLORS,
   FOLDER_COLOR_HEX,
   FOLDER_COLOR_LABEL,
+  normalizeUrl,
   type FileKind,
   type FolderColor,
 } from "./constants";
@@ -237,6 +238,107 @@ export function NameDialog({
   );
 }
 
+/** Icono de un link (azul de marca), igual de grande que el de archivo. */
+export function LinkIcon({ className = "size-5" }: { className?: string }) {
+  return <LuLink aria-hidden="true" className={`${className} text-brand-blue-text shrink-0`} />;
+}
+
+/** Crear o editar un link: titulo y direccion. La direccion se valida igual en el navegador y en el servidor. */
+export function LinkDialog({
+  open,
+  onClose,
+  title,
+  initialName,
+  initialUrl,
+  submitLabel,
+  pending,
+  onSubmit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  initialName: string;
+  initialUrl: string;
+  submitLabel: string;
+  pending: boolean;
+  onSubmit: (value: { name: string; url: string }) => void;
+}) {
+  const nameId = useId();
+  const urlId = useId();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Modal open={open} onClose={onClose} title={title}>
+      {open ? (
+        <form
+          className="flex flex-col gap-4"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            const name = String(data.get("name") ?? "");
+            const check = normalizeUrl(String(data.get("url") ?? ""));
+            if (!check.ok) {
+              setError(check.message);
+              return;
+            }
+            setError(null);
+            onSubmit({ name, url: check.url });
+          }}
+        >
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={nameId} className="text-sm font-medium">
+              Título
+            </label>
+            <input
+              id={nameId}
+              name="name"
+              defaultValue={initialName}
+              maxLength={100}
+              required
+              autoFocus
+              placeholder="Ej: Portal de contribuciones SII"
+              className={inputClass}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={urlId} className="text-sm font-medium">
+              Dirección (URL)
+            </label>
+            <input
+              id={urlId}
+              name="url"
+              type="text"
+              inputMode="url"
+              defaultValue={initialUrl}
+              maxLength={2000}
+              required
+              autoComplete="off"
+              placeholder="https://www.ejemplo.cl"
+              aria-invalid={error ? true : undefined}
+              className={inputClass}
+            />
+            {error ? (
+              <p role="alert" className="text-danger text-xs">
+                {error}
+              </p>
+            ) : (
+              <p className="text-muted text-xs">Solo direcciones http o https.</p>
+            )}
+          </div>
+          <DialogActions>
+            <Button variant="secondary" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Guardando..." : submitLabel}
+            </Button>
+          </DialogActions>
+        </form>
+      ) : null}
+    </Modal>
+  );
+}
+
 export function ColorDialog({
   folder,
   onClose,
@@ -277,37 +379,7 @@ export function ColorDialog({
   );
 }
 
-export function ConfirmDialog({
-  open,
-  onClose,
-  title,
-  children,
-  confirmLabel,
-  pending,
-  onConfirm,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: ReactNode;
-  confirmLabel: string;
-  pending: boolean;
-  onConfirm: () => void;
-}) {
-  return (
-    <Modal open={open} onClose={onClose} title={title}>
-      <div className="text-ink text-sm leading-relaxed">{children}</div>
-      <DialogActions>
-        <Button variant="secondary" onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button variant="danger" disabled={pending} onClick={onConfirm}>
-          {pending ? "Eliminando..." : confirmLabel}
-        </Button>
-      </DialogActions>
-    </Modal>
-  );
-}
+export { default as ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
 
 /** Mover a otra carpeta sin arrastrar: alternativa accesible y para pantallas tactiles. */
 export function MoveDialog({

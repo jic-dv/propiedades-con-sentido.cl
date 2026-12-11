@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
-import { LuCheckCheck, LuEllipsisVertical, LuMail, LuMailOpen, LuUserRound } from "react-icons/lu";
+import {
+  LuCheckCheck,
+  LuEllipsisVertical,
+  LuMail,
+  LuMailOpen,
+  LuTrash2,
+  LuUserRound,
+} from "react-icons/lu";
 import { setMessageReadAction, updateClientStatusAction } from "@/features/clients/actions";
 import {
   CLIENT_STATUS_LABEL,
@@ -14,6 +21,7 @@ import {
 import CopyButton from "@/shared/components/ui/copy-button";
 import Listbox from "@/shared/components/ui/listbox";
 import { useToast } from "@/shared/components/ui/toaster";
+import { DeleteMessageDialog } from "./delete-message";
 import { formatPhoneDisplay, phoneDigits } from "@/shared/lib/phone";
 
 const BTN =
@@ -24,6 +32,7 @@ export function MessageMenu({ id, read, name }: { id: string; read: boolean; nam
   const router = useRouter();
   const { notify } = useToast();
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
   const root = useRef<HTMLDivElement>(null);
 
@@ -86,8 +95,27 @@ export function MessageMenu({ id, read, name }: { id: string; read: boolean; nam
             )}
             {read ? "Marcar como no leído" : "Marcar como leído"}
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setConfirming(true);
+            }}
+            className={`${item} text-danger`}
+          >
+            <LuTrash2 aria-hidden="true" className="size-4" />
+            Eliminar mensaje
+          </button>
         </div>
       ) : null}
+      <DeleteMessageDialog
+        id={id}
+        kind="mensaje"
+        name={name}
+        open={confirming}
+        onClose={() => setConfirming(false)}
+      />
     </div>
   );
 }

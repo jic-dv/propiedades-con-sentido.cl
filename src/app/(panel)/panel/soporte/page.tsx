@@ -134,7 +134,7 @@ async function TicketList({
                     {new Date(t.created_at).toLocaleDateString("es-CL")}
                   </td>
                   <td className="px-4 py-3">
-                    <TicketRowActions id={t.id} subject={t.subject} canDelete={manage} />
+                    <TicketRowActions id={t.id} subject={t.subject} canDelete />
                   </td>
                 </tr>
               ))}
@@ -159,7 +159,7 @@ async function TicketList({
                 {new Date(t.created_at).toLocaleDateString("es-CL")}
               </p>
               <div className="mt-2">
-                <TicketRowActions id={t.id} subject={t.subject} canDelete={manage} />
+                <TicketRowActions id={t.id} subject={t.subject} canDelete />
               </div>
             </li>
           ))}

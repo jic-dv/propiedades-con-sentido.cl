@@ -13,8 +13,10 @@ export type DriveFile = {
   id: string;
   folder_id: string | null;
   name: string;
-  ext: string;
-  size_bytes: number;
+  /** Archivo: su extension. Link: null (el link tiene `url` y no objeto almacenado). */
+  ext: string | null;
+  size_bytes: number | null;
+  url: string | null;
   owner_name: string;
   updated_at: string;
 };

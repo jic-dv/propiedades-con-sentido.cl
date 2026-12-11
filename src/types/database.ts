@@ -177,14 +177,14 @@ isOneToOne: false
                   ]
                 },"drive_files": {
                   Row: {
-                    "created_at": string,"ext": string,"folder_id": string | null,"id": string,"name": string,"owner_id": string | null,"owner_name": string,"section": Database["public"]['Enums']["drive_section"],"size_bytes": number,"storage_key": string,"updated_at": string
+                    "created_at": string,"ext": string | null,"folder_id": string | null,"id": string,"name": string,"owner_id": string | null,"owner_name": string,"section": Database["public"]['Enums']["drive_section"],"size_bytes": number | null,"storage_key": string | null,"updated_at": string,"url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"ext": string,"folder_id"?: string | null,"id"?: string,"name": string,"owner_id"?: string | null,"owner_name": string,"section": Database["public"]['Enums']["drive_section"],"size_bytes": number,"storage_key": string,"updated_at"?: string
+                    "created_at"?: string,"ext"?: string | null,"folder_id"?: string | null,"id"?: string,"name": string,"owner_id"?: string | null,"owner_name": string,"section": Database["public"]['Enums']["drive_section"],"size_bytes"?: number | null,"storage_key"?: string | null,"updated_at"?: string,"url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"ext"?: string,"folder_id"?: string | null,"id"?: string,"name"?: string,"owner_id"?: string | null,"owner_name"?: string,"section"?: Database["public"]['Enums']["drive_section"],"size_bytes"?: number,"storage_key"?: string,"updated_at"?: string
+                    "created_at"?: string,"ext"?: string | null,"folder_id"?: string | null,"id"?: string,"name"?: string,"owner_id"?: string | null,"owner_name"?: string,"section"?: Database["public"]['Enums']["drive_section"],"size_bytes"?: number | null,"storage_key"?: string | null,"updated_at"?: string,"url"?: string | null
                   }
                   Relationships: [
                     {

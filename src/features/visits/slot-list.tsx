@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { LuTrash2, LuX } from "react-icons/lu";
+import ConfirmDialog from "@/shared/components/ui/confirm-dialog";
 import { useToast } from "@/shared/components/ui/toaster";
 import { clearFreeSlotsAction, deleteSlotAction } from "./actions";
 import type { SlotRow } from "./queries";
@@ -19,6 +20,7 @@ export default function SlotList({ slots, ownerId }: { slots: SlotRow[]; ownerId
   const router = useRouter();
   const { notify } = useToast();
   const [pending, start] = useTransition();
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const byDay = new Map<string, SlotRow[]>();
   for (const s of slots) {
@@ -41,8 +43,30 @@ export default function SlotList({ slots, ownerId }: { slots: SlotRow[]; ownerId
       </p>
     );
   }
+  const clearFree = () =>
+    start(async () => {
+      const res = await clearFreeSlotsAction(ownerId);
+      notify({ tone: res.ok ? "success" : "error", message: res.message, key: "slots-clear" });
+      setConfirmClear(false);
+      router.refresh();
+    });
+
   return (
     <div className="flex flex-col gap-4">
+      <ConfirmDialog
+        open={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        title="Retirar horarios libres"
+        pending={pending}
+        confirmLabel="Sí, retirar"
+        pendingLabel="Retirando..."
+        onConfirm={clearFree}
+      >
+        <p>
+          Se retirarán los {free} horarios libres desde hoy. Los que ya tienen una visita se
+          mantienen. No se puede deshacer.
+        </p>
+      </ConfirmDialog>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted text-sm">
           {slots.length} horarios publicados · {free} libres · {slots.length - free} con visita
@@ -51,19 +75,7 @@ export default function SlotList({ slots, ownerId }: { slots: SlotRow[]; ownerId
           <button
             type="button"
             disabled={pending}
-            onClick={() => {
-              if (window.confirm("¿Retirar todos los horarios libres desde hoy?")) {
-                start(async () => {
-                  const res = await clearFreeSlotsAction(ownerId);
-                  notify({
-                    tone: res.ok ? "success" : "error",
-                    message: res.message,
-                    key: "slots-clear",
-                  });
-                  router.refresh();
-                });
-              }
-            }}
+            onClick={() => setConfirmClear(true)}
             className="border-line text-ink hover:bg-surface-2 inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium disabled:opacity-60"
           >
             <LuTrash2 aria-hidden="true" className="size-4" />

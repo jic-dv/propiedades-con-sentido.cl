@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import CopyButton from "@/shared/components/ui/copy-button";
 import { formatPhoneDisplay } from "@/shared/lib/phone";
 import ContactReadToggle from "./contact-read-toggle";
+import DeleteMessageButton from "./delete-message";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("es-CL", {
@@ -176,8 +177,9 @@ export default function ChatbotLeadList({ rows }: { rows: ChatbotLeadRow[] }) {
               </div>
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <ContactReadToggle id={r.id} read={r.read_at !== null} kind="chatbot" />
+              <DeleteMessageButton id={r.id} kind="chatbot" name={name} />
             </div>
           </li>
         );
