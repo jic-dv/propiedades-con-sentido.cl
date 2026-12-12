@@ -252,6 +252,7 @@ export default function PropertyWizard({
                 value={payload.characteristics}
                 errors={errors}
                 patch={(x) => patch("characteristics", x)}
+                type={payload.main.type}
                 cowork={payload.main.cowork}
                 onCowork={(cowork) => patch("main", { cowork })}
               />
@@ -259,6 +260,7 @@ export default function PropertyWizard({
               <StepLocation
                 value={payload.location}
                 errors={errors}
+                type={payload.main.type}
                 patch={(x) => patch("location", x)}
                 regions={catalogs.regions}
                 communes={catalogs.communes}

@@ -112,6 +112,21 @@ export default function StepSummary({
                 ? null
                 : formatPrice(m.commonExpenses, m.commonExpensesCurrency),
             ],
+            ["Comisión", m.commissionPct ? `${m.commissionPct} %` : null],
+            [
+              "Contribuciones",
+              m.contributions === null ? null : formatPrice(m.contributions, "CLP"),
+            ],
+            ["Año de adquisición", num(m.acquisitionYear)],
+            ["Forma de adquisición", optionLabel.acquisition(m.acquisitionMethod)],
+            [
+              "Deuda con el banco",
+              m.bankDebt === null ? null : formatPrice(m.bankDebt, m.bankDebtCurrency),
+            ],
+            ["Institución de la deuda", m.debtInstitution],
+            ["Requiere aval", m.requiresGuarantor ? "Sí" : "No"],
+            ["Tiene letrero", m.hasSign ? "Sí" : "No"],
+            ["Llaves en la oficina", m.keysInOffice ? "Sí" : "No"],
             ["Destacada", m.highlighted ? "Sí" : "No"],
             ["Disponible desde", m.availableFrom],
             ["Disponible hasta", m.availableTo],
@@ -133,6 +148,8 @@ export default function StepSummary({
             ["Dormitorios", c.bedrooms === 0 ? "Estudio" : num(c.bedrooms)],
             ["Baños", num(c.bathrooms)],
             ["Baños de servicio", countLabel(c.serviceBathrooms)],
+            ["Suites", num(c.suites)],
+            ["Salas de estar", num(c.livingRooms)],
             ["Estacionamientos", countLabel(c.parkingSpots)],
             ["Cobertura", optionLabel.parking(c.parkingCoverage)],
             ["Número de bodegas", num(c.storageUnits)],
@@ -167,7 +184,16 @@ export default function StepSummary({
             ["Orientación", optionLabel.orientation(c.orientation)],
             ["Tipo de cocina", optionLabel.kitchen(c.kitchenType)],
             ["Tipo de calefacción", optionLabel.heating(c.heatingType)],
-            ["Tipo de casa", optionLabel.house(c.houseType)],
+            ["Tipo de casa", m.type === "casa" ? optionLabel.house(c.houseType) : null],
+            [
+              "Tipo de departamento",
+              m.type === "departamento"
+                ? optionLabel.apartment(c.apartmentType ?? "tradicional")
+                : null,
+            ],
+            ["Tipo de gas", optionLabel.gas(c.gasType)],
+            ["Tipo de agua caliente", optionLabel.hotWater(c.hotWaterType)],
+            ["Tipo de ventanas", optionLabel.windows(c.windowType)],
             [
               "Seguridad",
               c.securityTypes
@@ -205,6 +231,9 @@ export default function StepSummary({
             ["Región", region],
             ["Comuna", commune],
             ["Dirección", address],
+            ["Etapa", l.stage],
+            ["Condominio", l.condominium],
+            ["Dirección completa (privada)", l.fullAddress],
             ["Referencia", l.reference],
             [
               "Coordenadas (privadas)",

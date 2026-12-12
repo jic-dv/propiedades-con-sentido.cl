@@ -29,6 +29,7 @@ import PublicShell from "@/features/public/public-shell";
 import { listPublishedProperties } from "@/features/public/queries";
 import MarketVision from "@/features/public/market-vision";
 import Specialties from "@/features/public/specialty";
+import Testimonials from "@/features/public/testimonials";
 import ValueProposition from "@/features/public/value-proposition";
 import { clientEnv } from "@/lib/env/client";
 import { langPath, LANG_META, type Lang } from "@/lib/i18n/config";
@@ -606,6 +607,9 @@ export default async function Home({ lang }: { lang: Lang }) {
         <Suspense fallback={null}>
           <TeamSection lang={lang} />
         </Suspense>
+
+        {/* TESTIMONIOS */}
+        <Testimonials lang={lang} />
 
         {/* CONTACTO */}
         {contact.visible ? (

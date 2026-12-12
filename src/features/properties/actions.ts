@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/shared/lib/slug";
 import type { FormState } from "@/shared/types/form-state";
 import { STATUS_LABEL, propertyStatuses } from "./constants";
-import { toRow } from "./mapping";
+import { toPrivateData, toRow } from "./mapping";
 import { issuesByPath, propertyPayloadSchema } from "./payload";
 
 const GENERIC = "No se pudo guardar. Inténtalo de nuevo.";
@@ -132,9 +132,21 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
     propertyId = data.id;
   }
 
+  const { error: privateError } = await supabase
+    .from("property_private")
+    .upsert({ property_id: propertyId, data: toPrivateData(payload) });
+
   revalidatePath("/panel/propiedades");
   revalidatePath(`/panel/propiedades/${propertyId}`);
   revalidatePublicProperty(publicSlug);
+
+  // La propiedad ya quedó guardada: se avisa para que no se pierdan los datos internos sin saberlo.
+  if (privateError && id) {
+    return {
+      ok: false,
+      message: "Se guardó la propiedad, pero no sus datos internos. Guarda de nuevo.",
+    };
+  }
 
   if (intent === "photos" && !id)
     redirect(`/panel/propiedades/${propertyId}?tab=fotos&mensaje=propiedad-creada`);

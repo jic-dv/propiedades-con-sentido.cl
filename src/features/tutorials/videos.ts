@@ -1,5 +1,7 @@
-// Tutoriales del CRM. Los archivos viven en public/videos/crm/tutorial/<publico>, pero NO se sirven desde ahi: la
-// ruta /panel/tutoriales/video/[id] los entrega solo a quien tiene permiso (ver access.ts).
+// Tutoriales del CRM (administradores y ejecutivos). Los videos viven en Cloudinary (cuenta ehp26llz) y se reproducen directo
+// desde ahí, igual en desarrollo y en producción. Para cambiar uno, se sube a Cloudinary y se ajusta su publicId.
+
+const CLOUDINARY = "https://res.cloudinary.com/ehp26llz/video/upload";
 
 export type Audience = "admin" | "ejecutivo";
 
@@ -9,13 +11,8 @@ export type Tutorial = {
   number: number;
   title: string;
   description: string;
-  /** Archivo dentro de la carpeta de su publico. Solo se lee lo que esta en esta lista (nunca un nombre que llegue por la URL). */
-  file: string;
-};
-
-export const TUTORIAL_DIRS: Record<Audience, string> = {
-  admin: "public/videos/crm/tutorial/admin",
-  ejecutivo: "public/videos/crm/tutorial/ejecutivo",
+  /** Identificador del video en Cloudinary (el `public_id` del enlace del reproductor). */
+  publicId: string;
 };
 
 export const AUDIENCE_LABEL: Record<Audience, string> = {
@@ -24,159 +21,129 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
 };
 
 /**
- * Quien puede ver cada grupo: el administrador es quien gestiona roles (el superadministrador lo tiene siempre);
- * el ejecutivo es quien gestiona propiedades o clientes propios. El administrador ve ambos grupos.
+ * Quién puede ver cada grupo (basta un permiso): los de administración, solo quien gestiona roles
+ * (administrador y superadministrador); los de ejecutivos, quien gestiona propiedades o clientes.
  */
 export const AUDIENCE_PERMISSIONS: Record<Audience, readonly string[]> = {
   admin: ["roles.manage"],
   ejecutivo: ["properties.create", "clients.manage_own"],
 };
 
-/** Permisos con los que el menu muestra "Tutoriales" (basta uno). */
-export const TUTORIAL_NAV_PERMISSIONS = [
-  ...AUDIENCE_PERMISSIONS.admin,
-  ...AUDIENCE_PERMISSIONS.ejecutivo,
-];
+type Entry = Omit<Tutorial, "number" | "audience">;
 
-const ADMIN: readonly Tutorial[] = [
+const ADMIN: readonly Entry[] = [
   {
     id: "iniciar-sesion-y-dashboard",
-    audience: "admin",
-    number: 1,
-    title: "Cómo iniciar sesión y el dashboard",
+    title: "¿Cómo iniciar sesión y leer el resumen?",
     description: "Ingresa al CRM, conoce el menú y entiende los indicadores del resumen.",
-    file: "01-iniciar-sesion-y-dashboard.mp4",
+    publicId: "Video_01_-_Como_iniciar_sesion_y_dashboard",
   },
   {
-    id: "crear-una-propiedad",
-    audience: "admin",
-    number: 2,
-    title: "Crear una propiedad",
-    description:
-      "Paso a paso para publicar una propiedad: datos, características, ubicación y fotos.",
-    file: "02-crear-una-propiedad.mp4",
+    id: "admin-crear-una-propiedad",
+    title: "¿Cómo crear una propiedad?",
+    description: "Publica una propiedad paso a paso: datos, características, ubicación y fotos.",
+    publicId: "Video_02_-_Crear_una_propiedad",
   },
   {
-    id: "solicitudes-de-contacto",
-    audience: "admin",
-    number: 3,
-    title: "Solicitudes de contacto",
+    id: "admin-solicitudes-de-contacto",
+    title: "¿Cómo gestionar las solicitudes de contacto?",
     description: "Revisa y responde los mensajes que llegan desde la web y el asistente.",
-    file: "03-solicitudes-de-contacto.mp4",
+    publicId: "Video_03_-_Solicitudes_de_contacto",
   },
   {
-    id: "agenda-de-visitas",
-    audience: "admin",
-    number: 4,
-    title: "Agenda de visitas",
-    description:
-      "Publica horarios, confirma las reservas y gestiona las visitas de cada ejecutivo.",
-    file: "04-agenda-de-visitas.mp4",
+    id: "admin-agenda-de-visitas",
+    title: "¿Cómo administrar la agenda de visitas?",
+    description: "Publica horarios, confirma reservas y gestiona las visitas de cada ejecutivo.",
+    publicId: "Video_04_-_Agrenda_de_visitas",
   },
   {
     id: "administracion-de-archivos",
-    audience: "admin",
-    number: 5,
-    title: "Administración de archivos",
+    title: "¿Cómo administrar los archivos?",
     description: "Organiza carpetas, links de interés y archivos de utilidad del equipo.",
-    file: "05-administracion-de-archivos.mp4",
+    publicId: "Video_05_-_Administracion_de_archivo",
   },
   {
     id: "contenidos-de-la-pagina-web",
-    audience: "admin",
-    number: 6,
-    title: "Contenidos de la página web",
-    description: "Edita los textos y secciones de la web pública sin tocar código.",
-    file: "06-contenidos-de-la-pagina-web.mp4",
+    title: "¿Cómo editar el contenido de la web?",
+    description: "Cambia los textos y secciones de la web pública sin tocar código.",
+    publicId: "Video_06_-_Administracion_de_contenido_pagina_web",
   },
   {
     id: "gestion-del-equipo",
-    audience: "admin",
-    number: 7,
-    title: "Gestión del equipo",
-    description: "Elige quién aparece en la sección de equipo de la web: cargo, foto y comunas.",
-    file: "07-gestion-del-equipo.mp4",
+    title: "¿Cómo gestionar el equipo en la web?",
+    description: "Elige quién aparece en la sección de equipo: cargo, foto y comunas.",
+    publicId: "Video_07_-_Gestion_del_equipo",
   },
   {
     id: "gestion-de-usuarios",
-    audience: "admin",
-    number: 8,
-    title: "Gestión de usuarios",
+    title: "¿Cómo gestionar los usuarios?",
     description: "Crea cuentas, activa o desactiva usuarios y asigna sus roles.",
-    file: "08-gestion-de-usuarios.mp4",
+    publicId: "Video_08-Gestion_de_usuarios",
   },
   {
     id: "gestion-de-roles",
-    audience: "admin",
-    number: 9,
-    title: "Gestión de roles y permisos",
+    title: "¿Cómo configurar roles y permisos?",
     description: "Define qué puede ver y hacer cada rol dentro del CRM.",
-    file: "09-gestion-de-roles.mp4",
+    publicId: "Video_9_-_Gestion_de_roles",
   },
   {
     id: "soporte-a-ejecutivos",
-    audience: "admin",
-    number: 10,
-    title: "Soporte a ejecutivos",
+    title: "¿Cómo dar soporte a los ejecutivos?",
     description: "Atiende las solicitudes de ayuda que envían los ejecutivos.",
-    file: "10-soporte-a-ejecutivos.mp4",
+    publicId: "Video_10_-_Soporte_a_ejecutivos",
   },
 ];
 
-const EJECUTIVO: readonly Tutorial[] = [
+const EJECUTIVO: readonly Entry[] = [
   {
-    id: "ejecutivo-dashboard",
-    audience: "ejecutivo",
-    number: 1,
-    title: "Tu resumen (dashboard)",
-    description: "Conoce tu panel: indicadores, solicitudes nuevas y accesos rápidos.",
-    file: "01-dashboard.mp4",
+    id: "dashboard",
+    title: "¿Cómo funciona tu resumen?",
+    description: "Conoce tus indicadores, las solicitudes nuevas y los accesos rápidos del panel.",
+    publicId: "Dashboard",
   },
   {
-    id: "ejecutivo-crear-una-propiedad",
-    audience: "ejecutivo",
-    number: 2,
-    title: "Crear una propiedad",
-    description:
-      "Paso a paso para publicar una propiedad: datos, características, ubicación y fotos.",
-    file: "02-crear-una-propiedad.mp4",
+    id: "crear-una-propiedad",
+    title: "¿Cómo crear una propiedad?",
+    description: "Publica una propiedad paso a paso: datos, características, ubicación y fotos.",
+    publicId: "Crear_una_Propiedad",
   },
   {
-    id: "ejecutivo-solicitudes-de-contacto",
-    audience: "ejecutivo",
-    number: 3,
-    title: "Solicitudes de contacto",
+    id: "solicitudes-de-contacto",
+    title: "¿Cómo atender las solicitudes de contacto?",
     description: "Revisa y responde los mensajes de tus clientes que llegan desde la web.",
-    file: "03-solicitudes-de-contacto.mp4",
+    publicId: "Solicitudes_de_contacto",
   },
   {
-    id: "ejecutivo-crear-agenda-de-visitas",
-    audience: "ejecutivo",
-    number: 4,
-    title: "Crear tu agenda de visitas",
+    id: "crear-agenda-de-visitas",
+    title: "¿Cómo crear tu agenda de visitas?",
     description: "Publica tus horarios para que los clientes reserven una visita.",
-    file: "04-crear-agenda-de-visitas.mp4",
+    publicId: "Crear_agenda_de_visitas",
   },
   {
-    id: "ejecutivo-recursos-de-utilidad",
-    audience: "ejecutivo",
-    number: 5,
-    title: "Recursos de utilidad",
-    description: "Encuentra los links de interés y los archivos de utilidad del equipo.",
-    file: "05-recursos-de-utilidad.mp4",
+    id: "recursos-de-utilidad",
+    title: "¿Dónde encuentro los recursos de utilidad?",
+    description: "Accede a los links de interés y a los archivos de apoyo del equipo.",
+    publicId: "Recursos_de_utilidad",
   },
   {
-    id: "ejecutivo-crear-una-solicitud-de-soporte",
-    audience: "ejecutivo",
-    number: 6,
-    title: "Cómo crear una solicitud de soporte",
-    description: "Pide ayuda al equipo de soporte cuando algo no funcione como esperas.",
-    file: "06-crear-una-solicitud-de-soporte.mp4",
+    id: "solicitud-de-soporte",
+    title: "¿Cómo pedir ayuda a soporte?",
+    description: "Crea una solicitud de soporte cuando algo no funcione como esperas.",
+    publicId: "Como_crear_una_solicitud_de_soporte",
   },
 ];
 
-/** Catalogo completo, en el orden en que se muestra al administrador (primero sus videos, luego los de ejecutivos). */
-export const TUTORIALS: readonly Tutorial[] = [...ADMIN, ...EJECUTIVO];
+const numbered = (audience: Audience, list: readonly Entry[]): Tutorial[] =>
+  list.map((t, i) => ({ ...t, audience, number: i + 1 }));
 
-export const tutorialById = (id: string) => TUTORIALS.find((t) => t.id === id) ?? null;
-export const tutorialSrc = (id: string) => `/panel/tutoriales/video/${id}`;
+/** Catálogo completo, en el orden en que lo ve el administrador. */
+export const TUTORIALS: readonly Tutorial[] = [
+  ...numbered("admin", ADMIN),
+  ...numbered("ejecutivo", EJECUTIVO),
+];
+
+/** Archivo MP4 (H.264) para el reproductor. */
+export const tutorialSrc = (t: Tutorial) => `${CLOUDINARY}/${t.publicId}.mp4`;
+/** Portada: un cuadro del segundo 2, reducida. */
+export const tutorialPoster = (t: Tutorial) =>
+  `${CLOUDINARY}/so_2,c_limit,w_1280,q_auto/${t.publicId}.jpg`;

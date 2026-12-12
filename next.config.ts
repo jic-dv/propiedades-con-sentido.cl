@@ -9,6 +9,16 @@ const origin = (value: string | undefined) => {
   }
 };
 const TURNSTILE = "https://challenges.cloudflare.com";
+const VIDEO_FRAMES = [
+  "https://www.youtube-nocookie.com",
+  "https://player.vimeo.com",
+  "https://drive.google.com",
+  "https://www.loom.com",
+  "https://www.dailymotion.com",
+  "https://www.tiktok.com",
+  "https://www.instagram.com",
+  "https://player.cloudinary.com",
+].join(" ");
 const OSM_TILES = "https://tile.openstreetmap.org";
 // Origenes externos: imagenes publicas (R2) y el endpoint al que el navegador sube con URL firmada.
 const imagesOrigin = origin(process.env.NEXT_PUBLIC_IMAGES_BASE_URL);
@@ -24,10 +34,12 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   // Teselas del mapa de la ficha (OpenStreetMap) ademas de las fotos propias. `blob:` permite la vista previa de la
   // imagen recien elegida en el navegador (antes de subirla).
-  `img-src 'self' data: blob: ${imagesOrigin ?? ""} ${OSM_TILES}`.trim(),
+  `img-src 'self' data: blob: ${imagesOrigin ?? ""} ${OSM_TILES} https://res.cloudinary.com`.trim(),
+  // Videos de testimonios: archivos https pegados en el CRM y reproductores de los servicios admitidos.
+  "media-src 'self' https:",
   "font-src 'self'",
   `connect-src 'self' ${TURNSTILE} ${storageOrigin ?? ""}${isDev ? " ws: http://localhost:*" : ""}`.trim(),
-  `frame-src ${TURNSTILE}`,
+  `frame-src ${TURNSTILE} ${VIDEO_FRAMES}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

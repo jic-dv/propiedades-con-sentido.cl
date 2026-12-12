@@ -49,3 +49,33 @@ export async function geocodeAction(candidates: GeocodeCandidate[]): Promise<Geo
   }
   return null;
 }
+
+/** Partes de la dirección del punto elegido en el mapa. */
+export type ReverseResult = {
+  road: string | null;
+  houseNumber: string | null;
+} | null;
+
+/** Calle y número que Nominatim conoce en esas coordenadas, para armar la dirección completa. */
+export async function reverseGeocodeAction(lat: number, lng: number): Promise<ReverseResult> {
+  await requirePermission("properties.create");
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  try {
+    const url = new URL("https://nominatim.openstreetmap.org/reverse");
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("zoom", "18");
+    url.searchParams.set("lat", String(lat));
+    url.searchParams.set("lon", String(lng));
+    const res = await fetch(url, {
+      headers: { "User-Agent": "PropiedadesConSentidoCRM/1.0", "Accept-Language": "es" },
+      signal: AbortSignal.timeout(5000),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { address?: { road?: unknown; house_number?: unknown } };
+    const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+    return { road: str(data.address?.road), houseNumber: str(data.address?.house_number) };
+  } catch {
+    return null;
+  }
+}

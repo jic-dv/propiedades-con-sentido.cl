@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useI18n } from "@/lib/i18n/client";
 
 /**
  * Interruptor limpio para opciones de si o no. Accesible como `switch`; el recorrido de la perilla es
@@ -19,6 +20,7 @@ export default function Switch({
   description?: string;
   id?: string;
 }) {
+  const { t } = useI18n();
   return (
     <button
       id={id}
@@ -28,14 +30,14 @@ export default function Switch({
       onClick={() => onChange(!checked)}
       className={`group flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-[background-color,border-color,box-shadow] duration-200 ${
         checked
-          ? "border-brand-blue/40 bg-brand-blue/[0.06]"
+          ? "border-[#67B91F]/50 bg-[#67B91F]/[0.08]"
           : "border-line hover:border-brand-blue/30 bg-white"
       }`}
     >
       <span
         aria-hidden="true"
         className={`relative flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
-          checked ? "bg-accent justify-end" : "bg-line justify-start"
+          checked ? "justify-end bg-[#67B91F]" : "bg-line justify-start"
         }`}
       >
         <motion.span
@@ -47,6 +49,10 @@ export default function Switch({
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="text-ink text-sm font-medium">{label}</span>
         {description ? <span className="text-muted text-xs">{description}</span> : null}
+      </span>
+      {/* El estado ya lo anuncia aria-checked: el texto Sí/No es solo visual. */}
+      <span aria-hidden="true" className="text-ink ml-auto text-xs font-semibold">
+        {checked ? t("Sí") : t("No")}
       </span>
     </button>
   );

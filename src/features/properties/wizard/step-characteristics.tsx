@@ -10,20 +10,25 @@ import {
   LuX,
 } from "react-icons/lu";
 import { FEATURE_GROUPS, type FeatureKey } from "../features";
+import type { PropertyType } from "../constants";
 import {
+  APARTMENT_TYPES,
   BEDROOM_OPTIONS,
   BUILDING_FLOOR_OPTIONS,
   CONDITIONS,
   COUNT_OPTIONS,
   COUNT_PLUS_OPTIONS,
   FLOOR_COUNT_OPTIONS,
+  GAS_TYPES,
   HEATING_TYPES,
+  HOT_WATER_TYPES,
   HOUSE_TYPES,
   KITCHEN_TYPES,
   ORIENTATIONS,
   PARKING_COVERAGE,
   SECURITY_TYPES,
   UNIT_FLOOR_OPTIONS,
+  WINDOW_TYPES,
 } from "../options";
 import type { AreaKey } from "../payload";
 import Switch from "@/shared/components/ui/switch";
@@ -50,9 +55,12 @@ export default function StepCharacteristics({
   value: v,
   errors,
   patch,
+  type,
   cowork,
   onCowork,
 }: StepProps<"characteristics"> & {
+  /** Tipo de inmueble del paso 1: define si se pide tipo de casa o de departamento. */
+  type: PropertyType;
   /** Cowork vive en los datos principales, pero se activa junto a las amenidades del edificio. */
   cowork: boolean;
   onCowork: (cowork: boolean) => void;
@@ -91,11 +99,27 @@ export default function StepCharacteristics({
           />
           <SelectField
             id="serviceBathrooms"
-            label="Baños de servicio"
+            label="Número de baños de servicio"
             value={str(v.serviceBathrooms)}
             options={COUNT_PLUS_OPTIONS}
             onChange={(n) => patch({ serviceBathrooms: toInt(n) })}
             error={err("serviceBathrooms")}
+          />
+          <SelectField
+            id="suites"
+            label="Número de suites"
+            value={str(v.suites)}
+            options={COUNT_OPTIONS}
+            onChange={(n) => patch({ suites: toInt(n) })}
+            error={err("suites")}
+          />
+          <SelectField
+            id="livingRooms"
+            label="Número de salas de estar"
+            value={str(v.livingRooms)}
+            options={COUNT_OPTIONS}
+            onChange={(n) => patch({ livingRooms: toInt(n) })}
+            error={err("livingRooms")}
           />
           <SelectField
             id="parking"
@@ -292,13 +316,50 @@ export default function StepCharacteristics({
             error={err("heatingType")}
           />
           <SelectField
-            id="houseType"
-            label="Tipo de casa"
-            value={v.houseType}
-            options={HOUSE_TYPES}
-            onChange={(h) => patch({ houseType: h as typeof v.houseType })}
-            error={err("houseType")}
+            id="gas"
+            label="Tipo de gas"
+            value={v.gasType}
+            options={GAS_TYPES}
+            onChange={(g) => patch({ gasType: g as typeof v.gasType })}
+            error={err("gasType")}
           />
+          <SelectField
+            id="hotWater"
+            label="Tipo de agua caliente"
+            value={v.hotWaterType}
+            options={HOT_WATER_TYPES}
+            onChange={(h) => patch({ hotWaterType: h as typeof v.hotWaterType })}
+            error={err("hotWaterType")}
+          />
+          <SelectField
+            id="windows"
+            label="Tipo de ventanas"
+            value={v.windowType}
+            options={WINDOW_TYPES}
+            onChange={(w) => patch({ windowType: w as typeof v.windowType })}
+            error={err("windowType")}
+          />
+          {type === "casa" ? (
+            <SelectField
+              id="houseType"
+              label="Tipo de casa"
+              value={v.houseType}
+              options={HOUSE_TYPES}
+              onChange={(h) => patch({ houseType: h as typeof v.houseType })}
+              error={err("houseType")}
+            />
+          ) : null}
+          {type === "departamento" ? (
+            <SelectField
+              id="apartmentType"
+              label="Tipo de departamento"
+              required
+              value={v.apartmentType ?? APARTMENT_TYPES[0]!.value}
+              options={APARTMENT_TYPES}
+              onChange={(a) => patch({ apartmentType: a as typeof v.apartmentType })}
+              error={err("apartmentType")}
+            />
+          ) : null}
         </Grid>
         <fieldset className="flex flex-col gap-2">
           <legend className="text-ink mb-1 text-sm font-medium">Tipo de seguridad</legend>

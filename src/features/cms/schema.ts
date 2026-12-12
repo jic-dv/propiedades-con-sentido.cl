@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { COVER_KEY } from "./cover";
 import type { FieldDef, SectionDef } from "./registry";
+import { parseVideoUrl, VIDEO_PROVIDERS } from "./video";
 
 // Solo rutas internas o https: evita javascript: y otros esquemas en enlaces editables.
 export function isSafeUrl(value: string): boolean {
@@ -14,9 +16,19 @@ export function isSafeUrl(value: string): boolean {
 
 function fieldSchema(field: FieldDef) {
   const base = z.string().trim().max(field.max, `Máximo ${field.max} caracteres`);
-  return field.type === "url"
-    ? base.refine(isSafeUrl, "Usa una ruta que empiece con / o un enlace https://")
-    : base;
+  if (field.type === "url") {
+    return base.refine(isSafeUrl, "Usa una ruta que empiece con / o un enlace https://");
+  }
+  if (field.type === "video") {
+    return base.refine(
+      (v) => v === "" || parseVideoUrl(v) !== null,
+      `Enlace no reconocido. Usa ${VIDEO_PROVIDERS}.`,
+    );
+  }
+  if (field.type === "image") {
+    return base.refine((v) => v === "" || COVER_KEY.test(v), "La portada no es válida.");
+  }
+  return base;
 }
 
 // Construye el schema de una seccion a partir de su definicion: ignora cualquier campo no declarado.

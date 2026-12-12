@@ -1,8 +1,18 @@
+import { VIDEO_PROVIDERS, VIDEO_URL_MAX } from "./video";
+
 // Estructura de los contenidos de la web. Vive en codigo: la landing sabe que secciones y campos existen;
 // el panel solo edita los textos. Los valores por defecto se usan mientras no haya contenido guardado.
 
-export type FieldType = "text" | "textarea" | "url";
-export type FieldDef = { key: string; label: string; type: FieldType; max: number; hint?: string };
+export type FieldType = "text" | "textarea" | "url" | "video" | "image";
+export type FieldDef = {
+  key: string;
+  label: string;
+  type: FieldType;
+  max: number;
+  hint?: string;
+  /** Campos que van juntos en el panel (un video: enlace, título y portada). */
+  group?: number;
+};
 export type SectionDef = {
   key: string;
   label: string;
@@ -418,6 +428,42 @@ export const CMS_PAGES: PageDef[] = [
       },
     ],
   },
+  {
+    key: "resenas",
+    label: "Reseñas",
+    sections: [
+      {
+        key: "testimonios",
+        label: "Testimonios",
+        description: `Videos de clientes en la página de inicio. Se pegan enlaces de ${VIDEO_PROVIDERS}. Sin videos, la sección no se muestra.`,
+        fields: [
+          { key: "title", label: "Título de la sección", type: "text", max: 80 },
+          { key: "intro", label: "Descripción", type: "textarea", max: 300 },
+          ...[1, 2, 3, 4, 5, 6].flatMap((n): FieldDef[] => [
+            {
+              key: `v${n}_url`,
+              label: "Enlace del video",
+              type: "video",
+              max: VIDEO_URL_MAX,
+              group: n,
+            },
+            {
+              key: `v${n}_name`,
+              label: "Nombre o frase (opcional)",
+              type: "text",
+              max: 80,
+              group: n,
+            },
+            { key: `v${n}_cover`, label: "Portada (opcional)", type: "image", max: 80, group: n },
+          ]),
+        ],
+        defaults: {
+          title: "Testimonios",
+          intro: "Personas que confiaron en nosotros cuentan su experiencia.",
+        },
+      },
+    ],
+  },
   servicePage("administracion", "Inicio: Administración de arriendos", {
     title: "Nos hacemos cargo de tu arriendo, para que tú no te preocupes.",
     intro:
@@ -466,6 +512,8 @@ export const CMS_PAGES: PageDef[] = [
     ],
   }),
 ];
+
+export const TESTIMONIAL_SLOTS = [1, 2, 3, 4, 5, 6] as const;
 
 export function findPage(pageKey: string): PageDef | undefined {
   return CMS_PAGES.find((p) => p.key === pageKey);

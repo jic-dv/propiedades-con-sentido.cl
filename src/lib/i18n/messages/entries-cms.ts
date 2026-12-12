@@ -10,6 +10,33 @@ export const CMS: Entries = {
     "Dites-nous ce dont vous avez besoin : vendre, louer, trouver votre prochain bien ou investir.",
     "Sagen Sie uns, was Sie brauchen: verkaufen, vermieten, Ihre nächste Immobilie finden oder investieren.",
   ],
+  Testimonios: ["Testimonials", "Depoimentos", "Témoignages", "Erfahrungsberichte"],
+  "Personas que confiaron en nosotros cuentan su experiencia.": [
+    "People who trusted us share their experience.",
+    "Pessoas que confiaram em nós contam a sua experiência.",
+    "Des personnes qui nous ont fait confiance racontent leur expérience.",
+    "Menschen, die uns vertraut haben, erzählen von ihren Erfahrungen.",
+  ],
+  "Historias reales": ["Real stories", "Histórias reais", "Histoires vraies", "Echte Geschichten"],
+  "cliente cuenta su experiencia en video": [
+    "client shares their experience on video",
+    "cliente conta a sua experiência em vídeo",
+    "client raconte son expérience en vidéo",
+    "Kunde erzählt im Video von seiner Erfahrung",
+  ],
+  "clientes cuentan su experiencia en video": [
+    "clients share their experience on video",
+    "clientes contam a sua experiência em vídeo",
+    "clients racontent leur expérience en vidéo",
+    "Kunden erzählen im Video von ihren Erfahrungen",
+  ],
+  "Testimonio de cliente": [
+    "Client testimonial",
+    "Depoimento de cliente",
+    "Témoignage d'un client",
+    "Kundenstimme",
+  ],
+  "Reproducir video": ["Play video", "Reproduzir vídeo", "Lire la vidéo", "Video abspielen"],
   "Aseo profundo": [
     "Deep cleaning",
     "Limpeza profunda",

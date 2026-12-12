@@ -91,6 +91,18 @@ export function detailRows(
     ["Tipo de cocina", optionLabel.kitchen(str(ch.kitchen_type))],
     ["Calefacción", optionLabel.heating(str(ch.heating_type))],
     ["Tipo de casa", optionLabel.house(str(ch.house_type))],
+    ["Tipo de departamento", optionLabel.apartment(str(ch.apartment_type))],
+    ["Suites", num(ch.suites) !== null ? String(ch.suites) : null],
+    ["Salas de estar", num(ch.living_rooms) !== null ? String(ch.living_rooms) : null],
+    ["Tipo de gas", optionLabel.gas(str(ch.gas_type))],
+    ["Agua caliente", optionLabel.hotWater(str(ch.hot_water_type))],
+    ["Tipo de ventanas", optionLabel.windows(str(ch.window_type))],
+    [
+      "Contribuciones",
+      num(ch.contributions) !== null
+        ? `$ ${Number(ch.contributions).toLocaleString("es-CL")}`
+        : null,
+    ],
     ["Seguridad", security || null],
   ];
   return rows.filter((r): r is [string, string] => Boolean(r[1]));

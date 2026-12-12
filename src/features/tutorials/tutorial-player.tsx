@@ -14,6 +14,7 @@ export type TutorialItem = {
   title: string;
   description: string;
   src: string;
+  poster: string;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -68,6 +69,7 @@ export default function TutorialPlayer({
                 <Video
                   key={active.id}
                   src={active.src}
+                  poster={active.poster}
                   playsInline
                   preload="metadata"
                   autoPlay={autoplay}
@@ -89,7 +91,18 @@ export default function TutorialPlayer({
           </h2>
           <p className="text-ink/75 max-w-2xl text-base">{active.description}</p>
 
-          <div className="mt-2 flex flex-wrap items-center gap-3">
+          <label className="text-ink inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={autoNext}
+              onChange={(e) => setAutoNext(e.target.checked)}
+              className="accent-brand-blue-text size-4"
+            />
+            Pasar al siguiente al terminar
+          </label>
+
+          {/* Anterior a la izquierda y Siguiente a la derecha, en cualquier tamaño de pantalla. */}
+          <div className="flex items-center justify-between gap-3">
             <button
               type="button"
               disabled={!prev}
@@ -108,21 +121,7 @@ export default function TutorialPlayer({
               Siguiente
               <LuArrowRight aria-hidden="true" className="size-4" />
             </button>
-            <label className="text-ink ml-auto inline-flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={autoNext}
-                onChange={(e) => setAutoNext(e.target.checked)}
-                className="accent-brand-blue-text size-4"
-              />
-              Pasar al siguiente al terminar
-            </label>
           </div>
-
-          <p className="text-muted text-xs">
-            Atajos: espacio pausa o reproduce · ← → adelantan o retroceden 10 s · ↑ ↓ el volumen · M
-            silencia · F pantalla completa · &lt; &gt; la velocidad.
-          </p>
         </div>
       </section>
 

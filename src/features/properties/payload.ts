@@ -9,14 +9,19 @@ import {
 } from "./constants";
 import { FEATURE_KEYS, type Attribute } from "./features";
 import {
+  ACQUISITION_TYPES,
+  APARTMENT_TYPES,
   AREA_UNITS,
   CONDITIONS,
+  GAS_TYPES,
   HEATING_TYPES,
+  HOT_WATER_TYPES,
   HOUSE_TYPES,
   KITCHEN_TYPES,
   ORIENTATIONS,
   PARKING_COVERAGE,
   SECURITY_TYPES,
+  WINDOW_TYPES,
 } from "./options";
 
 // Estructura unica de una propiedad, ordenada por los pasos de la creacion. Es lo que el formulario envia
@@ -53,6 +58,12 @@ export function parsePercent(raw: string): number | null {
   return Number.isFinite(n) && n <= 100 ? n : null;
 }
 
+const money = z
+  .number("Ingresa un número válido")
+  .min(0, "No puede ser negativo")
+  .max(99_999_999_999, "Monto demasiado alto")
+  .nullable();
+
 const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida")
@@ -81,6 +92,19 @@ export const mainSchema = z
       .max(1_000_000_000, "Monto demasiado alto")
       .nullable(),
     commonExpensesCurrency: z.enum(currencies),
+    // Comisión acordada con el vendedor (%). Interna.
+    commissionPct: z.string().trim().max(10).nullable(),
+    // Deudas y pagos. Solo las contribuciones se publican.
+    contributions: money,
+    acquisitionYear: int(1800, 2200).nullable(),
+    acquisitionMethod: z.enum(values(ACQUISITION_TYPES)).nullable(),
+    bankDebt: money,
+    bankDebtCurrency: z.enum(currencies),
+    debtInstitution: text(120),
+    requiresGuarantor: z.boolean(),
+    // Gestión interna.
+    hasSign: z.boolean(),
+    keysInOffice: z.boolean(),
     highlighted: z.boolean(),
     observations: text(2000),
     availableFrom: isoDate,
@@ -108,6 +132,13 @@ export const mainSchema = z
           message: "Debe ser un porcentaje entre 0 y 100, con hasta 2 decimales",
         });
       }
+    }
+    if (v.commissionPct && parsePercent(v.commissionPct) === null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["commissionPct"],
+        message: "Debe ser un porcentaje entre 0 y 100, con hasta 2 decimales",
+      });
     }
     if (
       v.commonExpenses !== null &&
@@ -187,6 +218,12 @@ export const characteristicsSchema = z.object({
   kitchenType: z.enum(values(KITCHEN_TYPES)).nullable(),
   heatingType: z.enum(values(HEATING_TYPES)).nullable(),
   houseType: z.enum(values(HOUSE_TYPES)).nullable(),
+  apartmentType: z.enum(values(APARTMENT_TYPES)).nullable(),
+  suites: int(0, 50).nullable(),
+  livingRooms: int(0, 50).nullable(),
+  gasType: z.enum(values(GAS_TYPES)).nullable(),
+  hotWaterType: z.enum(values(HOT_WATER_TYPES)).nullable(),
+  windowType: z.enum(values(WINDOW_TYPES)).nullable(),
   securityTypes: z.array(z.enum(values(SECURITY_TYPES))).max(SECURITY_TYPES.length),
   amenities: z.array(z.enum(FEATURE_KEYS as [string, ...string[]])).max(FEATURE_KEYS.length),
   extras: z
@@ -208,6 +245,10 @@ export const locationSchema = z
     street: text(200),
     number: text(20),
     letter: text(10),
+    // Etapa, condominio y dirección completa son internos.
+    stage: text(60),
+    condominium: text(120),
+    fullAddress: text(300),
     reference: text(200),
     latitude: z.number("Ingresa un número válido").min(-90).max(90).nullable(),
     longitude: z.number("Ingresa un número válido").min(-180).max(180).nullable(),
@@ -262,6 +303,16 @@ export function emptyPayload(canPublish = false): PropertyPayload {
       adminFeePct: null,
       commonExpenses: null,
       commonExpensesCurrency: "CLP",
+      commissionPct: null,
+      contributions: null,
+      acquisitionYear: null,
+      acquisitionMethod: null,
+      bankDebt: null,
+      bankDebtCurrency: "UF",
+      debtInstitution: null,
+      requiresGuarantor: false,
+      hasSign: false,
+      keysInOffice: false,
       highlighted: false,
       observations: null,
       availableFrom: null,
@@ -301,6 +352,12 @@ export function emptyPayload(canPublish = false): PropertyPayload {
       kitchenType: null,
       heatingType: null,
       houseType: null,
+      apartmentType: null,
+      suites: null,
+      livingRooms: null,
+      gasType: null,
+      hotWaterType: null,
+      windowType: null,
       securityTypes: [],
       amenities: [],
       extras: [],
@@ -312,6 +369,9 @@ export function emptyPayload(canPublish = false): PropertyPayload {
       street: null,
       number: null,
       letter: null,
+      stage: null,
+      condominium: null,
+      fullAddress: null,
       reference: null,
       latitude: null,
       longitude: null,

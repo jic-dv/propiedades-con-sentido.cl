@@ -47,7 +47,11 @@ async function Content({
     .maybeSingle();
   if (!p) notFound();
 
-  const [locations, customers] = await Promise.all([loadLocations(), loadCustomers()]);
+  const [locations, customers, { data: own }] = await Promise.all([
+    loadLocations(),
+    loadCustomers(),
+    supabase.from("property_private").select("data").eq("property_id", p.id).maybeSingle(),
+  ]);
 
   return (
     <>
@@ -81,7 +85,7 @@ async function Content({
 
       {tab === "datos" ? (
         <PropertyWizard
-          initialPayload={fromRow(p)}
+          initialPayload={fromRow(p, own?.data)}
           propertyId={p.id}
           catalogs={{ ...locations, customers }}
           canPublish={can(user, "properties.publish") || can(user, "properties.manage_all")}

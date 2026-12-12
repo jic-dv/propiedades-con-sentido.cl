@@ -12,6 +12,7 @@ import { cookies } from "next/headers";
 import { countNewRequests } from "@/features/requests/queries";
 import { countUnreadVisits } from "@/features/visits/queries";
 import { can, requireActiveUser } from "@/lib/auth/dal";
+import PanelSplash from "@/features/panel/panel-splash";
 import InstallBanner from "@/features/panel/install-banner";
 import AutoRefresh from "@/features/panel/auto-refresh";
 import FlashToast from "@/shared/components/ui/flash-toast";
@@ -94,7 +95,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense>
+    <Suspense fallback={<PanelSplash />}>
       <Shell>{children}</Shell>
     </Suspense>
   );

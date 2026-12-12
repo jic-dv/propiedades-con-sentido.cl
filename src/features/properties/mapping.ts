@@ -1,6 +1,22 @@
 import type { Database, Json } from "@/types/database";
 import { FEATURE_KEYS, isFeatureKey, readAttributes, readFeatures } from "./features";
-import { AREA_UNITS, ORIENTATIONS, SECURITY_TO_FEATURE, SECURITY_TYPES } from "./options";
+import {
+  ACQUISITION_TYPES,
+  APARTMENT_TYPES,
+  AREA_UNITS,
+  CONDITIONS,
+  GAS_TYPES,
+  HEATING_TYPES,
+  HOT_WATER_TYPES,
+  HOUSE_TYPES,
+  KITCHEN_TYPES,
+  ORIENTATIONS,
+  PARKING_COVERAGE,
+  SECURITY_TO_FEATURE,
+  SECURITY_TYPES,
+  WINDOW_TYPES,
+  type Option,
+} from "./options";
 import {
   AREA_KEYS,
   emptyPayload,
@@ -38,7 +54,16 @@ export function toRow(p: PropertyPayloadParsed): Omit<PropertyInsert, "slug" | "
   if (c.unitsPerFloor !== null) characteristics.units_per_floor = c.unitsPerFloor;
   if (c.kitchenType) characteristics.kitchen_type = c.kitchenType;
   if (c.heatingType) characteristics.heating_type = c.heatingType;
-  if (c.houseType) characteristics.house_type = c.houseType;
+  // El tipo de casa o de departamento solo se guarda si corresponde al tipo de inmueble.
+  if (main.type === "casa" && c.houseType) characteristics.house_type = c.houseType;
+  if (main.type === "departamento")
+    characteristics.apartment_type = c.apartmentType ?? APARTMENT_TYPES[0]!.value;
+  if (c.suites !== null) characteristics.suites = c.suites;
+  if (c.livingRooms !== null) characteristics.living_rooms = c.livingRooms;
+  if (c.gasType) characteristics.gas_type = c.gasType;
+  if (c.hotWaterType) characteristics.hot_water_type = c.hotWaterType;
+  if (c.windowType) characteristics.window_type = c.windowType;
+  if (main.contributions !== null) characteristics.contributions = main.contributions;
   if (c.securityTypes.length) characteristics.security_types = [...new Set(c.securityTypes)];
 
   return {
@@ -87,6 +112,31 @@ export function toRow(p: PropertyPayloadParsed): Omit<PropertyInsert, "slug" | "
   };
 }
 
+/**
+ * Datos internos de la propiedad. Van a `property_private`, que solo leen quien la publicó y quien
+ * administra todas las propiedades: nunca llegan a la web.
+ */
+export function toPrivateData(p: PropertyPayloadParsed): Record<string, Json> {
+  const { main: m, location: l } = p;
+  const data: Record<string, Json> = {};
+  const put = (key: string, value: Json | undefined) => {
+    if (value !== null && value !== undefined && value !== "" && value !== false) data[key] = value;
+  };
+  put("commission_pct", m.commissionPct ? parsePercent(m.commissionPct) : null);
+  put("acquisition_year", m.acquisitionYear);
+  put("acquisition_method", m.acquisitionMethod);
+  put("bank_debt", m.bankDebt);
+  if (m.bankDebt !== null) put("bank_debt_currency", m.bankDebtCurrency);
+  put("debt_institution", m.debtInstitution);
+  put("requires_guarantor", m.requiresGuarantor);
+  put("has_sign", m.hasSign);
+  put("keys_in_office", m.keysInOffice);
+  put("stage", l.stage);
+  put("condominium", l.condominium);
+  put("full_address", l.fullAddress);
+  return data;
+}
+
 type PropertyRow = Database["public"]["Tables"]["properties"]["Row"];
 export type PropertyRowWithRegion = PropertyRow & { commune: { region_id: number } | null };
 
@@ -105,6 +155,12 @@ const LEGACY_ORIENTATION: Record<string, string> = {
   suroeste: "SO",
   oeste: "O",
   noroeste: "NO",
+  nororiente: "NE",
+  oriente: "E",
+  suroriente: "SE",
+  surponiente: "SO",
+  poniente: "O",
+  norponiente: "NO",
 };
 function orientationCode(v: string | null): string | null {
   if (!v) return null;
@@ -112,8 +168,15 @@ function orientationCode(v: string | null): string | null {
   return LEGACY_ORIENTATION[v.trim().toLowerCase()] ?? null;
 }
 
+/** Valor guardado solo si sigue siendo una opción vigente; si no, queda sin especificar. */
+function oneOf<V extends string>(list: Option<V>[], v: unknown): V | null {
+  return list.find((o) => o.value === v)?.value ?? null;
+}
+
 /** Payload para precargar el formulario de edicion. Lo desconocido se descarta o queda vacio. */
-export function fromRow(row: PropertyRowWithRegion): PropertyPayload {
+export function fromRow(row: PropertyRowWithRegion, privateData: unknown = {}): PropertyPayload {
+  const own = obj(privateData);
+  const commission = numOf(own.commission_pct);
   const base = emptyPayload();
   const ch = obj(row.characteristics);
   const savedSecurity = Array.isArray(ch.security_types)
@@ -151,6 +214,16 @@ export function fromRow(row: PropertyRowWithRegion): PropertyPayload {
       adminFeePct: fee === null ? null : String(fee).replace(".", ","),
       commonExpenses: row.common_expenses === null ? null : Number(row.common_expenses),
       commonExpensesCurrency: row.common_expenses_currency === "UF" ? "UF" : "CLP",
+      commissionPct: commission === null ? null : String(commission).replace(".", ","),
+      contributions: numOf(obj(row.characteristics).contributions),
+      acquisitionYear: numOf(own.acquisition_year),
+      acquisitionMethod: oneOf(ACQUISITION_TYPES, own.acquisition_method),
+      bankDebt: numOf(own.bank_debt),
+      bankDebtCurrency: own.bank_debt_currency === "CLP" ? "CLP" : "UF",
+      debtInstitution: str(own.debt_institution),
+      requiresGuarantor: own.requires_guarantor === true,
+      hasSign: own.has_sign === true,
+      keysInOffice: own.keys_in_office === true,
       highlighted: row.highlighted,
       observations: row.observations,
       availableFrom: row.available_from,
@@ -184,17 +257,21 @@ export function fromRow(row: PropertyRowWithRegion): PropertyPayload {
       block: str(ch.block),
       storageRoll: str(ch.storage_roll),
       parkingRoll: str(ch.parking_roll),
-      condition: str(ch.condition) as PropertyPayload["characteristics"]["condition"],
-      parkingCoverage: str(
-        ch.parking_coverage,
-      ) as PropertyPayload["characteristics"]["parkingCoverage"],
+      condition: oneOf(CONDITIONS, ch.condition),
+      parkingCoverage: oneOf(PARKING_COVERAGE, ch.parking_coverage),
       terraces: typeof ch.terraces === "number" ? ch.terraces : null,
       terraceM2: typeof ch.terrace_m2 === "number" ? ch.terrace_m2 : null,
       floorNumber: typeof ch.floor_number === "number" ? ch.floor_number : null,
       unitsPerFloor: typeof ch.units_per_floor === "number" ? ch.units_per_floor : null,
-      kitchenType: str(ch.kitchen_type) as PropertyPayload["characteristics"]["kitchenType"],
-      heatingType: str(ch.heating_type) as PropertyPayload["characteristics"]["heatingType"],
-      houseType: str(ch.house_type) as PropertyPayload["characteristics"]["houseType"],
+      kitchenType: oneOf(KITCHEN_TYPES, ch.kitchen_type),
+      heatingType: oneOf(HEATING_TYPES, ch.heating_type),
+      houseType: oneOf(HOUSE_TYPES, ch.house_type),
+      apartmentType: oneOf(APARTMENT_TYPES, ch.apartment_type),
+      suites: numOf(ch.suites),
+      livingRooms: numOf(ch.living_rooms),
+      gasType: oneOf(GAS_TYPES, ch.gas_type),
+      hotWaterType: oneOf(HOT_WATER_TYPES, ch.hot_water_type),
+      windowType: oneOf(WINDOW_TYPES, ch.window_type),
       securityTypes: security as PropertyPayload["characteristics"]["securityTypes"],
       amenities: [...new Set([...readFeatures(row.features), ...movedToFeatures])].filter(
         (k): k is (typeof FEATURE_KEYS)[number] => FEATURE_KEYS.includes(k as never),
@@ -208,6 +285,9 @@ export function fromRow(row: PropertyRowWithRegion): PropertyPayload {
       street: row.address,
       number: row.address_number,
       letter: row.address_letter,
+      stage: str(own.stage),
+      condominium: str(own.condominium),
+      fullAddress: str(own.full_address),
       reference: row.location_reference,
       latitude: row.latitude === null ? null : Number(row.latitude),
       longitude: row.longitude === null ? null : Number(row.longitude),

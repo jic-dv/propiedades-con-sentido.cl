@@ -331,6 +331,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"property_private": {
+                  Row: {
+                    "data": NonNullable<Json>,"property_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "data"?: NonNullable<Json>,"property_id": string
+                  }
+                  Update: {
+                    "data"?: NonNullable<Json>,"property_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "property_private_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: true
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"regions": {
                   Row: {
                     "id": number,"name": string

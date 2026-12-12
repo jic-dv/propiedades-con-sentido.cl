@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { requireActiveUser } from "@/lib/auth/dal";
-import { availableTutorials, visibleTutorials } from "@/features/tutorials/access";
-import { AUDIENCE_LABEL, tutorialSrc } from "@/features/tutorials/videos";
+import { can, requireActiveUser } from "@/lib/auth/dal";
+import {
+  AUDIENCE_LABEL,
+  AUDIENCE_PERMISSIONS,
+  TUTORIALS,
+  tutorialPoster,
+  tutorialSrc,
+} from "@/features/tutorials/videos";
 import TutorialPlayer from "@/features/tutorials/tutorial-player";
 import { firstParam } from "@/shared/lib/list-params";
 import PageHeader from "@/shared/components/ui/page-header";
@@ -16,17 +21,20 @@ async function Content({
 }: {
   searchParams: PageProps<"/panel/tutoriales">["searchParams"];
 }) {
-  // Cada persona ve solo lo que le corresponde (el menú ya lo oculta; aquí se exige en el servidor).
+  // Cada persona recibe solo los videos de sus permisos (se filtra en el servidor).
   const user = await requireActiveUser();
-  if (visibleTutorials(user).length === 0) redirect("/panel?motivo=sin-permiso");
-  const tutorials = await availableTutorials(user);
-  const items = tutorials.map(({ id, audience, number, title, description }) => ({
-    id,
-    group: AUDIENCE_LABEL[audience],
-    number,
-    title,
-    description,
-    src: tutorialSrc(id),
+  const visible = TUTORIALS.filter((t) =>
+    AUDIENCE_PERMISSIONS[t.audience].some((p) => can(user, p)),
+  );
+  if (visible.length === 0) redirect("/panel?motivo=sin-permiso");
+  const items = visible.map((t) => ({
+    id: t.id,
+    group: AUDIENCE_LABEL[t.audience],
+    number: t.number,
+    title: t.title,
+    description: t.description,
+    src: tutorialSrc(t),
+    poster: tutorialPoster(t),
   }));
   return (
     <div className="flex flex-col gap-6">
@@ -34,13 +42,7 @@ async function Content({
         title="Tutoriales"
         description="Aprende a usar el CRM paso a paso. Elige un video de la lista y reprodúcelo."
       />
-      {items.length === 0 ? (
-        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center text-sm">
-          Los videos de tutorial aún no están disponibles. Vuelve a revisar pronto.
-        </p>
-      ) : (
-        <TutorialPlayer items={items} initialId={firstParam((await searchParams).video)} />
-      )}
+      <TutorialPlayer items={items} initialId={firstParam((await searchParams).video)} />
     </div>
   );
 }

@@ -7,14 +7,23 @@ const opts = <V extends string>(list: readonly (readonly [V, string])[]): Option
   list.map(([value, label]) => ({ value, label }));
 
 export const ORIENTATIONS = opts([
-  ["N", "Norte (N)"],
-  ["NE", "Noreste (NE)"],
-  ["E", "Este (E)"],
-  ["SE", "Sureste (SE)"],
-  ["S", "Sur (S)"],
-  ["SO", "Suroeste (SO)"],
-  ["O", "Oeste (O)"],
-  ["NO", "Noroeste (NO)"],
+  ["N", "Norte"],
+  ["NE", "Nororiente (Noreste)"],
+  ["E", "Oriente (Este)"],
+  ["SE", "Suroriente (Sureste)"],
+  ["S", "Sur"],
+  ["SO", "Surponiente (Suroeste)"],
+  ["O", "Poniente (Oeste)"],
+  ["NO", "Norponiente (Noroeste)"],
+  ["N-S", "Norte y sur"],
+  ["E-O", "Oriente y poniente"],
+  ["N-E", "Norte y oriente"],
+  ["N-O", "Norte y poniente"],
+  ["S-E", "Sur y oriente"],
+  ["S-O", "Sur y poniente"],
+  ["NE-SO", "Nororiente y surponiente"],
+  ["NO-SE", "Norponiente y suroriente"],
+  ["todas", "Todas las orientaciones"],
 ]);
 
 export const KITCHEN_TYPES = opts([
@@ -24,6 +33,8 @@ export const KITCHEN_TYPES = opts([
   ["integrada", "Integrada al living"],
   ["isla", "Con isla"],
   ["kitchenette", "Kitchenette"],
+  ["abierta", "Abierta"],
+  ["semiabierta", "Semiabierta"],
 ]);
 
 export const HEATING_TYPES = opts([
@@ -35,15 +46,68 @@ export const HEATING_TYPES = opts([
   ["central", "Central"],
   ["losa_radiante", "Losa radiante"],
   ["bomba_calor", "Bomba de calor"],
+  ["radiadores", "Radiadores"],
+  ["aire_acondicionado", "Aire acondicionado"],
+  ["sin_calefaccion", "Sin calefacción"],
 ]);
 
 export const HOUSE_TYPES = opts([
-  ["casa", "Casa"],
+  ["casa", "Tradicional"],
   ["duplex", "Dúplex"],
-  ["chalet", "Chalet"],
   ["triplex", "Tríplex"],
-  ["ph", "PH"],
+  ["chalet", "Chalet"],
   ["cabana", "Cabaña"],
+  ["loft", "Loft"],
+  ["mariposa", "Mariposa"],
+  ["ph", "Penthouse"],
+]);
+
+/** La primera opción es la que se toma por defecto en un departamento. */
+export const APARTMENT_TYPES = opts([
+  ["tradicional", "Tradicional"],
+  ["duplex", "Dúplex"],
+  ["triplex", "Tríplex"],
+  ["loft", "Loft"],
+  ["penthouse", "Penthouse"],
+  ["penthouse_duplex", "Penthouse dúplex"],
+  ["penthouse_triplex", "Penthouse tríplex"],
+  ["un_ambiente", "Un ambiente"],
+  ["mariposa", "Mariposa"],
+]);
+
+export const GAS_TYPES = opts([
+  ["natural", "Gas natural"],
+  ["licuado_balon", "Gas licuado (balón)"],
+  ["licuado_estanque", "Gas licuado (estanque)"],
+  ["sin_gas", "Sin gas"],
+]);
+
+export const HOT_WATER_TYPES = opts([
+  ["calefont", "Calefont"],
+  ["caldera_central", "Caldera central"],
+  ["termo_electrico", "Termo eléctrico"],
+  ["termo_gas", "Termo a gas"],
+  ["panel_solar", "Panel solar"],
+  ["bomba_calor", "Bomba de calor"],
+]);
+
+export const WINDOW_TYPES = opts([
+  ["pvc_termopanel", "PVC con termopanel"],
+  ["pvc", "PVC"],
+  ["aluminio_termopanel", "Aluminio con termopanel"],
+  ["aluminio", "Aluminio"],
+  ["madera", "Madera"],
+  ["fierro", "Fierro"],
+]);
+
+export const ACQUISITION_TYPES = opts([
+  ["compraventa", "Compraventa"],
+  ["herencia", "Herencia"],
+  ["donacion", "Donación"],
+  ["permuta", "Permuta"],
+  ["subsidio", "Subsidio habitacional"],
+  ["adjudicacion", "Adjudicación"],
+  ["otra", "Otra"],
 ]);
 
 export const SECURITY_TYPES = opts([
@@ -140,6 +204,11 @@ export const optionLabel = {
   kitchen: (v: string | null | undefined) => labelOf(KITCHEN_TYPES, v),
   heating: (v: string | null | undefined) => labelOf(HEATING_TYPES, v),
   house: (v: string | null | undefined) => labelOf(HOUSE_TYPES, v),
+  apartment: (v: string | null | undefined) => labelOf(APARTMENT_TYPES, v),
+  gas: (v: string | null | undefined) => labelOf(GAS_TYPES, v),
+  hotWater: (v: string | null | undefined) => labelOf(HOT_WATER_TYPES, v),
+  windows: (v: string | null | undefined) => labelOf(WINDOW_TYPES, v),
+  acquisition: (v: string | null | undefined) => labelOf(ACQUISITION_TYPES, v),
   security: (v: string | null | undefined) => labelOf(SECURITY_TYPES, v),
   parking: (v: string | null | undefined) => labelOf(PARKING_COVERAGE, v),
   condition: (v: string | null | undefined) => labelOf(CONDITIONS, v),

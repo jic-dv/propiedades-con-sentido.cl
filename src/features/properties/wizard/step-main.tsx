@@ -2,6 +2,7 @@
 
 import {
   LuBadgeDollarSign,
+  LuLandmark,
   LuFlag,
   LuInfo,
   LuMegaphone,
@@ -9,11 +10,22 @@ import {
   LuUserRound,
 } from "react-icons/lu";
 import { OPERATION_LABEL, TYPE_LABEL, currencies, operations, propertyTypes } from "../constants";
+import { ACQUISITION_TYPES } from "../options";
 import Switch from "@/shared/components/ui/switch";
 import { inputClass } from "@/shared/components/ui/input-class";
 import type { PropertyPayload } from "../payload";
 import StatusPicker from "./status-picker";
-import { Field, Grid, Group, NumField, PercentField, SelectField, TextAreaField } from "./ui";
+import {
+  Field,
+  Grid,
+  Group,
+  IntField,
+  NumField,
+  PercentField,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "./ui";
 import { errorOf, type Catalogs, type StepProps } from "./types";
 
 const CURRENCY_OPTIONS = currencies.map((c) => ({
@@ -147,7 +159,7 @@ export default function StepMain({
       >
         <Switch
           label="Con exclusividad"
-          description="Se destaca en la ficha de la propiedad en la web."
+          description="Indica que ninguna otra corredora tiene esta propiedad."
           checked={v.exclusive}
           onChange={(exclusive) => patch({ exclusive })}
         />
@@ -197,7 +209,83 @@ export default function StepMain({
             }
             error={err("commonExpensesCurrency")}
           />
+          <PercentField
+            id="commissionPct"
+            label="Comisión"
+            value={v.commissionPct}
+            onChange={(commissionPct) => patch({ commissionPct })}
+            error={err("commissionPct")}
+            hint="Comisión acordada con el vendedor. Es interna, no se publica."
+          />
         </Grid>
+      </Group>
+
+      <Group
+        title="Deudas y pagos"
+        icon={LuLandmark}
+        tone="green"
+        description="Solo las contribuciones se publican; el resto es interno."
+      >
+        <Grid cols={3}>
+          <NumField
+            id="contributions"
+            label="Contribuciones"
+            value={v.contributions}
+            suffix="CLP"
+            placeholder="Ej. 180.000"
+            onChange={(contributions) => patch({ contributions })}
+            error={err("contributions")}
+            hint="Monto por cuota. Se publica en la ficha."
+          />
+          <IntField
+            id="acquisitionYear"
+            label="Año de adquisición"
+            placeholder="Ej. 2015"
+            value={v.acquisitionYear}
+            onChange={(acquisitionYear) => patch({ acquisitionYear })}
+            error={err("acquisitionYear")}
+          />
+          <SelectField
+            id="acquisitionMethod"
+            label="Forma de adquisición"
+            value={v.acquisitionMethod}
+            options={ACQUISITION_TYPES}
+            onChange={(m) => patch({ acquisitionMethod: m as typeof v.acquisitionMethod })}
+            error={err("acquisitionMethod")}
+          />
+          <NumField
+            id="bankDebt"
+            label="Deuda con el banco"
+            value={v.bankDebt}
+            decimals={v.bankDebtCurrency === "UF" ? 2 : 0}
+            suffix={v.bankDebtCurrency}
+            onChange={(bankDebt) => patch({ bankDebt })}
+            error={err("bankDebt")}
+          />
+          <SelectField
+            id="bankDebtCurrency"
+            label="Moneda de la deuda"
+            required
+            value={v.bankDebtCurrency}
+            options={CURRENCY_OPTIONS}
+            onChange={(c) => c && patch({ bankDebtCurrency: c as typeof v.bankDebtCurrency })}
+            error={err("bankDebtCurrency")}
+          />
+          <TextField
+            id="debtInstitution"
+            label="Institución de la deuda"
+            value={v.debtInstitution}
+            maxLength={120}
+            placeholder="Ej. Banco Estado"
+            onChange={(debtInstitution) => patch({ debtInstitution })}
+            error={err("debtInstitution")}
+          />
+        </Grid>
+        <Switch
+          label="Requiere aval"
+          checked={v.requiresGuarantor}
+          onChange={(requiresGuarantor) => patch({ requiresGuarantor })}
+        />
       </Group>
 
       <Group
@@ -236,6 +324,18 @@ export default function StepMain({
       </Group>
 
       <Group title="Notas internas" icon={LuStickyNote} tone="pink">
+        <Grid>
+          <Switch
+            label="Tiene letrero"
+            checked={v.hasSign}
+            onChange={(hasSign) => patch({ hasSign })}
+          />
+          <Switch
+            label="Llaves en la oficina"
+            checked={v.keysInOffice}
+            onChange={(keysInOffice) => patch({ keysInOffice })}
+          />
+        </Grid>
         <TextAreaField
           id="observations"
           label="Observaciones"
