@@ -161,6 +161,27 @@ test("sube 5 fotos, reordena sin saltos y elimina", async ({ page }) => {
   const after = await covers(page);
   await page.reload();
   await expect.poll(() => covers(page)).toEqual(after);
+
+  // Un clic sobre la foto la amplia; arrastrarla desde la imagen la mueve sin ampliarla.
+  const tiles = page.locator("section[aria-labelledby=imagenes] ul > li");
+  await tiles.first().getByRole("button", { name: "Ampliar imagen 1" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await tiles.nth(2).scrollIntoViewIfNeeded();
+  const from = (await tiles.nth(2).locator("img").boundingBox())!;
+  const to = (await tiles.nth(0).locator("img").boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 25 });
+  await page.mouse.up();
+  const dragged = [after[2], after[0], after[1], after[3], after[4]];
+  await expect.poll(() => covers(page)).toEqual(dragged);
+  await expect(page.getByText("Orden de las imágenes guardado.").first()).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect.poll(() => covers(page)).toEqual(dragged);
   await deleteCurrent(page);
 });
 

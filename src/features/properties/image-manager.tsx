@@ -46,8 +46,6 @@ export type ManagedImage = {
   height: number | null;
 };
 
-const nowMs = () => performance.now();
-
 const STATE_LABEL: Record<ItemState, string> = {
   "en-cola": "En cola",
   optimizando: "Optimizando",
@@ -190,7 +188,10 @@ function Lightbox({
   );
 }
 
-/** Tarjeta de imagen: se arrastra para reordenar, se amplia al pasar el cursor y tiene acciones con icono. */
+/** Espera antes de que una pulsacion en pantalla tactil pase a mover la foto (un deslizamiento sigue desplazando). */
+const LONG_PRESS_MS = 250;
+
+/** Tarjeta de imagen: se arrastra entera para reordenar, se amplia al pasar el cursor y tiene acciones con icono. */
 function Tile({
   img,
   index,
@@ -206,7 +207,7 @@ function Tile({
   index: number;
   total: number;
   onDrag: (id: string, point: { x: number; y: number }) => void;
-  onDrop: () => void;
+  onDrop: (id: string, point: { x: number; y: number }) => void;
   onCover: (id: string) => void;
   onRemove: (id: string) => void;
   onOpen: (index: number) => void;
@@ -214,9 +215,69 @@ function Tile({
 }) {
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
+  const card = useRef<HTMLLIElement | null>(null);
+  /** El gesto movio (o tomo) la foto: el clic que viene despues no debe ampliarla. */
+  const moved = useRef(false);
+  /** Hay un arrastre en curso: motion puede avisar un movimiento atrasado despues de soltar. */
+  const active = useRef(false);
+  const held = useRef(false);
+  const cancelPress = useRef(() => {});
+
+  // Con la foto tomada en pantalla tactil, el dedo la mueve en vez de desplazar la pagina.
+  useEffect(() => {
+    const el = card.current;
+    const block = (e: TouchEvent) => {
+      if (held.current) e.preventDefault();
+    };
+    el?.addEventListener("touchmove", block, { passive: false });
+    return () => {
+      el?.removeEventListener("touchmove", block);
+      cancelPress.current();
+    };
+  }, []);
+
+  function onPointerDown(e: React.PointerEvent) {
+    moved.current = false;
+    const button = (e.target as HTMLElement).closest("button");
+    // Los botones de accion no arrastran; el que cubre la imagen (ampliar) si.
+    if (e.button !== 0 || (button && !button.dataset.dragSurface)) return;
+    if (e.pointerType !== "touch") {
+      controls.start(e);
+      return;
+    }
+    const event = e.nativeEvent;
+    const stop = () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      if (held.current) {
+        held.current = false;
+        setDragging(false);
+      }
+    };
+    const onMove = (m: PointerEvent) => {
+      if (!held.current && Math.hypot(m.clientX - event.clientX, m.clientY - event.clientY) > 8)
+        stop();
+    };
+    const timer = setTimeout(() => {
+      held.current = true;
+      moved.current = true;
+      setDragging(true);
+      controls.start(event);
+    }, LONG_PRESS_MS);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    cancelPress.current = stop;
+  }
+
   return (
     <motion.li
-      ref={(el) => registerRef(img.id, el)}
+      ref={(el) => {
+        card.current = el;
+        registerRef(img.id, el);
+      }}
       layout
       transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.7 }}
       drag
@@ -225,20 +286,29 @@ function Tile({
       dragSnapToOrigin
       dragElastic={0}
       dragMomentum={false}
-      onDragStart={() => setDragging(true)}
-      onDrag={(_, info) => onDrag(img.id, info.point)}
-      onDragEnd={() => {
-        setDragging(false);
-        onDrop();
+      onDragStart={() => {
+        active.current = true;
+        moved.current = true;
+        setDragging(true);
       }}
-      onPointerDown={(e) => {
-        if (e.pointerType === "touch" || (e.target as HTMLElement).closest("button")) return;
-        controls.start(e);
+      onDrag={(_, info) => {
+        if (active.current) onDrag(img.id, info.point);
+      }}
+      onDragEnd={(_, info) => {
+        active.current = false;
+        setDragging(false);
+        onDrop(img.id, info.point);
+      }}
+      onPointerDown={onPointerDown}
+      onContextMenu={(e) => {
+        if (held.current) e.preventDefault();
       }}
       style={{ zIndex: dragging ? 30 : 0 }}
       animate={{ scale: dragging ? 1.04 : 1 }}
-      className={`group/tile border-line relative cursor-grab rounded-xl border bg-white select-none active:cursor-grabbing ${
-        dragging ? "shadow-2xl ring-2 ring-[var(--color-accent)]" : "shadow-card"
+      className={`group/tile border-line relative cursor-grab rounded-xl border bg-white transition-shadow select-none [-webkit-touch-callout:none] active:cursor-grabbing ${
+        dragging
+          ? "shadow-2xl ring-2 ring-[var(--color-accent)]"
+          : "shadow-card hover:shadow-xl hover:ring-2 hover:ring-[var(--color-accent)]/50"
       }`}
     >
       <div className="relative overflow-hidden rounded-t-[0.7rem]">
@@ -252,7 +322,7 @@ function Tile({
               ? Math.round((img.height / (img.width ?? 1)) * Math.min(img.width ?? 480, 480))
               : 320
           }
-          className="pointer-events-none aspect-[3/2] w-full object-cover transition-[filter] duration-300 group-hover/tile:brightness-75"
+          className="pointer-events-none aspect-[3/2] w-full object-cover transition-opacity duration-200 group-hover/tile:opacity-75"
         />
         {index === 0 ? (
           <span className="bg-accent absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium text-white shadow">
@@ -262,12 +332,19 @@ function Tile({
         ) : null}
         <button
           type="button"
-          onClick={() => onOpen(index)}
+          data-drag-surface="true"
+          onClick={(e) => {
+            // e.detail es 0 cuando se activa con el teclado.
+            if (e.detail === 0 || !moved.current) onOpen(index);
+          }}
           aria-label={`Ampliar imagen ${index + 1}`}
-          className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 focus-visible:opacity-100"
+          className="absolute inset-0 grid cursor-grab place-items-center opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
         >
           <span className="grid size-11 place-items-center rounded-full bg-white/90 text-[var(--color-accent)] shadow-lg">
             <LuExpand aria-hidden="true" className="size-5" />
+          </span>
+          <span className="absolute bottom-2 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white [@media(hover:none)]:hidden">
+            Arrastra para mover
           </span>
         </button>
       </div>
@@ -488,7 +565,6 @@ export default function ImageManager({
     else tiles.current.delete(id);
   }, []);
   const liveOrder = useRef<string[]>([]);
-  const lockUntil = useRef(0);
   const [viewer, setViewer] = useState<number | null>(null);
   const closeViewer = useCallback(() => setViewer(null), []);
 
@@ -517,29 +593,34 @@ export default function ImageManager({
     });
   }
 
-  // Mientras se arrastra, la tarjeta que queda bajo el cursor cede su lugar con una animacion suave.
+  // Mientras se arrastra, las demas ceden su lugar. Se mira la casilla de la cuadricula bajo el cursor (posicion
+  // de maquetacion, que las animaciones en curso no alteran): asi la foto queda justo donde se suelta.
   function onDrag(id: string, point: { x: number; y: number }) {
-    if (nowMs() < lockUntil.current) return;
     const base = liveOrder.current.length ? liveOrder.current : shown;
-    const from = base.indexOf(id);
     const px = point.x - window.scrollX;
     const py = point.y - window.scrollY;
-    for (const [other, el] of tiles.current) {
-      if (other === id) continue;
-      const r = el.getBoundingClientRect();
-      if (px > r.left && px < r.right && py > r.top && py < r.bottom) {
-        const to = base.indexOf(other);
-        if (from < 0 || to < 0 || to === from) return;
-        const next = moveId(base, id, to);
-        liveOrder.current = next;
-        lockUntil.current = nowMs() + 220;
-        setOrder(next);
-        return;
-      }
-    }
+    const slots = [...tiles.current.values()]
+      .map((el) => {
+        const parent = (el.offsetParent ?? document.body).getBoundingClientRect();
+        return {
+          left: parent.left + el.offsetLeft,
+          top: parent.top + el.offsetTop,
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+        };
+      })
+      .sort((x, y) => x.top - y.top || x.left - y.left);
+    const to = slots.findIndex(
+      (r) => px > r.left && px < r.left + r.width && py > r.top && py < r.top + r.height,
+    );
+    const next = moveId(base, id, to);
+    if (next === base) return;
+    liveOrder.current = next;
+    setOrder(next);
   }
 
-  function onDrop() {
+  function onDrop(id: string, point: { x: number; y: number }) {
+    onDrag(id, point);
     const next = liveOrder.current;
     liveOrder.current = [];
     if (next.length) persist(next);
@@ -658,7 +739,8 @@ export default function ImageManager({
       ) : (
         <>
           <p className="text-muted text-xs">
-            Arrastra las imágenes para cambiar su orden. La primera es la portada.
+            Arrastra una foto para cambiar su orden (en el celular, mantenla presionada). La primera
+            es la portada.
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {shown.map((id, index) => (
