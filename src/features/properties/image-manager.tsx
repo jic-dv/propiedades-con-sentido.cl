@@ -9,7 +9,10 @@ import {
   LuChevronRight,
   LuExpand,
   LuGripVertical,
+  LuLoaderCircle,
+  LuRefreshCw,
   LuStar,
+  LuTriangleAlert,
   LuTrash2,
   LuX,
 } from "react-icons/lu";
@@ -26,6 +29,14 @@ import {
   requestImageUploadsAction,
 } from "./image-actions";
 import { ACCEPTED_TYPES, compressImage } from "./compress-image";
+import { moveId, resolveOrder } from "./image-order";
+import {
+  browserStore,
+  runUploadQueue,
+  type ItemState,
+  type QueueItem,
+  withUploadLock,
+} from "./upload-queue";
 import PropertyImage from "./property-image";
 
 export type ManagedImage = {
@@ -37,7 +48,58 @@ export type ManagedImage = {
 
 const nowMs = () => performance.now();
 
-const BATCH = 6;
+const STATE_LABEL: Record<ItemState, string> = {
+  "en-cola": "En cola",
+  optimizando: "Optimizando",
+  subiendo: "Subiendo",
+  guardando: "Guardando",
+  error: "Pendiente",
+};
+
+type Pending = { id: string; name: string; state: ItemState; message?: string };
+
+/** Esqueleto de una foto que todavia se esta subiendo (o que quedo pendiente). */
+function PendingTile({ item, onDiscard }: { item: Pending; onDiscard: (id: string) => void }) {
+  const failed = item.state === "error";
+  return (
+    <li
+      data-pending={item.state}
+      className={`border-line shadow-card flex flex-col overflow-hidden rounded-xl border bg-white ${failed ? "border-warn/60" : ""}`}
+    >
+      <div
+        className={`grid aspect-[3/2] w-full place-items-center gap-1 p-2 text-center ${failed ? "bg-warn-soft" : "bg-surface-2 animate-pulse motion-reduce:animate-none"}`}
+      >
+        {failed ? (
+          <LuTriangleAlert aria-hidden="true" className="text-warn size-6" />
+        ) : (
+          <LuLoaderCircle
+            aria-hidden="true"
+            className="text-brand-blue-text size-6 animate-spin motion-reduce:animate-none"
+          />
+        )}
+        <span className="text-ink text-xs font-medium">{STATE_LABEL[item.state]}</span>
+      </div>
+      <div className="flex items-center justify-between gap-1 p-1.5">
+        <span
+          className="text-muted min-w-0 truncate pl-2 text-xs"
+          title={item.message ?? item.name}
+        >
+          {item.name}
+        </span>
+        {failed ? (
+          <ActionButton
+            label="Quitar de la cola"
+            icon={LuX}
+            tone="danger"
+            onClick={() => onDiscard(item.id)}
+          />
+        ) : (
+          <span className="size-9" />
+        )}
+      </div>
+    </li>
+  );
+}
 
 async function put(url: string, blob: Blob): Promise<void> {
   const res = await fetch(url, { method: "PUT", headers: UPLOAD_HEADERS, body: blob });
@@ -239,15 +301,19 @@ function Tile({
 
 export default function ImageManager({
   propertyId,
+  userId,
   images,
 }: {
   propertyId: string;
+  userId: string;
   images: ManagedImage[];
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [store] = useState(browserStore);
+  const [pending, setPending] = useState<Pending[]>([]);
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<string | null>(null);
+  const [total, setTotal] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
   const [deleting, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<string | null>(null);
@@ -255,74 +321,66 @@ export default function ImageManager({
   const { notify } = useToast();
 
   const byId = new Map(images.map((i) => [i.id, i]));
-  const shown = (order ?? images.map((i) => i.id)).filter((id) => byId.has(id));
-  const remaining = MAX_IMAGES_PER_PROPERTY - images.length;
+  const shown = resolveOrder(
+    images.map((i) => i.id),
+    order,
+  );
+  const remaining = MAX_IMAGES_PER_PROPERTY - images.length - pending.length;
+  const failed = pending.filter((p) => p.state === "error").length;
 
-  async function onFiles(files: File[]) {
-    setErrors([]);
-    const accepted = files.slice(0, Math.max(0, remaining));
-    const problems: string[] = [];
-    if (files.length > accepted.length) {
-      notify({
-        tone: "error",
-        title: "Límite de fotos",
-        message: `El límite máximo de fotos por propiedad es ${MAX_IMAGES_PER_PROPERTY}.`,
-        key: "images-limit",
-      });
+  const running = useRef(false);
+  /** Fotos elegidas que todavia se estan guardando en el navegador. */
+  const writing = useRef(new Set<string>());
+  const again = useRef(false);
+
+  /** Sube todo lo que haya en la cola. Si se agregan fotos mientras tanto, se hace otra pasada. */
+  const run = useCallback(async () => {
+    if (running.current) {
+      again.current = true;
+      return;
     }
+    running.current = true;
     setBusy(true);
-    let done = 0;
+    setErrors([]);
     let saved = 0;
-    if (accepted.length > 0)
-      notify({
-        tone: "success",
-        title: "Subiendo imágenes",
-        message: `Procesando ${accepted.length} ${accepted.length === 1 ? "imagen" : "imágenes"}. No cierres la página.`,
-        key: "images-uploading",
-      });
-    for (let start = 0; start < accepted.length; start += BATCH) {
-      const batch = accepted.slice(start, start + BATCH);
-      setProgress(`Procesando ${done + 1}-${done + batch.length} de ${accepted.length}...`);
-      const prepared: { file: File; data: Awaited<ReturnType<typeof compressImage>> }[] = [];
-      for (const file of batch) {
-        try {
-          prepared.push({ file, data: await compressImage(file) });
-        } catch (e) {
-          problems.push(`${file.name}: ${e instanceof Error ? e.message : "no se pudo procesar"}`);
-        }
-      }
-      if (prepared.length === 0) continue;
-
-      const ticket = await requestImageUploadsAction({
-        propertyId,
-        files: prepared.map((p) => ({ large: p.data.large.size, thumb: p.data.thumb.size })),
-      });
-      if (!ticket.ok) {
-        problems.push(ticket.message);
-        break;
-      }
-      const uploaded: { imageId: string; width: number; height: number }[] = [];
-      await Promise.all(
-        prepared.map(async (p, i) => {
-          const t = ticket.tickets[i];
-          if (!t) return;
-          try {
-            await Promise.all([put(t.urls.large, p.data.large), put(t.urls.thumb, p.data.thumb)]);
-            uploaded.push({ imageId: t.imageId, width: p.data.width, height: p.data.height });
-          } catch {
-            problems.push(`${p.file.name}: falló la subida.`);
+    let offline = false;
+    const problems: string[] = [];
+    try {
+      await withUploadLock(propertyId, async () => {
+        do {
+          again.current = false;
+          const items = await store.all(userId, propertyId);
+          // Otra pestaña (o esta misma antes de recargar) pudo subir algunas mientras se esperaba el turno.
+          const left = new Set(items.map((i) => i.id));
+          setPending((list) => list.filter((p) => left.has(p.id) || writing.current.has(p.id)));
+          if (items.length === 0) break;
+          const result = await runUploadQueue(items, {
+            store,
+            isOnline: () => navigator.onLine,
+            compress: (i) => compressImage(new File([i.file], i.name, { type: i.type })),
+            requestTickets: (files) => requestImageUploadsAction({ propertyId, files }),
+            put,
+            confirm: (uploaded) => confirmImageUploadsAction({ propertyId, images: uploaded }),
+            onState: (id, state, message) =>
+              setPending((list) => list.map((p) => (p.id === id ? { ...p, state, message } : p))),
+            onSaved: (ids) => setPending((list) => list.filter((p) => !ids.includes(p.id))),
+          });
+          saved += result.saved;
+          problems.push(...result.rejected.map((r) => `${r.name}: ${r.message}`));
+          if (result.message) problems.push(result.message);
+          offline = result.offline;
+          if (result.offline) {
+            problems.push(
+              "Se perdió la conexión. Las fotos quedaron guardadas y se reanudarán solas.",
+            );
+            break;
           }
-        }),
-      );
-      if (uploaded.length > 0) {
-        const res = await confirmImageUploadsAction({ propertyId, images: uploaded });
-        if (!res.ok) problems.push(res.message);
-        else saved += res.saved;
-      }
-      done += batch.length;
+        } while (again.current);
+      });
+    } finally {
+      running.current = false;
+      setBusy(false);
     }
-    setProgress(null);
-    setBusy(false);
     setErrors(problems);
     if (saved > 0)
       notify({
@@ -341,8 +399,87 @@ export default function ImageManager({
         items: problems.slice(0, 5),
         key: `images-problems-${problems.join("|")}`,
       });
+    // Sin conexion no se refresca: Next recargaria la pagina entera y el navegador mostraria "sin internet".
+    if (saved > 0 && !offline && navigator.onLine) router.refresh();
+  }, [store, userId, propertyId, notify, router]);
+
+  // Al entrar (o al volver tras una recarga) se retoman las fotos que quedaron a medias; y al volver internet.
+  // Sin marca de "ya se hizo": Next conserva la pagina oculta y al volver a ella hay que mirar la cola otra vez.
+  useEffect(() => {
+    let active = true;
+    void store.all(userId, propertyId).then((items) => {
+      if (!active || running.current || items.length === 0) return;
+      setPending(items.map((i) => ({ id: i.id, name: i.name, state: "en-cola" })));
+      setTotal(items.length);
+      notify({
+        tone: "warning",
+        title: "Retomando la subida",
+        message: `Quedaban ${items.length} fotos pendientes.`,
+        key: "images-resume",
+      });
+      void run();
+    });
+    return () => {
+      active = false;
+    };
+  }, [store, userId, propertyId, notify, run]);
+  useEffect(() => {
+    const onOnline = () => void run();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [run]);
+  useEffect(() => {
+    if (!busy) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [busy]);
+
+  async function onFiles(files: File[]) {
+    const accepted = files.slice(0, Math.max(0, remaining));
+    if (files.length > accepted.length) {
+      notify({
+        tone: "error",
+        title: "Límite de fotos",
+        message: `El límite máximo de fotos por propiedad es ${MAX_IMAGES_PER_PROPERTY}.`,
+        key: "images-limit",
+      });
+    }
     if (inputRef.current) inputRef.current.value = "";
-    router.refresh();
+    if (accepted.length === 0) return;
+    const now = Date.now();
+    const items: QueueItem[] = accepted.map((file, i) => ({
+      id: crypto.randomUUID(),
+      userId,
+      propertyId,
+      name: file.name,
+      file,
+      type: file.type,
+      addedAt: now + i,
+    }));
+    setPending((list) => [
+      ...list,
+      ...items.map((i) => ({ id: i.id, name: i.name, state: "en-cola" as const })),
+    ]);
+    setTotal((t) => (pending.length === 0 ? items.length : t + items.length));
+    notify({
+      tone: "success",
+      title: "Subiendo imágenes",
+      message: `Procesando ${items.length} ${items.length === 1 ? "imagen" : "imágenes"}. Si la página se cierra, se retoman al volver.`,
+      key: `images-uploading-${now}`,
+    });
+    // Primero se guardan todas en el navegador: desde aqui, una recarga ya no las pierde.
+    items.forEach((i) => writing.current.add(i.id));
+    for (const item of items) {
+      await store.put(item);
+      writing.current.delete(item.id);
+    }
+    await run();
+  }
+
+  async function discard(id: string) {
+    await store.remove([id]);
+    setPending((list) => list.filter((p) => p.id !== id));
   }
 
   const tiles = useRef(new Map<string, HTMLLIElement>());
@@ -356,23 +493,27 @@ export default function ImageManager({
   const closeViewer = useCallback(() => setViewer(null), []);
 
   function persist(next: string[]) {
-    const unchanged = next.every((id, i) => id === images[i]?.id);
-    if (unchanged) {
-      setOrder(null);
-      return;
-    }
+    // Se muestra el orden elegido desde ya y se mantiene: solo se deshace si el servidor lo rechaza.
     setOrder(next);
+    if (next.every((id, i) => id === images[i]?.id)) return;
     startTransition(async () => {
-      const res = await reorderImagesAction({ propertyId, imageIds: next });
-      if (!res.ok) setErrors([res.message ?? "No se pudo reordenar."]);
-      else
-        notify({
-          tone: "success",
-          message: "Orden de las imágenes guardado.",
-          key: "images-order",
-        });
-      setOrder(null);
-      router.refresh();
+      const failedReorder = (message: string) => {
+        setOrder(null);
+        setErrors([message]);
+        notify({ tone: "error", message, key: "images-order-error" });
+      };
+      try {
+        const res = await reorderImagesAction({ propertyId, imageIds: next });
+        if (!res.ok) failedReorder(res.message ?? "No se pudo reordenar.");
+        else
+          notify({
+            tone: "success",
+            message: "Orden de las imágenes guardado.",
+            key: "images-order",
+          });
+      } catch {
+        failedReorder("Sin conexión: el orden no se guardó.");
+      }
     });
   }
 
@@ -389,9 +530,7 @@ export default function ImageManager({
       if (px > r.left && px < r.right && py > r.top && py < r.bottom) {
         const to = base.indexOf(other);
         if (from < 0 || to < 0 || to === from) return;
-        const next = [...base];
-        next.splice(from, 1);
-        next.splice(to, 0, id);
+        const next = moveId(base, id, to);
         liveOrder.current = next;
         lockUntil.current = nowMs() + 220;
         setOrder(next);
@@ -412,15 +551,19 @@ export default function ImageManager({
 
   function remove(id: string) {
     startTransition(async () => {
-      const res = await deleteImageAction({ propertyId, imageId: id });
-      if (!res.ok) setErrors([res.message ?? "No se pudo eliminar."]);
-      notify(
-        res.ok
-          ? { tone: "success", message: "Imagen eliminada.", key: `image-deleted-${id}` }
-          : { tone: "error", message: res.message ?? "No se pudo eliminar." },
-      );
+      try {
+        const res = await deleteImageAction({ propertyId, imageId: id });
+        if (!res.ok) setErrors([res.message ?? "No se pudo eliminar."]);
+        notify(
+          res.ok
+            ? { tone: "success", message: "Imagen eliminada.", key: `image-deleted-${id}` }
+            : { tone: "error", message: res.message ?? "No se pudo eliminar." },
+        );
+        router.refresh();
+      } catch {
+        notify({ tone: "error", message: "Sin conexión: la imagen no se eliminó." });
+      }
       setToDelete(null);
-      router.refresh();
     });
   }
 
@@ -454,21 +597,52 @@ export default function ImageManager({
             multiple
             accept={ACCEPTED_TYPES.join(",")}
             className="sr-only"
-            disabled={busy || remaining <= 0}
+            disabled={remaining <= 0}
             onChange={(e) => void onFiles(Array.from(e.target.files ?? []))}
           />
           <label
             htmlFor="files"
-            className={`bg-brand-blue inline-flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-white ${busy || remaining <= 0 ? "pointer-events-none opacity-60" : ""}`}
+            className={`bg-brand-blue inline-flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-white ${remaining <= 0 ? "pointer-events-none opacity-60" : ""}`}
           >
             Subir imágenes
           </label>
         </div>
       </div>
 
-      <div role="status" aria-live="polite" className="text-sm">
-        {progress}
-      </div>
+      {pending.length > 0 ? (
+        <div className="border-line shadow-card flex flex-col gap-2 rounded-2xl border bg-white p-4">
+          <div role="status" aria-live="polite" className="text-ink text-sm font-medium">
+            {busy
+              ? `Subiendo fotos: ${Math.max(0, total - pending.length)} de ${total} listas. Puedes seguir en esta página.`
+              : `${pending.length} ${pending.length === 1 ? "foto pendiente" : "fotos pendientes"} de subir. Siguen guardadas en este equipo.`}
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Progreso de la subida"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={Math.max(0, total - pending.length)}
+            className="bg-surface-2 h-2 overflow-hidden rounded-full"
+          >
+            <div
+              className="from-brand-blue to-brand-green h-full rounded-full bg-gradient-to-r transition-[width] duration-500"
+              style={{ width: `${total ? ((total - pending.length) / total) * 100 : 0}%` }}
+            />
+          </div>
+          {!busy && failed > 0 ? (
+            <div>
+              <button
+                type="button"
+                onClick={() => void run()}
+                className="bg-brand-blue-text inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-white"
+              >
+                <LuRefreshCw aria-hidden="true" className="size-4" />
+                Reintentar
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {errors.length > 0 ? (
         <ul role="alert" className="text-danger list-disc pl-5 text-sm">
           {errors.map((e, i) => (
@@ -477,7 +651,7 @@ export default function ImageManager({
         </ul>
       ) : null}
 
-      {shown.length === 0 ? (
+      {shown.length === 0 && pending.length === 0 ? (
         <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">
           Aún no hay imágenes.
         </p>
@@ -500,6 +674,9 @@ export default function ImageManager({
                 onOpen={setViewer}
                 registerRef={registerRef}
               />
+            ))}
+            {pending.map((item) => (
+              <PendingTile key={item.id} item={item} onDiscard={(id) => void discard(id)} />
             ))}
           </ul>
           {viewer !== null ? (

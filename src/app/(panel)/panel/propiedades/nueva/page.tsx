@@ -15,6 +15,7 @@ async function Content() {
   const canPublish = can(user, "properties.publish") || can(user, "properties.manage_all");
   return (
     <PropertyWizard
+      userId={user.id}
       initialPayload={emptyPayload(canPublish)}
       catalogs={{ ...locations, customers }}
       canPublish={canPublish}

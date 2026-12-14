@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LuLogOut, LuMenu, LuX } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
+import { clearLocalPropertyData } from "@/features/properties/clear-local-data";
 import BrandLogo from "@/features/public/brand-logo";
 import { sidebarStyle, isBrandWhite, type SidebarThemeKey } from "./sidebar-theme";
 import { useSidebarTheme } from "./use-sidebar-theme";
@@ -141,7 +142,7 @@ export default function MobileNav({
                     <span className="sr-only">Ver mi perfil</span>
                   </div>
                 </Link>
-                <form action={signOutAction}>
+                <form action={signOutAction} onSubmit={clearLocalPropertyData}>
                   <button
                     type="submit"
                     className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--sb-line)] text-sm font-medium transition-colors hover:bg-[var(--sb-soft)]"

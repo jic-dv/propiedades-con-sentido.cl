@@ -292,6 +292,10 @@ test.describe("ejecutivo", () => {
     // Baja logica
     await page.getByRole("link", { name: title }).click();
     await page.getByRole("button", { name: "Eliminar propiedad" }).click();
+    await page
+      .getByRole("dialog", { name: "Eliminar propiedad" })
+      .getByRole("button", { name: "Sí, eliminar" })
+      .click();
     await expect(page).toHaveURL(/\/panel\/propiedades$/);
     await page.goto(`/panel/propiedades?q=${encodeURIComponent(title)}`);
     await expect(page.getByText("No hay propiedades con estos filtros.")).toBeVisible();

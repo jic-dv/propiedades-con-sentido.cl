@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import FormMessage from "@/features/auth/components/form-message";
 import { STATUS_LABEL, propertyStatuses } from "@/features/properties/constants";
+import DraftNotice from "@/features/properties/draft-notice";
 import PropertyListCard, {
   PropertyGridCard,
   type PropertyListItem,
@@ -26,6 +27,11 @@ import { buildHref, firstParam, listParamsSchema } from "@/shared/lib/list-param
 export const metadata: Metadata = { title: "Propiedades" };
 
 const BASE = "/panel/propiedades";
+
+async function CurrentDraft() {
+  const user = await requireActiveUser();
+  return <DraftNotice userId={user.id} />;
+}
 
 async function PropertyList({
   searchParams,
@@ -213,6 +219,9 @@ export default function Page({ searchParams }: PageProps<"/panel/propiedades">) 
           </Link>
         }
       />
+      <Suspense fallback={null}>
+        <CurrentDraft />
+      </Suspense>
       <Suspense fallback={<PropertyListSkeleton />}>
         <PropertyList searchParams={searchParams} />
       </Suspense>

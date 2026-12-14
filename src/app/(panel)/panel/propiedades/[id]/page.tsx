@@ -4,15 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import SubmitButton from "@/features/auth/components/submit-button";
-import { deletePropertyAction } from "@/features/properties/actions";
+import DeleteProperty from "@/features/properties/delete-property";
 import ImageManager from "@/features/properties/image-manager";
 import { fromRow } from "@/features/properties/mapping";
 import PropertyWizard from "@/features/properties/property-wizard";
 import { loadCustomers, loadLocations } from "@/features/properties/queries";
 import { can, requirePermission } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import ActionForm from "@/shared/components/ui/action-form";
 import PageHeader from "@/shared/components/ui/page-header";
 import { firstParam } from "@/shared/lib/list-params";
 
@@ -85,6 +83,7 @@ async function Content({
 
       {tab === "datos" ? (
         <PropertyWizard
+          userId={user.id}
           initialPayload={fromRow(p, own?.data)}
           propertyId={p.id}
           catalogs={{ ...locations, customers }}
@@ -93,6 +92,7 @@ async function Content({
       ) : (
         <ImageManager
           propertyId={p.id}
+          userId={user.id}
           images={p.property_images.map((i) => ({
             id: i.id,
             prefix: i.storage_key,
@@ -110,14 +110,7 @@ async function Content({
         <p className="text-muted text-sm">
           La propiedad deja de mostrarse y se archiva. Puede recuperarse desde la base de datos.
         </p>
-        <ActionForm action={deletePropertyAction}>
-          <input type="hidden" name="id" value={p.id} />
-          <div>
-            <SubmitButton variant="danger" pendingLabel="Eliminando...">
-              Eliminar propiedad
-            </SubmitButton>
-          </div>
-        </ActionForm>
+        <DeleteProperty id={p.id} title={p.title} />
       </section>
     </>
   );

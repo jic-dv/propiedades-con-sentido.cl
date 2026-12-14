@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { requirePermission } from "@/lib/auth/dal";
+import { can, requirePermission, type AuthUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import {
   IMAGE_VARIANTS,
@@ -38,26 +38,27 @@ const requestSchema = z.object({
     .max(20),
 });
 
-// Devuelve el permiso minimo para tocar imagenes: crear propiedades (propias) o gestionar todas.
-// La propiedad en si la valida la RLS al leerla con el cliente del usuario.
-async function loadEditableProperty(propertyId: string) {
+// Solo el dueño o quien gestiona todas puede tocar las fotos. No basta con poder VER la propiedad: las publicadas
+// las ve cualquiera, y eso permitiria firmar subidas o borrar fotos de otra persona.
+async function loadEditableProperty(propertyId: string, user: AuthUser) {
   const supabase = await createClient();
-  const { data } = await supabase
+  let query = supabase
     .from("properties")
     .select("id, property_images(count)")
     .eq("id", propertyId)
-    .is("deleted_at", null)
-    .maybeSingle();
+    .is("deleted_at", null);
+  if (!can(user, "properties.manage_all")) query = query.eq("owner_id", user.id);
+  const { data } = await query.maybeSingle();
   return { supabase, property: data };
 }
 
 /** Paso 1: el servidor emite URLs firmadas; el navegador sube directo al almacenamiento. */
 export async function requestImageUploadsAction(input: unknown): Promise<UploadResult> {
-  await requirePermission("properties.create");
+  const user = await requirePermission("properties.create");
   const parsed = requestSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Archivos no válidos." };
 
-  const { property } = await loadEditableProperty(parsed.data.propertyId);
+  const { property } = await loadEditableProperty(parsed.data.propertyId, user);
   if (!property) return { ok: false, message: "Propiedad no encontrada." };
 
   const current = property.property_images[0]?.count ?? 0;
@@ -102,39 +103,57 @@ const confirmSchema = z.object({
 
 export type ConfirmResult = { ok: true; saved: number } | { ok: false; message: string };
 
-/** Paso 2: el servidor no confia en el navegador. Verifica que los objetos existan, su tamano y su tipo real. */
+/**
+ * Paso 2: el servidor no confia en el navegador. Verifica que los objetos existan, su tamano y su tipo real.
+ * Se puede repetir sin riesgo: lo ya registrado cuenta como guardado y sus archivos no se tocan.
+ */
 export async function confirmImageUploadsAction(input: unknown): Promise<ConfirmResult> {
-  await requirePermission("properties.create");
+  const user = await requirePermission("properties.create");
   const parsed = confirmSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Datos no válidos." };
   const { propertyId, images } = parsed.data;
 
-  const { supabase, property } = await loadEditableProperty(propertyId);
+  const { supabase, property } = await loadEditableProperty(propertyId, user);
   if (!property) return { ok: false, message: "Propiedad no encontrada." };
 
-  const valid: typeof images = [];
-  const rejectedKeys: string[] = [];
-  for (const image of images) {
-    const prefix = imagePrefix(propertyId, image.imageId);
-    let good = true;
-    for (const variant of IMAGE_VARIANTS) {
-      const key = variantKey(prefix, variant);
-      const head = await headObject(key);
-      if (!head || head.size === 0 || head.size > MAX_VARIANT_BYTES[variant]) {
-        good = false;
-        break;
-      }
-      if (!isWebpHeader(await readFirstBytes(key))) {
-        good = false;
-        break;
-      }
-    }
-    if (good) valid.push(image);
-    else rejectedKeys.push(...IMAGE_VARIANTS.map((v) => variantKey(prefix, v)));
-  }
+  // Las que ya estaban registradas (reintento tras perder la respuesta) no se vuelven a insertar ni a borrar.
+  const { data: existing, error: existingError } = await supabase
+    .from("property_images")
+    .select("id")
+    .eq("property_id", propertyId)
+    .in(
+      "id",
+      images.map((i) => i.imageId),
+    );
+  if (existingError) return { ok: false, message: GENERIC };
+  const already = new Set((existing ?? []).map((r) => r.id));
+  const fresh = images.filter((i) => !already.has(i.imageId));
+
+  const keysOf = (imageId: string) =>
+    IMAGE_VARIANTS.map((v) => variantKey(imagePrefix(propertyId, imageId), v));
+
+  // En paralelo: una por una, 40 consultas al almacenamiento pueden superar el tiempo limite del servidor.
+  const checked = await Promise.all(
+    fresh.map(async (image) => {
+      const results = await Promise.all(
+        IMAGE_VARIANTS.map(async (variant) => {
+          const key = variantKey(imagePrefix(propertyId, image.imageId), variant);
+          const head = await headObject(key);
+          if (!head || head.size === 0 || head.size > MAX_VARIANT_BYTES[variant]) return false;
+          return isWebpHeader(await readFirstBytes(key));
+        }),
+      );
+      return { image, good: results.every(Boolean) };
+    }),
+  );
+  const valid = checked.filter((c) => c.good).map((c) => c.image);
   // Lo que no paso la validacion no se queda ocupando espacio.
-  await deleteObjects(rejectedKeys);
-  if (valid.length === 0) return { ok: false, message: "Las imágenes no son válidas." };
+  await deleteObjects(checked.filter((c) => !c.good).flatMap((c) => keysOf(c.image.imageId)));
+  if (valid.length === 0) {
+    return already.size > 0
+      ? { ok: true, saved: already.size }
+      : { ok: false, message: "Las imágenes no son válidas." };
+  }
 
   const { data: last } = await supabase
     .from("property_images")
@@ -156,22 +175,20 @@ export async function confirmImageUploadsAction(input: unknown): Promise<Confirm
     })),
   );
   if (error) {
-    await deleteObjects(
-      valid.flatMap((i) =>
-        IMAGE_VARIANTS.map((v) => variantKey(imagePrefix(propertyId, i.imageId), v)),
-      ),
-    );
-    return {
-      ok: false,
-      message: error.message?.includes("LIMIT_IMAGES")
-        ? `El límite máximo de fotos por propiedad es ${MAX_IMAGES_PER_PROPERTY}.`
-        : GENERIC,
-    };
+    // Solo se borran los archivos si ya no caben; ante cualquier otro fallo se conservan para reintentar.
+    if (error.message?.includes("LIMIT_IMAGES")) {
+      await deleteObjects(valid.flatMap((i) => keysOf(i.imageId)));
+      return {
+        ok: false,
+        message: `El límite máximo de fotos por propiedad es ${MAX_IMAGES_PER_PROPERTY}.`,
+      };
+    }
+    return { ok: false, message: GENERIC };
   }
 
   revalidatePath(`/panel/propiedades/${propertyId}`);
   updateTag("properties");
-  return { ok: true, saved: valid.length };
+  return { ok: true, saved: valid.length + already.size };
 }
 
 const idsSchema = z.object({

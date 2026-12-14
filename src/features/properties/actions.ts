@@ -55,6 +55,9 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
     return { ok: false, message: REVIEW, fieldErrors: issuesByPath(parsed.error) };
   }
   const payload = parsed.data;
+  // Id elegido por el navegador para una propiedad nueva: si se reintenta un guardado cuya respuesta se perdio,
+  // no se crea otra.
+  const draftId = z.uuid().safeParse(formData.get("draftId"));
   const rawId = formData.get("id");
   const id = rawId ? z.uuid().safeParse(rawId) : null;
   if (id && !id.success) return { ok: false, message: GENERIC };
@@ -98,17 +101,28 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
   let propertyId: string;
   let publicSlug: string | null = null;
 
-  if (id?.success) {
+  let existingId = id?.success ? id.data : null;
+  if (!existingId && draftId.success) {
+    const { data: mine } = await supabase
+      .from("properties")
+      .select("id")
+      .eq("id", draftId.data)
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    existingId = mine?.id ?? null;
+  }
+
+  if (existingId) {
     // La RLS limita la actualizacion al dueno (o a quien gestiona todas). Sin filas = sin acceso.
     const { data, error } = await supabase
       .from("properties")
       .update(row)
-      .eq("id", id.data)
+      .eq("id", existingId)
       .is("deleted_at", null)
       .select("id, slug");
     if (error) return { ok: false, message: dbMessage(error) };
     if (!data?.length) return { ok: false, message: "Propiedad no encontrada." };
-    propertyId = id.data;
+    propertyId = existingId;
     publicSlug = data[0]?.slug ?? null;
   } else {
     // El sufijo aleatorio evita colisiones entre titulos iguales sin consultar antes (sin carrera).
@@ -122,7 +136,7 @@ export async function savePropertyAction(_prev: FormState, formData: FormData): 
     const slug = `${slugify(payload.main.title) || "propiedad"}-${randomBytes(3).toString("hex")}`;
     const { data, error } = await supabase
       .from("properties")
-      .insert({ ...row, slug, owner_id: user.id })
+      .insert({ ...row, slug, owner_id: user.id, ...(draftId.success ? { id: draftId.data } : {}) })
       .select("id")
       .single();
     if (error || !data) {

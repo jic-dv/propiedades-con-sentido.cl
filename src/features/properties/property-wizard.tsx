@@ -1,13 +1,23 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState, useRef, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import {
+  useActionState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   LuArrowLeft,
   LuArrowRight,
   LuCamera,
   LuCheck,
   LuClipboardList,
+  LuCloudOff,
+  LuHistory,
   LuListChecks,
   LuMapPin,
   LuSave,
@@ -15,8 +25,18 @@ import {
 import FormMessage from "@/features/auth/components/form-message";
 import { buttonClasses } from "@/shared/components/ui/button";
 import { useToast } from "@/shared/components/ui/toaster";
+import { FormSkeleton } from "@/shared/components/ui/skeleton";
 import type { FormState } from "@/shared/types/form-state";
 import { savePropertyAction } from "./actions";
+import {
+  browserStorage,
+  draftKey,
+  hasContent,
+  readDraft,
+  removeDraft,
+  writeDraft,
+  type PropertyDraft,
+} from "./draft";
 import { STEP_KEYS, validateStep, type PropertyPayload } from "./payload";
 import StepCharacteristics from "./wizard/step-characteristics";
 import StepLocation from "./wizard/step-location";
@@ -47,32 +67,188 @@ const BANNERS = [
 const EASE = [0.22, 1, 0.36, 1] as const;
 const initial: FormState = { ok: false };
 
-/**
- * Asistente de creacion y edicion de propiedades en pasos. Todo el estado vive aqui como un solo payload
- * agrupado por paso; al guardar se envia como JSON y el servidor lo vuelve a validar. Las imagenes se
- * suben despues, con la propiedad ya creada.
- */
-export default function PropertyWizard({
-  initialPayload,
-  propertyId,
-  catalogs,
-  canPublish,
-}: {
+const subscribeNothing = () => () => {};
+const subscribeOnline = (onChange: () => void) => {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+};
+
+type WizardProps = {
   initialPayload: PropertyPayload;
   propertyId?: string;
+  userId: string;
   catalogs: Catalogs;
   canPublish: boolean;
-}) {
-  const [state, formAction, pending] = useActionState(savePropertyAction, initial);
-  const [payload, setPayload] = useState(initialPayload);
-  const [step, setStep] = useState(0);
+};
+
+/**
+ * Asistente de creacion y edicion de propiedades en pasos. Todo lo escrito se guarda solo en este dispositivo
+ * (ver draft.ts): tras una recarga, un cierre o un corte de internet se recupera. El borrador vive en el navegador,
+ * por eso el formulario se monta ya en el cliente.
+ */
+export default function PropertyWizard(props: WizardProps) {
+  const mounted = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  if (!mounted) return <FormSkeleton label="Cargando asistente" />;
+  return <Wizard key={props.propertyId ?? "nueva"} {...props} />;
+}
+
+function restore({ initialPayload, propertyId, userId }: WizardProps) {
+  const key = draftKey(userId, propertyId);
+  const found = readDraft(browserStorage(), key);
+  const usable = found && hasContent(found.payload, initialPayload) ? found : null;
+  // Una propiedad nueva que quedo a medias vuelve como borrador: no se publica sin revisarla.
+  const draft =
+    usable && !propertyId
+      ? { ...usable, payload: { ...usable.payload, status: "borrador" as const } }
+      : usable;
+  return {
+    key,
+    draft,
+    /** El servidor cambio despues de que se escribio el borrador (otra persona u otro equipo). */
+    stale: Boolean(draft?.base && draft.base !== JSON.stringify(initialPayload)),
+    draftId: found?.draftId || crypto.randomUUID(),
+  };
+}
+
+function Wizard(props: WizardProps) {
+  const { initialPayload, propertyId, catalogs, canPublish } = props;
+  const [start] = useState(() => restore(props));
+  const { key } = start;
+  const [draftId, setDraftId] = useState(start.draftId);
+  // Propiedad nueva ya guardada: Next conserva la pagina oculta y el formulario debe vaciarse al salir de ella.
+  const created = useRef(false);
+  const [payload, setPayload] = useState(start.draft?.payload ?? initialPayload);
+  const [step, setStep] = useState(start.draft?.step ?? 0);
   const [direction, setDirection] = useState(1);
   // En edicion todos los pasos ya estan completos: se puede saltar a cualquiera.
-  const [reached, setReached] = useState(propertyId ? LAST : 0);
+  const [reached, setReached] = useState(propertyId ? LAST : (start.draft?.reached ?? 0));
+  const [recovered, setRecovered] = useState<PropertyDraft | null>(start.draft);
+  const [savedAt, setSavedAt] = useState<number | null>(start.draft?.savedAt ?? null);
+  const [storageFailed, setStorageFailed] = useState(false);
+  // Lo ultimo que quedo guardado en el servidor: si lo escrito coincide, no hay borrador que conservar.
+  const [synced, setSynced] = useState(initialPayload);
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
+
+  const [state, formAction, pending] = useActionState(
+    async (prev: FormState, formData: FormData): Promise<FormState> => {
+      const sent = JSON.parse(String(formData.get("payload"))) as PropertyPayload;
+      const saved = () => {
+        removeDraft(browserStorage(), key);
+        setSynced(sent);
+        setSavedAt(null);
+        setRecovered(null);
+      };
+      try {
+        const res = await savePropertyAction(prev, formData);
+        if (res.ok) saved();
+        return res;
+      } catch (error) {
+        // Guardado correcto que redirige a la propiedad: el borrador ya no hace falta.
+        if (error instanceof Error && "digest" in error) {
+          if (String(error.digest).startsWith("NEXT_REDIRECT")) {
+            created.current = !propertyId;
+            saved();
+          }
+        }
+        unstable_rethrow(error);
+        return {
+          ok: false,
+          message:
+            "No pudimos conectar con el servidor. Tus datos siguen guardados en este equipo: revisa tu conexión y vuelve a pulsar Guardar.",
+        };
+      }
+    },
+    initial,
+  );
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [seen, setSeen] = useState(state);
   const top = useRef<HTMLDivElement>(null);
   const { notify: toast } = useToast();
+  const dirty = hasContent(payload, synced);
+
+  // Autoguardado: poco despues de escribir y, sin esperar, al ocultar o cerrar la pagina.
+  const latest = useRef({ payload: initialPayload, step: 0, reached: 0, dirty: false });
+  useEffect(() => {
+    latest.current = { payload, step, reached, dirty };
+  });
+  const base = propertyId ? JSON.stringify(synced) : null;
+  const persist = useRef(() => {});
+  useEffect(() => {
+    persist.current = () => {
+      const { payload: p, step: s, reached: r, dirty: d } = latest.current;
+      if (!d) {
+        removeDraft(browserStorage(), key);
+        return;
+      }
+      const now = Date.now();
+      const ok = writeDraft(browserStorage(), key, {
+        payload: p,
+        step: s,
+        reached: r,
+        savedAt: now,
+        draftId,
+        base,
+      });
+      setStorageFailed(!ok);
+      if (ok) setSavedAt(now);
+    };
+  });
+  useEffect(() => {
+    const t = setTimeout(() => persist.current(), 400);
+    return () => clearTimeout(t);
+  }, [payload, step, reached]);
+  useEffect(() => {
+    const flush = () => persist.current();
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", flush);
+    };
+  }, []);
+  // Solo si el navegador no puede guardar el borrador se avisa antes de salir.
+  useEffect(() => {
+    if (!dirty || !storageFailed) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, storageFailed]);
+
+  useLayoutEffect(
+    () => () => {
+      if (!created.current) return;
+      created.current = false;
+      setPayload(initialPayload);
+      setSynced(initialPayload);
+      setStep(0);
+      setReached(0);
+      setErrors({});
+      setDraftId(crypto.randomUUID());
+    },
+    [initialPayload],
+  );
+
+  function discard() {
+    removeDraft(browserStorage(), key);
+    setPayload(initialPayload);
+    setStep(0);
+    setReached(propertyId ? LAST : 0);
+    setErrors({});
+    setRecovered(null);
+    setSavedAt(null);
+  }
 
   // Un solo aviso por error: si ya se muestra el mismo, otro clic en "Siguiente" no lo repite.
   function notify(found: Record<string, string[]>) {
@@ -138,9 +314,59 @@ export default function PropertyWizard({
   return (
     <form action={formAction} noValidate className="flex flex-col gap-6">
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
+      {propertyId ? null : <input type="hidden" name="draftId" value={draftId} />}
       {propertyId ? <input type="hidden" name="id" value={propertyId} /> : null}
 
       <div ref={top} className="scroll-mt-24" />
+
+      {recovered ? (
+        <div
+          role="region"
+          aria-label="Borrador recuperado"
+          className="border-brand-blue/30 bg-accent-soft flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center"
+        >
+          <LuHistory aria-hidden="true" className="text-brand-blue-text size-6 shrink-0" />
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="text-ink font-semibold">
+              {propertyId ? "Recuperamos tus cambios sin guardar" : "Recuperamos tu borrador"}
+            </p>
+            <p className="text-ink/80">
+              Escrito el{" "}
+              {new Date(recovered.savedAt)
+                .toLocaleString("es-CL", {
+                  day: "numeric",
+                  month: "long",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+                .replace(/\.$/, "")}
+              .{" "}
+              {propertyId
+                ? start.stale
+                  ? "Ojo: la propiedad se modificó después; revisa antes de guardar."
+                  : "Aún no están guardados en la propiedad."
+                : "Quedó en estado Borrador; cámbialo cuando quieras publicarla."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={discard}
+            className={buttonClasses("secondary", "shrink-0")}
+          >
+            {propertyId ? "Descartar cambios" : "Empezar de cero"}
+          </button>
+        </div>
+      ) : null}
+
+      {!online ? (
+        <p
+          role="alert"
+          className="bg-warn-soft text-warn flex items-center gap-2 rounded-2xl p-4 text-sm font-medium"
+        >
+          <LuCloudOff aria-hidden="true" className="size-5 shrink-0" />
+          Sin conexión a internet. Puedes seguir escribiendo; guarda cuando vuelva.
+        </p>
+      ) : null}
       <ol
         aria-label="Pasos para crear la propiedad"
         className="border-line shadow-card relative grid grid-cols-4 gap-1 rounded-3xl border bg-white p-3 sm:p-4"
@@ -272,6 +498,14 @@ export default function PropertyWizard({
         </AnimatePresence>
       </div>
 
+      <p role="status" className="text-muted -mb-3 min-h-4 text-right text-xs">
+        {storageFailed
+          ? "Este navegador no permite guardar borradores: no cierres la página sin guardar."
+          : dirty && savedAt
+            ? `Borrador guardado en este equipo a las ${new Date(savedAt).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}`
+            : ""}
+      </p>
+
       <div className="border-line sticky bottom-0 z-10 -mx-1 flex flex-col-reverse items-stretch gap-3 border-t bg-white/90 px-1 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
@@ -297,7 +531,7 @@ export default function PropertyWizard({
               type="submit"
               name="intent"
               value="save"
-              disabled={pending}
+              disabled={pending || !online}
               aria-busy={pending}
               className={buttonClasses("secondary", "rounded-full px-6")}
             >
@@ -308,7 +542,7 @@ export default function PropertyWizard({
               type="submit"
               name="intent"
               value="photos"
-              disabled={pending}
+              disabled={pending || !online}
               aria-busy={pending}
               className={buttonClasses("primary", "rounded-full px-6")}
             >

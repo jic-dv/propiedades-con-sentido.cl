@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { LuLogOut, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { signOutAction } from "@/features/auth/actions";
+import { clearLocalPropertyData } from "@/features/properties/clear-local-data";
 import BrandLogo, { BrandMark } from "@/features/public/brand-logo";
 import { sidebarStyle, isBrandWhite, type SidebarThemeKey } from "./sidebar-theme";
 import { useSidebarTheme } from "./use-sidebar-theme";
@@ -158,7 +159,7 @@ export default function Sidebar({
             </div>
           </Link>
         )}
-        <form action={signOutAction}>
+        <form action={signOutAction} onSubmit={clearLocalPropertyData}>
           <button
             type="submit"
             aria-label="Cerrar sesión"
