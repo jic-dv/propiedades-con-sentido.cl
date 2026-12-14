@@ -166,7 +166,8 @@ test.describe("web publica", () => {
   test("en el mapa la tarjeta se cierra para ver el pin y el pin la vuelve a abrir", async ({
     page,
   }) => {
-    await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
+    // Debe ser una propiedad del seed CON coordenadas: sin ellas la ficha no muestra mapa.
+    await page.goto("/propiedades/casa-galeria-seed");
     const map = page.getByRole("region", { name: /Mapa con la ubicación/ });
     await map.scrollIntoViewIfNeeded();
     const close = map.getByRole("button", { name: "Cerrar" });
