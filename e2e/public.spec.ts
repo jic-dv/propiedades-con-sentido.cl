@@ -163,6 +163,30 @@ test.describe("web publica", () => {
     expect(JSON.parse(ld ?? "{}")["@type"]).toBe("RealEstateListing");
   });
 
+  test("en el mapa la tarjeta se cierra para ver el pin y el pin la vuelve a abrir", async ({
+    page,
+  }) => {
+    await page.goto(`/propiedades/${SEED_PROPERTY_SLUG}`);
+    const map = page.getByRole("region", { name: /Mapa con la ubicación/ });
+    await map.scrollIntoViewIfNeeded();
+    const close = map.getByRole("button", { name: "Cerrar" });
+    const pin = map.getByRole("button", { name: "Ver datos de la propiedad" });
+    await expect(close).toBeVisible();
+    await expect(pin).toHaveAttribute("aria-expanded", "true");
+
+    await close.click();
+    await expect(close).toHaveCount(0);
+    await expect(pin).toBeVisible();
+
+    await pin.click();
+    await expect(close).toBeVisible();
+
+    // Tocar el mapa fuera de la tarjeta tambien la cierra.
+    await map.click({ position: { x: 60, y: 200 } });
+    await expect(close).toHaveCount(0);
+    await expect(pin).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("la ficha tiene galeria, visor ampliado y copia el enlace con un aviso", async ({
     page,
     context,

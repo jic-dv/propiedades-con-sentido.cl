@@ -1246,6 +1246,12 @@ export const UI: Entries = {
     "Carte avec l'emplacement de {title}",
     "Karte mit dem Standort von {title}",
   ],
+  "Ver datos de la propiedad": [
+    "Show property details",
+    "Ver dados do imóvel",
+    "Voir les informations du bien",
+    "Objektdaten anzeigen",
+  ],
   "Propiedades publicadas": [
     "Published properties",
     "Imóveis publicados",
