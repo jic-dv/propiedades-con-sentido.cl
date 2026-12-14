@@ -1,4 +1,5 @@
 import { MAX_VARIANT_BYTES, type ImageVariant } from "@/lib/storage/keys";
+import { WATERMARK_OPACITY, watermarkRect } from "./watermark";
 
 // Solo navegador. Reduce y convierte a WebP antes de subir: la mayor parte del ahorro de almacenamiento
 // y de transferencia ocurre aqui, sin costo de servidor.
@@ -27,6 +28,7 @@ function toWebp(canvas: HTMLCanvasElement | OffscreenCanvas, quality: number): P
 async function encode(
   bitmap: ImageBitmap,
   variant: ImageVariant,
+  mark: ImageBitmap | null,
 ): Promise<{ blob: Blob; w: number; h: number }> {
   const scale = Math.min(1, MAX_EDGE[variant] / Math.max(bitmap.width, bitmap.height));
   const w = Math.max(1, Math.round(bitmap.width * scale));
@@ -40,6 +42,12 @@ async function encode(
   if (!ctx) throw new Error("Tu navegador no puede procesar imágenes.");
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bitmap, 0, 0, w, h);
+  if (mark) {
+    const r = watermarkRect(w, h, mark.width, mark.height);
+    ctx.globalAlpha = WATERMARK_OPACITY;
+    ctx.drawImage(mark, r.x, r.y, r.width, r.height);
+    ctx.globalAlpha = 1;
+  }
 
   // Baja la calidad hasta entrar en el limite que el servidor acepta.
   for (const quality of [0.82, 0.72, 0.62, 0.5, 0.4]) {
@@ -51,7 +59,10 @@ async function encode(
   throw new Error("La imagen es demasiado pesada incluso comprimida.");
 }
 
-export async function compressImage(file: File): Promise<CompressedImage> {
+export async function compressImage(
+  file: File,
+  mark: ImageBitmap | null = null,
+): Promise<CompressedImage> {
   if (!ACCEPTED_TYPES.includes(file.type))
     throw new Error("Formato no admitido (usa JPG, PNG o WebP).");
   if (file.size > MAX_INPUT_BYTES) throw new Error("El archivo supera los 25 MB.");
@@ -59,8 +70,8 @@ export async function compressImage(file: File): Promise<CompressedImage> {
     throw new Error("No se pudo leer la imagen. ¿Está dañada?");
   });
   try {
-    const large = await encode(bitmap, "large");
-    const thumb = await encode(bitmap, "thumb");
+    const large = await encode(bitmap, "large", mark);
+    const thumb = await encode(bitmap, "thumb", mark);
     return { large: large.blob, thumb: thumb.blob, width: large.w, height: large.h };
   } finally {
     bitmap.close();

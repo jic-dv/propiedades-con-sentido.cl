@@ -240,3 +240,45 @@ test("una foto dañada o una subida fallida no hacen perder las demas", async ({
   await expect(counter(page, 3)).toBeVisible({ timeout: 60_000 });
   await deleteCurrent(page);
 });
+
+test("la marca de agua es opcional y queda grabada en la foto solo si se pide", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await createForPhotos(page, `Marca E2E ${Date.now()}`);
+  const toggle = page.getByRole("switch", { name: /marca de agua/ });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+
+  // Color del punto donde va la tarjeta blanca del logo (abajo a la derecha) en la foto ya publicada.
+  const corner = (index: number) =>
+    page
+      .locator("section[aria-labelledby=imagenes] ul img")
+      .nth(index)
+      .evaluate(async (el) => {
+        const blob = await (await fetch((el as HTMLImageElement).src)).blob();
+        const bitmap = await createImageBitmap(blob);
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(bitmap, 0, 0);
+        const side = Math.min(bitmap.width, bitmap.height);
+        const x = bitmap.width - Math.round(side * 0.025) - 6;
+        const y = bitmap.height - Math.round(side * 0.025) - Math.round(bitmap.width * 0.07);
+        return [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3);
+      });
+
+  await page.locator("#files").setInputFiles(photos(1));
+  await expect(counter(page, 1)).toBeVisible({ timeout: 60_000 });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await page.locator("#files").setInputFiles(photos(1));
+  await expect(counter(page, 2)).toBeVisible({ timeout: 60_000 });
+
+  expect((await corner(0))[0]).toBeLessThan(60);
+  expect((await corner(1))[0]).toBeGreaterThan(200);
+
+  // La eleccion se recuerda al volver.
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await toggle.click();
+  await deleteCurrent(page);
+});

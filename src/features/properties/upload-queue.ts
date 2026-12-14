@@ -12,6 +12,8 @@ export type QueueItem = {
   file: Blob;
   type: string;
   addedAt: number;
+  /** La persona pidio publicarla con marca de agua (se aplica antes de subir). */
+  watermark?: boolean;
   /** Ya esta en el almacenamiento y solo falta que el servidor la registre. */
   uploaded?: UploadedInfo;
 };
@@ -54,6 +56,9 @@ export type QueueResult = {
   message?: string;
 };
 
+/** Fallo pasajero al preparar una foto (no se pudo bajar el logo): se conserva para reintentar. */
+export class RetryableError extends Error {}
+
 export const BATCH_SIZE = 3;
 const RETRIES = 3;
 
@@ -91,6 +96,12 @@ export async function runUploadQueue(items: QueueItem[], deps: QueueDeps): Promi
       try {
         toUpload.push({ item, data: await deps.compress(item) });
       } catch (error) {
+        if (error instanceof RetryableError) {
+          result.pending += 1;
+          result.message = error.message;
+          deps.onState(item.id, "error", error.message);
+          continue;
+        }
         const message = error instanceof Error ? error.message : "no se pudo procesar";
         result.rejected.push({ name: item.name, message });
         await deps.store.remove([item.id]);

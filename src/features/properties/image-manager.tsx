@@ -1,14 +1,23 @@
 "use client";
 
 import { motion, useDragControls } from "motion/react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   LuChevronLeft,
   LuChevronRight,
   LuExpand,
   LuGripVertical,
+  LuImagePlus,
   LuLoaderCircle,
   LuRefreshCw,
   LuStar,
@@ -17,6 +26,7 @@ import {
   LuX,
 } from "react-icons/lu";
 import { ActionButton } from "@/shared/components/ui/action-icon";
+import Switch from "@/shared/components/ui/switch";
 import ConfirmDialog from "@/shared/components/ui/confirm-dialog";
 import { useToast } from "@/shared/components/ui/toaster";
 import { clientEnv } from "@/lib/env/client";
@@ -33,11 +43,13 @@ import { moveId, resolveOrder } from "./image-order";
 import {
   browserStore,
   runUploadQueue,
+  RetryableError,
   type ItemState,
   type QueueItem,
   withUploadLock,
 } from "./upload-queue";
 import PropertyImage from "./property-image";
+import { loadWatermark, WATERMARK_SRC } from "./watermark";
 
 export type ManagedImage = {
   id: string;
@@ -45,6 +57,16 @@ export type ManagedImage = {
   width: number | null;
   height: number | null;
 };
+
+const subscribeNothing = () => () => {};
+
+function readWatermarkChoice(userId: string): boolean {
+  try {
+    return localStorage.getItem(`pcs:watermark:${userId}`) === "1";
+  } catch {
+    return false;
+  }
+}
 
 const STATE_LABEL: Record<ItemState, string> = {
   "en-cola": "En cola",
@@ -396,6 +418,22 @@ export default function ImageManager({
   const [toDelete, setToDelete] = useState<string | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
   const { notify } = useToast();
+  // La preferencia se recuerda en este equipo. Por defecto las fotos se suben sin marca.
+  const remembered = useSyncExternalStore(
+    subscribeNothing,
+    () => readWatermarkChoice(userId),
+    () => false,
+  );
+  const [chosen, setWatermark] = useState<boolean | null>(null);
+  const watermark = chosen ?? remembered;
+  function chooseWatermark(value: boolean) {
+    setWatermark(value);
+    try {
+      localStorage.setItem(`pcs:watermark:${userId}`, value ? "1" : "0");
+    } catch {
+      // sin almacenamiento solo dura esta visita
+    }
+  }
 
   const byId = new Map(images.map((i) => [i.id, i]));
   const shown = resolveOrder(
@@ -434,7 +472,15 @@ export default function ImageManager({
           const result = await runUploadQueue(items, {
             store,
             isOnline: () => navigator.onLine,
-            compress: (i) => compressImage(new File([i.file], i.name, { type: i.type })),
+            compress: async (i) => {
+              let mark: ImageBitmap | null = null;
+              if (i.watermark) {
+                mark = await loadWatermark().catch(() => {
+                  throw new RetryableError("No se pudo cargar la marca de agua. Reintenta.");
+                });
+              }
+              return compressImage(new File([i.file], i.name, { type: i.type }), mark);
+            },
             requestTickets: (files) => requestImageUploadsAction({ propertyId, files }),
             put,
             confirm: (uploaded) => confirmImageUploadsAction({ propertyId, images: uploaded }),
@@ -533,6 +579,7 @@ export default function ImageManager({
       file,
       type: file.type,
       addedAt: now + i,
+      watermark,
     }));
     setPending((list) => [
       ...list,
@@ -677,16 +724,52 @@ export default function ImageManager({
             type="file"
             multiple
             accept={ACCEPTED_TYPES.join(",")}
-            className="sr-only"
+            className="peer sr-only"
             disabled={remaining <= 0}
             onChange={(e) => void onFiles(Array.from(e.target.files ?? []))}
           />
           <label
             htmlFor="files"
-            className={`bg-brand-blue inline-flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-white ${remaining <= 0 ? "pointer-events-none opacity-60" : ""}`}
+            className={`bg-brand-blue hover:bg-ink peer-focus-visible:ring-brand-blue inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-medium text-white shadow-sm transition-[background-color,box-shadow] duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 hover:shadow-md ${remaining <= 0 ? "pointer-events-none opacity-60" : ""}`}
           >
+            <LuImagePlus aria-hidden="true" className="size-4" />
             Subir imágenes
           </label>
+        </div>
+      </div>
+
+      <div className="border-line shadow-card flex flex-col gap-3 rounded-2xl border bg-white p-4 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <Switch
+            checked={watermark}
+            onChange={chooseWatermark}
+            label="¿Publicar las fotos con marca de agua?"
+            description={
+              watermark
+                ? "Las fotos que subas desde ahora llevarán el logo abajo a la derecha."
+                : "Las fotos se subirán sin logo."
+            }
+          />
+          <p className="text-muted mt-2 text-xs">
+            Elígelo antes de subir: no cambia las fotos que ya están cargadas.
+          </p>
+        </div>
+        {/* Vista previa de como quedara una foto. */}
+        <div
+          aria-hidden="true"
+          className="from-brand-blue/70 to-ink relative aspect-[3/2] w-40 shrink-0 self-center overflow-hidden rounded-lg bg-gradient-to-br"
+        >
+          <Image
+            src={WATERMARK_SRC}
+            alt=""
+            width={104}
+            height={41}
+            unoptimized
+            className={`absolute right-1.5 bottom-1.5 h-auto w-20 transition-opacity duration-300 ${watermark ? "opacity-85" : "opacity-0"}`}
+          />
+          <span className="absolute top-1.5 left-2 text-[0.65rem] font-medium text-white">
+            Vista previa
+          </span>
         </div>
       </div>
 

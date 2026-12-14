@@ -1,5 +1,6 @@
 import {
   BATCH_SIZE,
+  RetryableError,
   memoryStore,
   runUploadQueue,
   type QueueDeps,
@@ -131,6 +132,20 @@ describe("cola de subida de fotos", () => {
     expect(second.saved).toBe(3);
     expect(put).toHaveBeenCalledTimes(6);
     expect(base.saved).toEqual(["img1", "img2", "img3"]);
+  });
+
+  it("si no se puede bajar el logo, la foto se conserva: nunca se sube sin la marca pedida", async () => {
+    const put = jest.fn(async () => {});
+    const { store, items, deps } = await setup(2, {
+      put,
+      compress: async () => {
+        throw new RetryableError("Sin logo");
+      },
+    });
+    const result = await runUploadQueue(items, deps);
+    expect(result).toMatchObject({ saved: 0, pending: 2, rejected: [] });
+    expect(put).not.toHaveBeenCalled();
+    expect(await left(store)).toBe(2);
   });
 
   it("una foto ilegible se descarta y avisa, sin detener las demas", async () => {
