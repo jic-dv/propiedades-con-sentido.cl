@@ -1,5 +1,6 @@
 "use client";
 
+import { areaSummary } from "@/features/properties/areas";
 import {
   LAND_TYPES,
   OPERATION_LABEL,
@@ -17,6 +18,7 @@ import {
   LuKeyRound,
   LuMapPin,
   LuMaximize,
+  LuSun,
   LuTag,
 } from "react-icons/lu";
 import { useI18n } from "@/lib/i18n/client";
@@ -31,9 +33,20 @@ function priceAmount(price: number, currency: Currency, locale: string): string 
   return currency === "CLP" ? `$ ${n}` : currency === "USD" ? `US$ ${n}` : n;
 }
 
-function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+function Chip({
+  icon,
+  children,
+  title,
+}: {
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  title?: string;
+}) {
   return (
-    <li className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+    <li
+      title={title}
+      className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700"
+    >
       <span aria-hidden="true" className="text-gray-500">
         {icon}
       </span>
@@ -69,6 +82,7 @@ export default function PropertyCard({
   const mainArea = LAND_TYPES.has(p.type)
     ? (p.land_area_m2 ?? p.built_area_m2)
     : (p.built_area_m2 ?? p.land_area_m2);
+  const areas = areaSummary(p.type, p.useful_area_m2, p.terrace_m2);
   const date = published(p.published_at, numberLocale);
   const place = [p.commune, p.region?.replace(/^Regi[oó]n (de |del )?/i, "")]
     .filter(Boolean)
@@ -142,8 +156,22 @@ export default function PropertyCard({
             </p>
           ) : null}
           <ul className="flex flex-wrap gap-1.5" aria-label={t("Características principales")}>
-            {mainArea ? (
+            {areas.total !== null ? (
+              <Chip
+                icon={<LuMaximize className="size-3.5" />}
+                title={t("Superficie útil + terraza")}
+              >
+                {formatArea(areas.total, "m2")} {t("útiles")}
+              </Chip>
+            ) : mainArea ? (
               <Chip icon={<LuMaximize className="size-3.5" />}>{formatArea(mainArea)}</Chip>
+            ) : null}
+            {areas.terrace !== null || p.features.includes("terraza") ? (
+              <Chip icon={<LuSun className="size-3.5" />}>
+                {areas.terrace !== null
+                  ? `${formatArea(areas.terrace, "m2")} ${t("terraza")}`
+                  : t("Terraza")}
+              </Chip>
             ) : null}
             {p.bedrooms ? (
               <Chip icon={<LuBedDouble className="size-3.5" />}>

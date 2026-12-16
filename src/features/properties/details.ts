@@ -1,5 +1,6 @@
 import { formatArea } from "./features";
 import { BUILDING_FLOORS_MORE, countLabel, optionLabel, type AreaUnit } from "./options";
+import { areaSummaryOf } from "./areas";
 import type { AreaKey } from "./payload";
 
 // Filas de detalle de una propiedad ("Etiqueta", "valor") a partir de sus columnas y del jsonb
@@ -7,6 +8,8 @@ import type { AreaKey } from "./payload";
 // (nombre de la unidad y roles de bodega y estacionamiento) solo salen con `includePrivate`.
 
 export type DetailSource = {
+  /** Tipo de inmueble: solo en departamentos se suma util + terraza. */
+  type?: string;
   built_area_m2: number | null;
   land_area_m2: number | null;
   storage_units: number | null;
@@ -38,6 +41,7 @@ export function detailRows(
   const units = areaUnits(p.characteristics);
   const area = (m2: number | null, key: AreaKey) =>
     m2 === null ? null : formatArea(Number(m2), units[key]);
+  const { total } = areaSummaryOf(p.type ?? "", p.characteristics);
   const buildingFloors = num(ch.building_floors);
   const security = Array.isArray(ch.security_types)
     ? ch.security_types
@@ -84,6 +88,7 @@ export function detailRows(
     ["Superficie descubierta", area(num(ch.uncovered_m2), "uncovered")],
     ["Superficie balcón", area(num(ch.balcony_m2), "balcony")],
     ["Superficie terraza", area(num(ch.terrace_m2), "terrace")],
+    ["Superficie útil + terraza", total === null ? null : formatArea(total, "m2")],
     ["Superficie espacios comunes", area(num(ch.common_m2), "common")],
     ["Condición", optionLabel.condition(str(ch.condition))],
     ["Orientación", optionLabel.orientation(p.orientation)],

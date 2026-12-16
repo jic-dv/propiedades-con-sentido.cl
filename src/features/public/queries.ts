@@ -7,6 +7,7 @@ import type { Database } from "@/types/database";
 import { DEFAULT_LOCALE, findSection } from "@/features/cms/registry";
 import { mergeContent } from "@/features/cms/schema";
 import { optionLabel, type AreaUnit } from "@/features/properties/options";
+import { areaSummaryOf } from "@/features/properties/areas";
 import { areaUnits, detailRows } from "@/features/properties/details";
 import type { Currency } from "@/features/properties/constants";
 import {
@@ -62,6 +63,9 @@ export type PublicProperty = {
   parking_spots: number | null;
   built_area_m2: number | null;
   land_area_m2: number | null;
+  /** Superficie util y de terraza (en m²), del jsonb de caracteristicas. */
+  useful_area_m2: number | null;
+  terrace_m2: number | null;
   commune: string | null;
   region: string | null;
   published_at: string | null;
@@ -103,6 +107,21 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
     .order("id", { ascending: false })
     .limit(PUBLIC_LISTING_LIMIT);
 
+  // Superficie util y terraza viven en el jsonb de caracteristicas, que el rol anonimo no lee: se piden en el
+  // servidor solo para las propiedades publicadas.
+  const extras = new Map<string, { useful: number | null; terrace: number | null }>();
+  const ids = (data ?? []).map((r) => r.id);
+  if (ids.length > 0) {
+    const { data: rows } = await createAdminClient()
+      .from("properties")
+      .select("id, characteristics")
+      .in("id", ids);
+    for (const row of rows ?? []) {
+      const { useful, terrace } = areaSummaryOf("", row.characteristics);
+      extras.set(row.id, { useful, terrace });
+    }
+  }
+
   return (data ?? []).map((r) => {
     const cover = r.images[0];
     return {
@@ -118,6 +137,8 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
       parking_spots: r.parking_spots,
       built_area_m2: r.built_area_m2,
       land_area_m2: r.land_area_m2,
+      useful_area_m2: extras.get(r.id)?.useful ?? null,
+      terrace_m2: extras.get(r.id)?.terrace ?? null,
       published_at: r.published_at,
       highlighted: r.highlighted,
       features: readFeatures(r.features),
@@ -229,12 +250,17 @@ export async function getProperty(slug: string): Promise<PublicPropertyDetail | 
     parking_spots: p.parking_spots,
     built_area_m2: p.built_area_m2,
     land_area_m2: p.land_area_m2,
+    ...(() => {
+      const a = areaSummaryOf(p.type, extra?.characteristics);
+      return { useful_area_m2: a.useful, terrace_m2: a.terrace };
+    })(),
     common_expenses: p.common_expenses === null ? null : Number(p.common_expenses),
     common_expenses_currency: p.common_expenses_currency,
     exclusive: p.exclusive,
     cowork: p.cowork,
     details: extra
       ? detailRows({
+          type: p.type,
           built_area_m2: p.built_area_m2,
           land_area_m2: p.land_area_m2,
           storage_units: extra.storage_units,

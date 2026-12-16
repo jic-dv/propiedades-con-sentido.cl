@@ -61,7 +61,7 @@ async function PropertyList({
   let query = supabase
     .from("properties")
     .select(
-      "id, title, status, operation, type, price, currency, updated_at, highlighted, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, commune:communes(name), inquiries:clients!clients_property_id_fkey(count), owner:profiles!properties_owner_id_fkey(first_name, last_name, email, phone), cover:property_images(storage_key, width, height)",
+      "id, title, status, operation, type, price, currency, updated_at, highlighted, bedrooms, bathrooms, parking_spots, built_area_m2, land_area_m2, characteristics, features, commune:communes(name), inquiries:clients!clients_property_id_fkey(count), owner:profiles!properties_owner_id_fkey(first_name, last_name, email, phone), cover:property_images(storage_key, width, height)",
       { count: "exact" },
     )
     .is("deleted_at", null)

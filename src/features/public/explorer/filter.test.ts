@@ -23,6 +23,8 @@ function prop(over: Partial<PublicProperty>): PublicProperty {
     parking_spots: null,
     built_area_m2: null,
     land_area_m2: null,
+    useful_area_m2: null,
+    terrace_m2: null,
     commune: "Castro",
     region: "Región de Los Lagos",
     published_at: "2026-11-01T00:00:00Z",

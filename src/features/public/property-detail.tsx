@@ -17,6 +17,7 @@ import PropertyGallery from "@/features/public/gallery/property-gallery";
 import { getIndicators } from "@/features/public/indicators";
 import JsonLd from "@/features/public/json-ld";
 import { Reveal } from "@/features/public/motion/reveal";
+import { areaSummary } from "@/features/properties/areas";
 import PropertyMap from "@/features/public/property-map";
 import { getProperty, type PublicPropertyDetail } from "@/features/public/queries";
 import ShareButton from "@/features/public/share-button";
@@ -57,6 +58,8 @@ import {
   LuListChecks,
   LuMapPin,
   LuMaximize,
+  LuRuler,
+  LuSun,
   LuTag,
   LuWarehouse,
   LuWashingMachine,
@@ -176,9 +179,22 @@ function SectionCard({
 }
 
 /** Dato principal de la propiedad: icono, valor grande y etiqueta. */
-function KeyFact({ icon: Icon, label, value }: { icon: IconType; label: string; value: string }) {
+function KeyFact({
+  icon: Icon,
+  label,
+  value,
+  hint,
+}: {
+  icon: IconType;
+  label: string;
+  value: string;
+  hint?: string;
+}) {
   return (
-    <li className="border-line shadow-card group/fact flex min-w-0 items-center gap-2.5 rounded-2xl border bg-white p-3 uppercase sm:gap-3 sm:p-3.5">
+    <li
+      title={hint}
+      className="border-line shadow-card group/fact flex min-w-0 items-center gap-2.5 rounded-2xl border bg-white p-3 uppercase sm:gap-3 sm:p-3.5"
+    >
       <span className="bg-brand-blue/10 text-brand-blue flex size-10 shrink-0 items-center justify-center rounded-xl sm:size-12">
         <Icon aria-hidden="true" className="icon-hover size-5 sm:size-6" />
       </span>
@@ -435,7 +451,8 @@ export default async function PropertyDetail({ lang, slug }: { lang: Lang; slug:
   const pin = priceParts(p.price, p.currency, locale);
   const landOnly = LAND_TYPES.has(p.type);
 
-  const keyFacts: { icon: IconType; label: string; value: string }[] = [
+  const areas = areaSummary(p.type, p.useful_area_m2, p.terrace_m2);
+  const keyFacts: { icon: IconType; label: string; value: string; hint?: string }[] = [
     ...(p.bedrooms !== null
       ? [{ icon: LuBedDouble, label: t("Dorm."), value: String(p.bedrooms) }]
       : []),
@@ -454,6 +471,29 @@ export default async function PropertyDetail({ lang, slug }: { lang: Lang; slug:
             icon: LuHouse,
             label: t("Construida"),
             value: formatArea(p.built_area_m2, p.area_units.built),
+          },
+        ]
+      : []),
+    ...(areas.useful !== null && p.type === "departamento"
+      ? [{ icon: LuRuler, label: t("Útil"), value: formatArea(areas.useful, "m2") }]
+      : []),
+    // Con metros se indican; si solo se marco la amenidad, "Sí" (como la logia).
+    ...(areas.terrace !== null || p.features.includes("terraza")
+      ? [
+          {
+            icon: LuSun,
+            label: t("Terraza"),
+            value: areas.terrace !== null ? formatArea(areas.terrace, "m2") : t("Sí"),
+          },
+        ]
+      : []),
+    ...(areas.total !== null
+      ? [
+          {
+            icon: LuMaximize,
+            label: t("Total útil"),
+            value: formatArea(areas.total, "m2"),
+            hint: t("Superficie útil + terraza"),
           },
         ]
       : []),

@@ -282,3 +282,89 @@ test("la marca de agua es opcional y queda grabada en la foto solo si se pide", 
   await toggle.click();
   await deleteCurrent(page);
 });
+
+test("un departamento con terraza muestra util, terraza y su suma en el CRM, la tarjeta y la ficha", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const title = `Depto terraza E2E ${Date.now()}`;
+  await page.goto("/panel/propiedades/nueva");
+  await fillMain(page, title);
+  await page.getByRole("button", { name: "Tipo de inmueble" }).click();
+  await page.getByRole("option", { name: "Departamento" }).click();
+  await next(page);
+  await page.getByLabel("Superficie útil", { exact: true }).fill("54,5");
+  await page.getByLabel("Superficie terraza", { exact: true }).fill("8");
+  await next(page);
+  await fillLocation(page);
+  await next(page);
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(page).toHaveURL(/\/panel\/propiedades\/[0-9a-f-]{36}$/);
+  const url = page.url();
+
+  // CRM: la tarjeta de la lista
+  await page.goto(`/panel/propiedades?q=${encodeURIComponent(title)}`);
+  await expect(page.getByText("8 m² terraza")).toBeVisible();
+  await expect(page.getByText("62,5 m² útil total")).toBeVisible();
+
+  // Web: tarjeta y ficha
+  await page.goto("/");
+  await page.locator("#propiedades").getByLabel("Buscar propiedades").fill(title);
+  const card = page.locator("#propiedades li").filter({ hasText: title });
+  await expect(card.getByText("62,5 m² útiles")).toBeVisible();
+  await expect(card.getByText("8 m² terraza")).toBeVisible();
+  await card.getByRole("link", { name: title }).click();
+  const facts = page.getByRole("list", { name: "Datos principales" });
+  await expect(facts.getByText("54,5 m²")).toBeVisible();
+  await expect(facts.getByText("8 m²", { exact: true })).toBeVisible();
+  await expect(facts.getByText("62,5 m²")).toBeVisible();
+  await expect(facts.getByText("Total útil")).toBeVisible();
+
+  await page.goto(url);
+  await page.getByRole("button", { name: "Eliminar propiedad" }).click();
+  await page
+    .getByRole("dialog", { name: "Eliminar propiedad" })
+    .getByRole("button", { name: "Sí, eliminar" })
+    .click();
+  await expect(page).toHaveURL(/\/panel\/propiedades$/);
+});
+
+test("si la propiedad incluye la amenidad Terraza, la ficha y la tarjeta la muestran con su ícono", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const title = `Terraza sin metros E2E ${Date.now()}`;
+  await page.goto("/panel/propiedades/nueva");
+  await fillMain(page, title);
+  await page.getByRole("button", { name: "Tipo de inmueble" }).click();
+  await page.getByRole("option", { name: "Departamento" }).click();
+  await next(page);
+  await page.getByRole("switch", { name: "Terraza", exact: true }).click();
+  await next(page);
+  await fillLocation(page);
+  await next(page);
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(page).toHaveURL(/\/panel\/propiedades\/[0-9a-f-]{36}$/);
+  const url = page.url();
+
+  await page.goto("/");
+  await page.locator("#propiedades").getByLabel("Buscar propiedades").fill(title);
+  await expect(page.getByRole("list", { name: "Características principales" })).toHaveText(
+    "Terraza",
+  );
+  await page.locator("#propiedades h3").getByRole("link", { name: title }).click();
+  const fact = page
+    .getByRole("list", { name: "Datos principales" })
+    .getByRole("listitem")
+    .filter({ hasText: "Terraza" });
+  await expect(fact).toContainText("Sí");
+  await expect(fact.locator("svg")).toHaveCount(1);
+
+  await page.goto(url);
+  await page.getByRole("button", { name: "Eliminar propiedad" }).click();
+  await page
+    .getByRole("dialog", { name: "Eliminar propiedad" })
+    .getByRole("button", { name: "Sí, eliminar" })
+    .click();
+  await expect(page).toHaveURL(/\/panel\/propiedades$/);
+});

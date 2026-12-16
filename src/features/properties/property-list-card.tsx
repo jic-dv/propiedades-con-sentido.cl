@@ -11,8 +11,10 @@ import {
   LuMessageSquareText,
   LuRuler,
   LuStar,
+  LuSun,
   LuUserRound,
 } from "react-icons/lu";
+import { areaSummaryOf } from "./areas";
 import { formatArea } from "./features";
 import {
   OPERATION_LABEL,
@@ -42,10 +44,17 @@ export type PropertyListItem = {
   parking_spots: number | null;
   built_area_m2: number | string | null;
   land_area_m2: number | string | null;
+  characteristics: unknown;
+  features: unknown;
   commune: { name: string } | null;
   cover: { storage_key: string; width: number | null; height: number | null }[];
   inquiries: { count: number }[];
 };
+
+const hasFeature = (features: unknown, key: string) =>
+  features !== null &&
+  typeof features === "object" &&
+  (features as Record<string, unknown>)[key] === true;
 
 const STATUS_BADGE = {
   ok: "bg-pcs-green text-white",
@@ -99,6 +108,8 @@ export default function PropertyListCard({
   const cover = p.cover[0];
   const built = num(p.built_area_m2);
   const land = num(p.land_area_m2);
+  const areas = areaSummaryOf(p.type, p.characteristics);
+  const hasTerrace = Boolean(areas.terrace) || hasFeature(p.features, "terraza");
   const inquiries = p.inquiries[0]?.count ?? 0;
   const code = p.id.slice(0, 6).toUpperCase();
   return (
@@ -162,6 +173,14 @@ export default function PropertyListCard({
             {p.bathrooms ? <Chip icon={LuBath}>{p.bathrooms} baños</Chip> : null}
             {p.parking_spots ? <Chip icon={LuCar}>{p.parking_spots} estac.</Chip> : null}
             {built ? <Chip icon={LuMaximize}>{formatArea(built)} cub.</Chip> : null}
+            {hasTerrace ? (
+              <Chip icon={LuSun}>
+                {areas.terrace ? `${formatArea(areas.terrace, "m2")} terraza` : "Terraza"}
+              </Chip>
+            ) : null}
+            {areas.total ? (
+              <Chip icon={LuRuler}>{formatArea(areas.total, "m2")} útil total</Chip>
+            ) : null}
             {land ? <Chip icon={LuRuler}>{formatArea(land)} terreno</Chip> : null}
           </ul>
 
@@ -220,6 +239,8 @@ export function PropertyGridCard({
   const cover = p.cover[0];
   const built = num(p.built_area_m2);
   const land = num(p.land_area_m2);
+  const areas = areaSummaryOf(p.type, p.characteristics);
+  const hasTerrace = Boolean(areas.terrace) || hasFeature(p.features, "terraza");
   const inquiries = p.inquiries[0]?.count ?? 0;
   return (
     <li className="border-line shadow-card group/card flex flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
@@ -300,6 +321,14 @@ export function PropertyGridCard({
           {p.bathrooms ? <Chip icon={LuBath}>{p.bathrooms}</Chip> : null}
           {p.parking_spots ? <Chip icon={LuCar}>{p.parking_spots}</Chip> : null}
           {built ? <Chip icon={LuMaximize}>{formatArea(built)}</Chip> : null}
+          {hasTerrace ? (
+            <Chip icon={LuSun}>
+              {areas.terrace ? `${formatArea(areas.terrace, "m2")} terraza` : "Terraza"}
+            </Chip>
+          ) : null}
+          {areas.total ? (
+            <Chip icon={LuRuler}>{formatArea(areas.total, "m2")} útil total</Chip>
+          ) : null}
           {land ? <Chip icon={LuRuler}>{formatArea(land)}</Chip> : null}
         </ul>
 
