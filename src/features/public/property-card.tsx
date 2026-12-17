@@ -20,6 +20,7 @@ import {
   LuMaximize,
   LuSun,
   LuTag,
+  LuWarehouse,
 } from "react-icons/lu";
 import { useI18n } from "@/lib/i18n/client";
 import { TYPE_ICON } from "./explorer/icons";
@@ -172,6 +173,9 @@ export default function PropertyCard({
                   ? `${formatArea(areas.terrace, "m2")} ${t("terraza")}`
                   : t("Terraza")}
               </Chip>
+            ) : null}
+            {p.features.includes("bodega") ? (
+              <Chip icon={<LuWarehouse className="size-3.5" />}>{t("Bodega")}</Chip>
             ) : null}
             {p.bedrooms ? (
               <Chip icon={<LuBedDouble className="size-3.5" />}>

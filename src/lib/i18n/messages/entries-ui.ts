@@ -1204,6 +1204,26 @@ export const UI: Entries = {
   Logia: ["Laundry room", "Área de serviço", "Buanderie", "Waschküche"],
   Sí: ["Yes", "Sim", "Oui", "Ja"],
   Superficie: ["Area", "Área", "Surface", "Fläche"],
+  "La página que buscas no existe, cambió de dirección o la propiedad ya no está disponible.": [
+    "The page you are looking for does not exist, has moved, or the property is no longer available.",
+    "A página que você procura não existe, mudou de endereço ou o imóvel não está mais disponível.",
+    "La page que vous cherchez n'existe pas, a changé d'adresse ou le bien n'est plus disponible.",
+    "Die gesuchte Seite existiert nicht, wurde verschoben oder die Immobilie ist nicht mehr verfügbar.",
+  ],
+  "Ir al inicio": ["Go to home", "Ir para o início", "Aller à l'accueil", "Zur Startseite"],
+  "O ve directo a": [
+    "Or go straight to",
+    "Ou vá direto para",
+    "Ou allez directement à",
+    "Oder direkt zu",
+  ],
+  "Ver propiedades": ["View properties", "Ver imóveis", "Voir les biens", "Immobilien ansehen"],
+  "Página no encontrada": [
+    "Page not found",
+    "Página não encontrada",
+    "Page introuvable",
+    "Seite nicht gefunden",
+  ],
   Inicio: ["Home", "Início", "Accueil", "Startseite"],
   "Ruta de navegación": [
     "Breadcrumb",

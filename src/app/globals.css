@@ -291,6 +291,17 @@ select:focus-visible {
       transform: none;
     }
   }
+
+  /* Logo del 404: flota apenas, sin tocar el resto de la página. */
+  @keyframes nf-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    50% {
+      transform: translateY(-6%) rotate(4deg);
+    }
+  }
 }
 
 @keyframes toast-drain {

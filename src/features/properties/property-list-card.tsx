@@ -13,6 +13,7 @@ import {
   LuStar,
   LuSun,
   LuUserRound,
+  LuWarehouse,
 } from "react-icons/lu";
 import { areaSummaryOf } from "./areas";
 import { formatArea } from "./features";
@@ -74,7 +75,11 @@ function ago(iso: string): string {
     ["minute", 60],
   ];
   for (const [unit, size] of steps) {
-    if (Math.abs(seconds) >= size) return RTF.format(Math.round(seconds / size), unit);
+    if (Math.abs(seconds) >= size) {
+      const n = Math.round(seconds / size);
+      // Intl dice "anteayer"; se prefiere "antes de ayer".
+      return unit === "day" && n === -2 ? "antes de ayer" : RTF.format(n, unit);
+    }
   }
   return "hace un momento";
 }
@@ -172,15 +177,20 @@ export default function PropertyListCard({
             {p.bedrooms ? <Chip icon={LuBedDouble}>{p.bedrooms} dorm.</Chip> : null}
             {p.bathrooms ? <Chip icon={LuBath}>{p.bathrooms} baños</Chip> : null}
             {p.parking_spots ? <Chip icon={LuCar}>{p.parking_spots} estac.</Chip> : null}
-            {built ? <Chip icon={LuMaximize}>{formatArea(built)} cub.</Chip> : null}
+            {built ? (
+              <Chip icon={LuMaximize}>
+                {formatArea(built)} {p.type === "departamento" ? "útiles" : "cub."}
+              </Chip>
+            ) : null}
             {hasTerrace ? (
               <Chip icon={LuSun}>
                 {areas.terrace ? `${formatArea(areas.terrace, "m2")} terraza` : "Terraza"}
               </Chip>
             ) : null}
             {areas.total ? (
-              <Chip icon={LuRuler}>{formatArea(areas.total, "m2")} útil total</Chip>
+              <Chip icon={LuRuler}>{formatArea(areas.total, "m2")} totales</Chip>
             ) : null}
+            {hasFeature(p.features, "bodega") ? <Chip icon={LuWarehouse}>Bodega</Chip> : null}
             {land ? <Chip icon={LuRuler}>{formatArea(land)} terreno</Chip> : null}
           </ul>
 
@@ -326,9 +336,8 @@ export function PropertyGridCard({
               {areas.terrace ? `${formatArea(areas.terrace, "m2")} terraza` : "Terraza"}
             </Chip>
           ) : null}
-          {areas.total ? (
-            <Chip icon={LuRuler}>{formatArea(areas.total, "m2")} útil total</Chip>
-          ) : null}
+          {areas.total ? <Chip icon={LuRuler}>{formatArea(areas.total, "m2")} totales</Chip> : null}
+          {hasFeature(p.features, "bodega") ? <Chip icon={LuWarehouse}>Bodega</Chip> : null}
           {land ? <Chip icon={LuRuler}>{formatArea(land)}</Chip> : null}
         </ul>
 

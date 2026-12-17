@@ -305,7 +305,7 @@ test("un departamento con terraza muestra util, terraza y su suma en el CRM, la 
   // CRM: la tarjeta de la lista
   await page.goto(`/panel/propiedades?q=${encodeURIComponent(title)}`);
   await expect(page.getByText("8 m² terraza")).toBeVisible();
-  await expect(page.getByText("62,5 m² útil total")).toBeVisible();
+  await expect(page.getByText("62,5 m² totales")).toBeVisible();
 
   // Web: tarjeta y ficha
   await page.goto("/");
