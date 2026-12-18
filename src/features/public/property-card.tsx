@@ -9,6 +9,7 @@ import {
   type Currency,
 } from "@/features/properties/constants";
 import { formatArea } from "@/features/properties/features";
+import { storageLabel } from "@/features/properties/storage";
 import Link from "next/link";
 import {
   LuArrowUpRight,
@@ -84,6 +85,7 @@ export default function PropertyCard({
     ? (p.land_area_m2 ?? p.built_area_m2)
     : (p.built_area_m2 ?? p.land_area_m2);
   const areas = areaSummary(p.type, p.useful_area_m2, p.terrace_m2);
+  const storage = storageLabel(p.features.includes("bodega"), p.storage_units);
   const date = published(p.published_at, numberLocale);
   const place = [p.commune, p.region?.replace(/^Regi[oó]n (de |del )?/i, "")]
     .filter(Boolean)
@@ -174,8 +176,11 @@ export default function PropertyCard({
                   : t("Terraza")}
               </Chip>
             ) : null}
-            {p.features.includes("bodega") ? (
-              <Chip icon={<LuWarehouse className="size-3.5" />}>{t("Bodega")}</Chip>
+            {storage ? (
+              <Chip icon={<LuWarehouse className="size-3.5" />}>
+                {storage.count === null ? "" : `${storage.count} `}
+                {t(storage.plural ? "Bodegas" : "Bodega")}
+              </Chip>
             ) : null}
             {p.bedrooms ? (
               <Chip icon={<LuBedDouble className="size-3.5" />}>

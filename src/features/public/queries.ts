@@ -66,6 +66,8 @@ export type PublicProperty = {
   /** Superficie util y de terraza (en m²), del jsonb de caracteristicas. */
   useful_area_m2: number | null;
   terrace_m2: number | null;
+  /** Número de bodegas (del campo "Número de bodegas"). */
+  storage_units: number | null;
   commune: string | null;
   region: string | null;
   published_at: string | null;
@@ -109,16 +111,19 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
 
   // Superficie util y terraza viven en el jsonb de caracteristicas, que el rol anonimo no lee: se piden en el
   // servidor solo para las propiedades publicadas.
-  const extras = new Map<string, { useful: number | null; terrace: number | null }>();
+  const extras = new Map<
+    string,
+    { useful: number | null; terrace: number | null; storage: number | null }
+  >();
   const ids = (data ?? []).map((r) => r.id);
   if (ids.length > 0) {
     const { data: rows } = await createAdminClient()
       .from("properties")
-      .select("id, characteristics")
+      .select("id, characteristics, storage_units")
       .in("id", ids);
     for (const row of rows ?? []) {
       const { useful, terrace } = areaSummaryOf("", row.characteristics);
-      extras.set(row.id, { useful, terrace });
+      extras.set(row.id, { useful, terrace, storage: row.storage_units });
     }
   }
 
@@ -139,6 +144,7 @@ export async function listPublishedProperties(): Promise<PublicProperty[]> {
       land_area_m2: r.land_area_m2,
       useful_area_m2: extras.get(r.id)?.useful ?? null,
       terrace_m2: extras.get(r.id)?.terrace ?? null,
+      storage_units: extras.get(r.id)?.storage ?? null,
       published_at: r.published_at,
       highlighted: r.highlighted,
       features: readFeatures(r.features),
