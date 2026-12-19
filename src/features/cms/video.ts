@@ -96,6 +96,18 @@ export function parseVideoUrl(value: string): Video | null {
       : null;
   }
   if (host === "player.cloudinary.com" && parts[0] === "embed") {
+    // El reproductor incrustado de Cloudinary muestra su logo: se reproduce el archivo con el reproductor propio.
+    const cloud = url.searchParams.get("cloud_name");
+    const publicId = url.searchParams.get("public_id");
+    if (cloud && publicId && /^[\w-]+$/.test(cloud) && /^[\w./-]+$/.test(publicId)) {
+      const base = `https://res.cloudinary.com/${cloud}/video/upload`;
+      return {
+        kind: "file",
+        provider: "Cloudinary",
+        src: `${base}/f_mp4,vc_h264,q_auto,c_limit,w_1280/${publicId}.mp4`,
+        poster: `${base}/so_1,c_limit,w_1280,q_auto/${publicId}.jpg`,
+      };
+    }
     return embed("Cloudinary", url.href);
   }
   if (host === "res.cloudinary.com" && url.pathname.includes("/video/upload/")) {

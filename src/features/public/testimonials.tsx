@@ -118,9 +118,7 @@ export default async function Testimonials({ lang }: { lang: Lang }) {
               >
                 <span
                   aria-hidden="true"
-                  className={`${BADGES[i % BADGES.length]} font-display absolute -top-5 -left-3 z-10 grid size-12 place-items-center rounded-2xl text-lg text-white shadow-lg ring-4 ring-[var(--color-accent)] ${
-                    i % 2 === 1 ? "rotate-6" : "-rotate-6"
-                  }`}
+                  className={`${BADGES[i % BADGES.length]} font-display absolute -top-5 -left-3 z-10 grid size-12 place-items-center rounded-2xl text-lg text-white shadow-lg ring-4 ring-[var(--color-accent)]`}
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>

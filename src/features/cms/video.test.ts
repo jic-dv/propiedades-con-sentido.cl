@@ -30,6 +30,17 @@ describe("parseVideoUrl", () => {
     });
   });
 
+  it("el reproductor incrustado de Cloudinary se reproduce como archivo, sin su logo", () => {
+    expect(
+      parseVideoUrl("https://player.cloudinary.com/embed/?cloud_name=demo&public_id=Video_01-a"),
+    ).toEqual({
+      kind: "file",
+      provider: "Cloudinary",
+      src: `${CLOUD}/f_mp4,vc_h264,q_auto,c_limit,w_1280/Video_01-a.mp4`,
+      poster: `${CLOUD}/so_1,c_limit,w_1280,q_auto/Video_01-a.jpg`,
+    });
+  });
+
   it.each([
     "",
     "hola",
